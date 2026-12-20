@@ -83,6 +83,12 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
+  },
+  {
     naziv: 'Hrana, piće i pub',
     pitanja: [
       { p: 'Koji je najskuplji začin na svijetu po težini?', o: 'Šafran', prihvati: ['šafran', 'saffron'] },

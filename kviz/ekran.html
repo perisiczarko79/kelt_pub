@@ -166,6 +166,9 @@ function crtaj() {
         <div class="brojac">Poslalo: <b>${n}</b> / ${brojEkipa()} · ${esc(s.pravila || '')}</div>`;
       else if (s.tip === 'sef') tijelo = `<div class="igra-naslov">🔐 Otključaj sef — trka</div>${trkaSefaTV()}${traka}
           <div class="brojac">${esc(s.pravila || '')}</div>`;
+      else if (s.tip === 'pivo') tijelo = `<div class="igra-naslov">🍺 Natoči pivo za ekipu</div>
+          <div class="podnaslov" style="color:var(--krem)">Pivo do zlatne linije, pjena do ruba — najbolje pivo dobija <b class="zlatno">turu na račun kuće</b>!</div>
+          ${pivoTV()}${traka}<div class="brojac">Natočilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
           <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       postavi(meta + tijelo);
@@ -174,7 +177,7 @@ function crtaj() {
     }
     case 'zatvoreno':
       return postavi(`<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span><span class="sat malo">0</span></div>
-        ${s.tip === 'asocijacija' ? trkaTV() : s.tip === 'sef' ? trkaSefaTV() : `<div class="pitanje">${esc(s.tip === 'mojbroj' ? 'Moj broj: ' + s.cilj : s.tekst)}</div>`}
+        ${s.tip === 'asocijacija' ? trkaTV() : s.tip === 'sef' ? trkaSefaTV() : s.tip === 'pivo' ? pivoTV() : `<div class="pitanje">${esc(s.tip === 'mojbroj' ? 'Moj broj: ' + s.cilj : s.tekst)}</div>`}
         <div class="podnaslov">Vrijeme! Rješenje stiže…</div>`);
     case 'odgovor': {
       const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span></div>`;
@@ -183,6 +186,11 @@ function crtaj() {
         <div class="podnaslov">${s.prvi ? `Prvi otključao: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Otključalo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
       if (s.tip === 'asocijacija') return postavi(meta + mrezaTV(null, s.kolone) + `<div class="odgovor" style="font-size:2.6em;text-align:center">${esc(s.odgovor)}</div>
         <div class="podnaslov centar">${s.prvi ? `Prvi: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Konačno pogodilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
+      if (s.tip === 'pivo') return postavi(`<div class="pobjednik"><div class="trofej">🍺</div>
+        <div class="podnaslov">Tura na račun kuće ide ekipi</div>
+        <div class="naslov zlatno">${s.prvi ? esc(s.prvi) : '—'}</div>
+        <ol class="poredak" style="max-width:40em;margin:1em auto 0">${(s.rang || []).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}</span>
+          <span class="bar"><div style="width:${x.ocjena}%"></div></span><span class="b">${x.ocjena}%</span></li>`).join('')}</ol></div>`);
       if (s.tip === 'spojnice') return postavi(meta + `<div class="pitanje" style="font-size:1.8em;margin:.1em 0 .4em">${esc(s.tekst)}</div>
         <div class="sp-t rj">${(s.parovi || []).map(([l, d]) => `<span>${esc(l)} <b>${esc(d)}</b></span>`).join('')}</div>`);
       if (s.tip === 'mojbroj') return postavi(meta + `<div class="igra-naslov">Moj broj</div><div class="odgovor">${esc(s.odgovor)}</div>
@@ -209,6 +217,15 @@ function crtaj() {
         </div><div class="podnaslov" style="margin-top:1em">Hvala svima — vidimo se na sljedećem kvizu!</div></div>`);
     }
   }
+}
+
+// Natoči pivo: ko je natočio i koliko (najbolji prvi)
+function pivoTV() {
+  const red = Object.entries(odgovoriTek).filter(([id, o]) => o && typeof o.ocjena === 'number' && !skrivene[id] && ekipe[id])
+    .map(([id, o]) => ({ ime: ekipe[id].ime, ocjena: o.ocjena, v: o.vrijeme || 0 })).sort((a, b) => b.ocjena - a.ocjena || a.v - b.v);
+  if (!red.length) return '<div class="podnaslov">Ekipe toče…</div>';
+  return `<ol class="poredak" style="margin:.4em 0 .8em">${red.slice(0, 8).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}</span>
+    <span class="bar"><div style="width:${x.ocjena}%"></div></span><span class="b">${x.ocjena}%</span></li>`).join('')}</ol>`;
 }
 
 function trkaSefaTV() {

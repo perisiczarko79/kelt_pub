@@ -111,7 +111,7 @@
 </main>
 
 <script type="module">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO } from './kviz-zajednicko.js';
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { SETOVI } from './setovi.js';
 // izabrani set pitanja (pamti se na ovom telefonu); mijenja se u Podešavanjima
@@ -250,7 +250,7 @@ async function start() {
       brojRundi: RUNDE.length, dzokerDozvoljen: !R.bezDzokera
     });
   }
-  const NAZIV_IGRE = { mojbroj: 'Moj broj', spojnice: 'Spojnice', asocijacija: 'Asocijacija', sef: 'Otključaj sef' };
+  const NAZIV_IGRE = { mojbroj: 'Moj broj', spojnice: 'Spojnice', asocijacija: 'Asocijacija', sef: 'Otključaj sef', pivo: 'Natoči pivo za ekipu' };
   const opisIgre = (Q) => Q.tip === 'spojnice' ? Q.naslov : NAZIV_IGRE[Q.tip] || Q.p;
   const mijesaj = (niz) => { const a = [...niz]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -266,6 +266,7 @@ async function start() {
     if (tip === 'spojnice') Object.assign(st, { lijevo: Q.parovi.map((p) => p[0]), desno: mijesaj(Q.parovi.map((p) => p[1])), bodovi: Q.parovi.length * (Q.bodPoParu || 0.5), pravila: PRAVILA_SPOJNICE });
     if (tip === 'asocijacija') Object.assign(st, { bodovi: 5, pravila: PRAVILA_ASOC });
     if (tip === 'sef') Object.assign(st, { bodovi: 3, pravila: PRAVILA_SEF, pokusajaMax: SEF_POKUSAJA });
+    if (tip === 'pivo') Object.assign(st, { bodovi: 0, seed: 1 + Math.floor(Math.random() * 1e6), pravila: PRAVILA_PIVO });
     return db.postavi(P.stanje(igraId), st);
   }
 
@@ -378,8 +379,16 @@ async function start() {
       const m = tacni === Q.parovi.length ? mjestoPoBrzini(sviOdgovori, eid, (x) => brojTacnih(x) === Q.parovi.length) : 0;
       return { bodovi: tacni * (Q.bodPoParu || 0.5) + bonusBrzine(m), opis: `${tacni}/${Q.parovi.length} parova${m && m <= 3 ? ` · ${m}. po brzini (+${fmt(bonusBrzine(m))})` : ''}` };
     }
+    if (Q.tip === 'pivo') {
+      const m = rangPiva(sviOdgovori).findIndex((x) => x.id === eid) + 1;
+      return { bodovi: 0, opis: `${o.ocjena}% · ${m}. mjesto${m === 1 && o.ocjena > 0 ? ' — tura na račun kuće 🍺' : ''}` };
+    }
     return { bodovi: ocijeni(o.tekst, Q) * (Q.bodovi || 1), opis: o.tekst };
   }
+  // Natoči pivo: poredak po procentu, pri istom procentu brži je bolji
+  const rangPiva = (svi) => Object.entries(svi || {}).filter(([id, o]) => o && typeof o.ocjena === 'number' && !skrivene[id])
+    .map(([id, o]) => ({ id, ime: (ekipe[id] || {}).ime || '?', ocjena: o.ocjena, vrijeme: o.vrijeme || 0 }))
+    .sort((a, b) => b.ocjena - a.ocjena || a.vrijeme - b.vrijeme);
 
   async function zatvori() {
     if (!stanje || stanje.faza !== 'pitanje' || zatvaram) return;
@@ -407,6 +416,12 @@ async function start() {
     const upd = { faza: 'odgovor', tacnih, odgovorilo: Object.keys(odgovori[kljuc] || {}).length };
     if (!Q.tip) upd.odgovor = Q.o;
     if (Q.tip === 'mojbroj') upd.odgovor = `${Q.cilj} = ${Q.rjesenje}`;
+    if (Q.tip === 'pivo') {
+      const rang = rangPiva(odgovori[kljuc]);
+      const ima = rang[0] && rang[0].ocjena > 0;
+      Object.assign(upd, { prvi: ima ? rang[0].ime : null, odgovor: ima ? `${rang[0].ime} — ${rang[0].ocjena}%` : 'niko nije natočio pivo',
+        rang: rang.slice(0, 8).map((x) => ({ ime: x.ime, ocjena: x.ocjena })), tacnih: rang.length });
+    }
     if (Q.tip === 'spojnice') { upd.odgovor = Q.naslov; upd.parovi = Q.parovi; }
     if (Q.tip === 'sef') {
       const t = trkaSefa(ekipe, asoc.presude, asoc.rijeseno).filter((x) => x.otkljucan);
@@ -431,6 +446,11 @@ async function start() {
       const ost = stanje.kraj - db.sad();
       const el = $('sat'); if (el) el.textContent = fmtSek(Math.max(0, Math.ceil(ost / 1000)));
       if (ost <= 0) zatvori();
+      else if (stanje.tip === 'pivo' && brojE() > 0) {
+        // sve ekipe natočile → zatvori 4 s poslije zadnjeg, da zadnja ekipa vidi svoj rezultat
+        const o = Object.entries(odgovori[stanje.kljuc] || {}).filter(([id]) => !skrivene[id]).map(([, x]) => x.vrijeme || 0);
+        if (o.length >= brojE() && db.sad() - Math.max(...o) > 4000) zatvori();
+      }
     }
   }, 250);
 
@@ -521,7 +541,7 @@ async function start() {
     } else if (s.faza === 'odgovor') {
       el.innerHTML = `<h3>${esc(s.rundaNaziv)} · pitanje ${s.rb}/${s.brojPitanja}</h3>
         <div class="pit">${esc(s.tekst)}</div><div class="odg-tacan">Odgovor: ${esc(s.odgovor)}</div>
-        <p class="sivo mali">Tačno: ${s.tacnih} od ${s.odgovorilo} odgovora</p>`;
+        <p class="sivo mali">${s.tip === 'pivo' ? `Natočilo: ${s.tacnih} ekipa` : `Tačno: ${s.tacnih} od ${s.odgovorilo} odgovora`}</p>`;
       if (s.q < RUNDE[s.r].pitanja.length - 1) glavno(`Sljedeće pitanje (${s.q + 2}/${s.brojPitanja})`, () => pokreni(s.r, s.q + 1));
       else glavno(`Prikaži poredak poslije runde ${s.r + 1}`, () => poredak(s.r));
     } else if (s.faza === 'poredak') {
@@ -542,6 +562,7 @@ async function start() {
     if (Q.tip === 'mojbroj') return `Cilj ${Q.cilj} · rješenje: ${esc(Q.rjesenje)}`;
     if (Q.tip === 'spojnice') return Q.parovi.map((p) => `${esc(p[0])} – ${esc(p[1])}`).join(' · ');
     if (Q.tip === 'sef') return `Šifra: ${Q.sifra.map((i) => SIMBOLI[i]).join(' ')}`;
+    if (Q.tip === 'pivo') return 'Svaka ekipa toči jednom. Najbolje natočeno pivo dobija turu na račun kuće (bez bodova u kvizu). Igra se zatvara sama kad sve ekipe natoče.';
     if (Q.tip === 'asocijacija') return `Konačno: ${esc(Q.konacno)} · ` + Q.kolone.map((K, k) => `${SLOVA[k]}: ${esc(K.rjesenje)}`).join(' · ');
     return `Odgovor: ${esc(Q.o)}`;
   }

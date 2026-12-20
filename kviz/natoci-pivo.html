@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Natoči pivo za ekipu</title>
+<meta name="claude:search" content="Demo igre spretnosti za pub kviz: igrač drži dugme da toči pivo u nagnutu čašu, ispravlja čašu u pravom trenutku i poslužuje pivo do linije sa dva prsta pjene. Dobija ocjenu savršenstva u procentima i poredak protiv drugih ekipa. Igra točenja piva, zeleno-zlatni izgled.">
+<link rel="icon" href="ikona.png">
+<link rel="apple-touch-icon" href="ikona.png">
+<style>
+  :root { --tamna: #0b2318; --zlatna: #d9a93b; --krem: #f5efe0; --siva: #9fb3a7; --crvena: #e0604f; --zelena: #4cc27a; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: radial-gradient(circle at 50% 0%, #1d5a3c, var(--tamna) 70%); color: var(--krem); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  #app { height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; }
+  header { padding: 12px 16px 0; display: flex; justify-content: space-between; align-items: baseline; }
+  header h1 { font-size: 1.3rem; }
+  header h1 span { color: var(--zlatna); }
+  .uputa { padding: 6px 16px 0; color: var(--siva); font-size: .9rem; min-height: 2.6em; }
+  .uputa b { color: var(--krem); }
+  #scena { flex: 1; min-height: 0; position: relative; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .dugmad { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding: 10px 14px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .dugmad button { border: 0; border-radius: 18px; font: inherit; font-weight: 800; color: var(--tamna); background: var(--zlatna); box-shadow: 0 5px 0 #8a6a1f; touch-action: none; }
+  .dugmad button:disabled { opacity: .35; box-shadow: none; }
+  #toci { grid-row: span 2; font-size: 1.5rem; min-height: 150px; }
+  #toci.pritisnuto { transform: translateY(4px); box-shadow: 0 1px 0 #8a6a1f; background: #f0c95e; }
+  #ispravi, #posluzi { font-size: 1rem; padding: 14px 8px; }
+  #posluzi { background: var(--zelena); box-shadow: 0 5px 0 #2b7a4b; }
+  .sloj { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6,18,12,.75); padding: 18px; text-align: center; z-index: 5; }
+  .sloj.skriveno { display: none; }
+  .kartica { background: #123826; border: 1px solid rgba(217,169,59,.35); border-radius: 18px; padding: 20px; width: min(400px, 100%); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .kartica h2 { font-size: 1.5rem; margin-bottom: 6px; }
+  .kartica p { color: var(--siva); line-height: 1.45; margin: 8px 0; font-size: .95rem; }
+  .kartica button { margin-top: 12px; width: 100%; padding: 14px; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: 1.05rem; background: var(--zlatna); color: var(--tamna); }
+  .ocjena { font-size: 3.4rem; font-weight: 900; color: var(--zlatna); line-height: 1; margin: 6px 0; }
+  .stavke { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; text-align: left; margin: 10px 0; font-size: .95rem; }
+  .stavke span:nth-child(even) { font-weight: 800; text-align: right; }
+  .rez { list-style: none; padding: 0; margin: 10px 0 0; text-align: left; }
+  .rez li { display: flex; gap: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.25); margin-bottom: 5px; }
+  .rez li.ja { outline: 2px solid var(--zlatna); }
+  .rez .ime { flex: 1; font-weight: 700; }
+  .rez .bod { color: var(--zlatna); font-weight: 800; min-width: 3em; text-align: right; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1><img src="logo-krigla.png" alt="Kelt Pub" style="height:30px;vertical-align:-7px;margin-right:6px">Natoči <span>pivo</span></h1><span class="mali" id="sat"></span></header>
+  <div class="uputa" id="uputa">Drži <b>Toči</b> u nagnutu čašu dok pivo ne dođe do <b>linije</b>, pa <b>ispravi čašu</b> i dolij pjenu do ruba.</div>
+  <div id="scena">
+    <canvas id="c"></canvas>
+    <div class="sloj" id="uvod"><div class="kartica">
+      <img src="logo-kelt.png" alt="Kelt Pub" style="width:75%;margin:0 auto 8px;display:block">
+      <h2>🍺 Natoči pivo za ekipu</h2>
+      <p>Cilj: <b>pivo do zlatne linije</b>, a <b>pjena do ruba čaše</b> — kao na pravom šanku.</p>
+      <p>Slavina se otvara postepeno — što duže držiš, brže teče. Točenje u ispravljenu čašu pravi pjenu. Prelivanje se kažnjava.</p>
+      <p class="mali" style="font-size:.8rem">Demo: tvoj rezultat se poredi s tri ekipe koje vodi računar.</p>
+      <button id="kreni">Za šank!</button>
+    </div></div>
+    <div class="sloj skriveno" id="krajSloj"><div class="kartica">
+      <img src="logo-krigla.png" alt="" style="height:48px;display:block;margin:0 auto 4px">
+      <h2 id="kNaslov">Posluženo!</h2>
+      <div class="ocjena" id="kOcjena">0%</div>
+      <div class="stavke" id="kStavke"></div>
+      <ol class="rez" id="kRez"></ol>
+      <button id="ponovo">Još jedna tura</button>
+    </div></div>
+  </div>
+  <div class="dugmad">
+    <button id="toci" disabled>Toči</button>
+    <button id="ispravi" disabled>Ispravi čašu</button>
+    <button id="posluzi" disabled>Posluži</button>
+  </div>
+</div>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  // U kvizu (?kviz=1&seed=N) svi imaju iste uslove (linija, jačina slavine), jedno točenje,
+  // a rezultat ide telefonu ekipe preko postMessage.
+  const prm = new URLSearchParams(location.search);
+  const KVIZ = prm.has('kviz');
+  let sjeme = (parseInt(prm.get('seed'), 10) || 1) % 2147483646 + 1;
+  const slucajno = () => KVIZ ? ((sjeme = (sjeme * 16807) % 2147483647) / 2147483647) : Math.random();
+  if (KVIZ) {
+    const m = document.querySelector('#uvod .mali');
+    if (m) m.innerHTML = '<b>Imate jedno točenje.</b> Najbolje natočeno pivo večeri dobija <b>turu na račun kuće</b>! 🍺';
+    $('ponovo').remove();
+  }
+  const cv = $('c'), g = cv.getContext('2d');
+  let Wc = 0, Hc = 0, dpr = 1;
+  function velicina() {
+    const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = r.width * dpr; cv.height = r.height * dpr; Wc = cv.width; Hc = cv.height;
+  }
+  new ResizeObserver(velicina).observe(cv);
+
+  // ---------------- stanje točenja ----------------
+  // nivo piva i pjene kao dio visine čaše (0..1)
+  let st;
+  const VRH_CILJ = 0.98; // pjena do ruba
+  function novo() {
+    st = {
+      faza: 'toci', pivo: 0, pjena: 0, protok: 0, maxProtok: 0.17 + slucajno() * 0.08,
+      nagib: 0.62, ispravljeno: false, tociSe: false, prosuto: 0, vrijeme: 0,
+      linija: 0.8 + slucajno() * 0.06, mjehuri: [],
+      ljulj: 0, ljuljV: 0,                         // ljuljanje površine (kad se čaša ispravi)
+      kapVrijeme: 0, kapY: 0, kapAktivna: false,   // kapljica sa slavine kad se zatvori
+      maxNivo: 0                                   // najviši nivo, za tragove pjene na staklu
+    };
+    $('toci').disabled = false; $('ispravi').disabled = false; $('posluzi').disabled = false;
+    $('uputa').innerHTML = 'Drži <b>Toči</b> u nagnutu čašu dok pivo ne dođe do <b>linije</b>, pa <b>ispravi čašu</b> i dolij pjenu do ruba.';
+  }
+
+  function korak(dt) {
+    if (!st || st.faza !== 'toci') return;
+    st.vrijeme += dt;
+    // slavina se otvara postepeno, zatvara brzo
+    st.protok = st.tociSe ? Math.min(st.maxProtok, st.protok + st.maxProtok * dt / 0.7) : Math.max(0, st.protok - st.maxProtok * dt / 0.15);
+    // ispravljanje čaše (animacija)
+    if (st.ispravljeno && st.nagib > 0) { st.nagib = Math.max(0, st.nagib - dt * 1.6); st.ljuljV += dt * 18; }
+    // ljuljanje površine: opruga s prigušenjem
+    st.ljuljV += -st.ljulj * 40 * dt; st.ljuljV *= 1 - 3 * dt; st.ljulj += st.ljuljV * dt;
+    // kapljica sa slavine nakon zatvaranja
+    if (!st.tociSe && st.protok === 0 && st.pivo > 0.05 && !st.kapAktivna && st.kapVrijeme === 0) { st.kapAktivna = true; st.kapY = 0; }
+    if (st.tociSe) st.kapVrijeme = 0;
+    if (st.kapAktivna) { st.kapY += dt * 1.2; if (st.kapY > 1) { st.kapAktivna = false; st.kapVrijeme = 1; } }
+    const usp = st.nagib / 0.62; // 1 = nagnuta, 0 = uspravna
+    if (st.protok > 0) {
+      const brzo = st.protok / st.maxProtok;
+      // u nagnutu čašu: malo pjene (više ako teče prebrzo); u uspravnu: puno pjene
+      const udioPjene = usp > 0.5 ? 0.06 + 0.12 * Math.max(0, brzo - 0.7) : 0.55 + 0.25 * brzo;
+      st.pivo += st.protok * dt * (1 - udioPjene);
+      st.pjena += st.protok * dt * udioPjene * 2.2; // pjena zauzima više mjesta
+      for (let i = 0; i < 2; i++) st.mjehuri.push({ x: Math.random(), y: 0, v: 0.15 + Math.random() * 0.25 });
+    }
+    // pjena se polako sliježe u pivo
+    const sl = Math.min(st.pjena, st.pjena * 0.06 * dt);
+    st.pjena -= sl; st.pivo += sl * 0.4;
+    // prelivanje
+    const ukupno = st.pivo + st.pjena;
+    if (ukupno > st.maxNivo) st.maxNivo = Math.min(1, ukupno);
+    if (ukupno > 1) { const visak = ukupno - 1; st.prosuto += visak; st.pjena = Math.max(0, st.pjena - visak); if (st.pivo > 1) st.pivo = 1; }
+    for (const m of st.mjehuri) m.y += m.v * dt;
+    st.mjehuri = st.mjehuri.filter((m) => m.y < st.pivo).slice(-60);
+    // savjeti uživo
+    if (st.pivo > st.linija - 0.06 && !st.ispravljeno) $('uputa').innerHTML = 'Pivo je blizu linije — <b>ispravi čašu</b>!';
+    if (st.vrijeme > 25) posluzi();
+  }
+
+  // ---------------- crtanje ----------------
+  // nasumični detalji, napravljeni jednom
+  const R = (n, f) => Array.from({ length: n }, f);
+  const bokeh = R(14, () => ({ x: Math.random(), y: Math.random() * 0.55, r: 0.02 + Math.random() * 0.05, a: 0.06 + Math.random() * 0.12 }));
+  const flase = R(11, (_, i) => ({ x: 0.04 + i * 0.09 + Math.random() * 0.02, h: 0.12 + Math.random() * 0.06, w: 0.035 + Math.random() * 0.01, boja: ['#2e5d33', '#5a3b17', '#7a6a2a', '#1f3f4a'][i % 4] }));
+  const pjenaTacke = R(130, () => ({ x: Math.random(), y: Math.random(), r: 0.01 + Math.random() * 0.032, a: 0.09 + Math.random() * 0.22 }));
+  const lacing = R(32, () => ({ x: 0.08 + Math.random() * 0.84, y: 0.22 + Math.random() * 0.72, w: 0.04 + Math.random() * 0.09, h: 0.008 + Math.random() * 0.018, a: 0.14 + Math.random() * 0.22 }));
+  const sijalice = [0.14, 0.86];
+  const kapi = R(95, () => ({ x: Math.random(), y: 0.12 + Math.random() * 0.8, r: 0.6 + Math.random() * 1.6, prag: Math.random() }));
+  const izvori = [0.25, 0.42, 0.6, 0.76];
+  let talas = 0, hladno = 0;
+
+  function casa(nagib) {
+    const H = Math.min(Hc * 0.54, Wc * 1.15), wD = H * 0.3, wG = H * 0.44;
+    return { H, wD, wG, cx: Wc / 2, cy: Hc * 0.86, ugao: -nagib, zid: H * 0.018, dno: H * 0.07 };
+  }
+  // pivska čaša (nonic): sužena pri dnu, malo ispupčena pri vrhu
+  function putanja(c, uvuci = 0) {
+    const d = c.wD / 2 - uvuci, gT = c.wG / 2 - uvuci, top = -c.H + uvuci * 0.5, yB = uvuci ? -c.dno : 0;
+    const wDno = uvuci ? d + (gT - d) * (c.dno / c.H) : d;
+    g.beginPath();
+    g.moveTo(-wDno, yB);
+    g.lineTo(-gT * 0.97, -c.H * 0.8);
+    g.quadraticCurveTo(-gT * 1.04, -c.H * 0.88, -gT, top);
+    g.lineTo(gT, top);
+    g.quadraticCurveTo(gT * 1.04, -c.H * 0.88, gT * 0.97, -c.H * 0.8);
+    g.lineTo(wDno, yB);
+    g.closePath();
+  }
+
+  function pozadina() {
+    // zid puba
+    const z = g.createLinearGradient(0, 0, 0, Hc);
+    z.addColorStop(0, '#132d20'); z.addColorStop(0.6, '#0d2016'); z.addColorStop(1, '#0a1a12');
+    g.fillStyle = z; g.fillRect(0, 0, Wc, Hc);
+    // topla svjetla u daljini
+    for (const b of bokeh) {
+      const rg = g.createRadialGradient(b.x * Wc, b.y * Hc, 0, b.x * Wc, b.y * Hc, b.r * Wc * 2);
+      rg.addColorStop(0, `rgba(255,190,90,${b.a})`); rg.addColorStop(1, 'rgba(255,190,90,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, Wc, Hc);
+    }
+    // polica s flašama
+    const pY = Hc * 0.42;
+    for (const f of flase) {
+      const x = f.x * Wc, w = f.w * Wc, h = f.h * Hc;
+      g.fillStyle = f.boja; g.globalAlpha = 0.55;
+      g.beginPath(); g.roundRect(x, pY - h, w, h, w * 0.25); g.fill();
+      g.fillRect(x + w * 0.35, pY - h - h * 0.35, w * 0.3, h * 0.4);
+      g.globalAlpha = 0.18; g.fillStyle = '#fff'; g.fillRect(x + w * 0.15, pY - h * 0.9, w * 0.12, h * 0.7);
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = '#3a2414'; g.fillRect(0, pY, Wc, Hc * 0.018);
+
+    // viseće Edison sijalice sa žicom i toplim oreolom
+    for (const sx of sijalice) {
+      const bx = sx * Wc, by = Hc * 0.11;
+      g.strokeStyle = '#181410'; g.lineWidth = 2 * dpr;
+      g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, by - 14 * dpr); g.stroke();
+      g.fillStyle = '#6b4e22';
+      g.beginPath(); g.roundRect(bx - 5 * dpr, by - 14 * dpr, 10 * dpr, 9 * dpr, 2 * dpr); g.fill();
+      const glow = g.createRadialGradient(bx, by + 2 * dpr, 2 * dpr, bx, by + 2 * dpr, Wc * 0.22);
+      glow.addColorStop(0, 'rgba(255, 220, 140, 0.42)'); glow.addColorStop(0.3, 'rgba(255, 180, 75, 0.14)'); glow.addColorStop(1, 'rgba(255, 160, 50, 0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(bx, by + 2 * dpr, Wc * 0.22, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255, 240, 200, 0.55)';
+      g.beginPath(); g.ellipse(bx, by + 4 * dpr, 8 * dpr, 12 * dpr, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#fff3c4'; g.lineWidth = 1.6 * dpr;
+      g.beginPath(); g.moveTo(bx - 2.5 * dpr, by - 2 * dpr); g.lineTo(bx, by + 8 * dpr); g.lineTo(bx + 2.5 * dpr, by - 2 * dpr); g.stroke();
+    }
+
+    // snop svjetla s plafona na slavinu i čašu
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    const sn = g.createLinearGradient(Wc * 0.5, 0, Wc * 0.5, Hc * 0.88);
+    sn.addColorStop(0, 'rgba(255, 226, 155, 0.20)'); sn.addColorStop(0.45, 'rgba(255, 200, 105, 0.08)'); sn.addColorStop(1, 'rgba(255, 190, 90, 0)');
+    g.fillStyle = sn;
+    g.beginPath(); g.moveTo(Wc * 0.28, 0); g.lineTo(Wc * 0.72, 0); g.lineTo(Wc * 0.92, Hc * 0.88); g.lineTo(Wc * 0.08, Hc * 0.88); g.closePath(); g.fill();
+    g.restore();
+  }
+
+  function sank(c) {
+    const y = c.cy;
+    const d = g.createLinearGradient(0, y, 0, Hc);
+    d.addColorStop(0, '#6b4224'); d.addColorStop(0.15, '#4a2c16'); d.addColorStop(1, '#2a180b');
+    g.fillStyle = d; g.fillRect(0, y, Wc, Hc - y);
+    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1 * dpr;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, y + i * (Hc - y) / 6); g.bezierCurveTo(Wc * 0.3, y + i * (Hc - y) / 6 + 4 * dpr, Wc * 0.6, y + i * (Hc - y) / 6 - 4 * dpr, Wc, y + i * (Hc - y) / 6); g.stroke(); }
+    g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(0, y, Wc, 2 * dpr);
+    // rešetka za kapanje
+    const rw = c.wG * 1.5, rx = c.cx - rw / 2;
+    const m = g.createLinearGradient(0, y - 8 * dpr, 0, y + 6 * dpr);
+    m.addColorStop(0, '#d9dde0'); m.addColorStop(1, '#7d858a');
+    g.fillStyle = m; g.beginPath(); g.roundRect(rx, y - 6 * dpr, rw, 12 * dpr, 4 * dpr); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 1; i < 12; i++) g.fillRect(rx + i * rw / 12, y - 4 * dpr, 2 * dpr, 8 * dpr);
+  }
+
+  const mesing = (x0, x1) => { const m = g.createLinearGradient(x0, 0, x1, 0); m.addColorStop(0, '#8a6420'); m.addColorStop(0.4, '#f7dc8a'); m.addColorStop(0.65, '#d4a541'); m.addColorStop(1, '#7a5518'); return m; };
+  function toranj(tapX, tapY) {
+    // hromirani stub i ruka slavine
+    const hrom = (x0, x1) => { const h = g.createLinearGradient(x0, 0, x1, 0); h.addColorStop(0, '#6f777c'); h.addColorStop(0.35, '#f4f6f7'); h.addColorStop(0.6, '#b9c0c4'); h.addColorStop(1, '#5d6468'); return h; };
+    g.fillStyle = hrom(tapX + 30 * dpr, tapX + 58 * dpr); g.fillRect(tapX + 30 * dpr, 0, 28 * dpr, tapY + 6 * dpr);
+    g.fillStyle = hrom(tapX - 10 * dpr, tapX + 58 * dpr); g.beginPath(); g.roundRect(tapX - 8 * dpr, tapY - 10 * dpr, 66 * dpr, 16 * dpr, 8 * dpr); g.fill();
+    g.fillStyle = hrom(tapX - 7 * dpr, tapX + 7 * dpr); g.beginPath(); g.roundRect(tapX - 7 * dpr, tapY - 2 * dpr, 14 * dpr, 30 * dpr, 4 * dpr); g.fill();
+    // ručka (nagne se kad teče)
+    const otv = st.protok / (st.maxProtok || 1);
+    g.save(); g.translate(tapX, tapY - 10 * dpr); g.rotate(-0.5 * otv);
+    const r = g.createLinearGradient(-9 * dpr, 0, 9 * dpr, 0); r.addColorStop(0, '#1f4a30'); r.addColorStop(0.5, '#2f7048'); r.addColorStop(1, '#173825');
+    g.fillStyle = r; g.beginPath(); g.roundRect(-9 * dpr, -64 * dpr, 18 * dpr, 58 * dpr, 7 * dpr); g.fill();
+    g.fillStyle = '#d9a93b'; g.font = `900 ${8 * dpr}px system-ui`; g.textAlign = 'center';
+    g.save(); g.translate(0, -35 * dpr); g.rotate(-Math.PI / 2); g.fillText('JELEN', 0, 3 * dpr); g.restore();
+    // zlatna kapa i sjajni medaljon na vrhu ručke
+    g.fillStyle = mesing(-10 * dpr, 10 * dpr);
+    g.beginPath(); g.arc(0, -64 * dpr, 10 * dpr, Math.PI, 0); g.fill();
+    g.fillStyle = '#0f2d1c'; g.beginPath(); g.arc(0, -62 * dpr, 6.2 * dpr, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#fae08c'; g.lineWidth = 1.4 * dpr; g.stroke();
+    g.fillStyle = '#fae08c'; g.font = `900 ${6 * dpr}px system-ui`; g.textAlign = 'center'; g.fillText('J', 0, -59.5 * dpr);
+    g.restore();
+  }
+
+  function crtaj() {
+    if (!Wc || !st) return;
+    pozadina();
+    const c = casa(st.nagib);
+    sank(c);
+    const tapX = Wc / 2, tapY = Hc * 0.17;
+    // mlaz
+    if (st.protok > 0.001) {
+      const deb = (3 + 8 * st.protok / st.maxProtok) * dpr, kraj = c.cy - c.H * (0.75 + 0.2 * (1 - st.nagib / 0.62));
+      const ml = g.createLinearGradient(tapX - deb / 2, 0, tapX + deb / 2, 0);
+      ml.addColorStop(0, 'rgba(200,130,20,.85)'); ml.addColorStop(0.45, 'rgba(255,215,120,.95)'); ml.addColorStop(1, 'rgba(190,120,15,.85)');
+      g.fillStyle = ml;
+      g.beginPath();
+      g.moveTo(tapX - deb * 0.4, tapY + 28 * dpr); g.lineTo(tapX + deb * 0.4, tapY + 28 * dpr);
+      g.lineTo(tapX + deb * 0.55 + Math.sin(talas * 3) * dpr, kraj); g.lineTo(tapX - deb * 0.55 + Math.sin(talas * 3) * dpr, kraj); g.fill();
+    }
+    toranj(tapX, tapY);
+    if (st.kapAktivna) {
+      const ky = tapY + 28 * dpr + st.kapY * (c.cy - c.H * 0.9 - tapY);
+      g.fillStyle = 'rgba(255, 205, 110, .9)';
+      g.beginPath(); g.ellipse(tapX, ky, 2.4 * dpr, 3.4 * dpr, 0, 0, Math.PI * 2); g.fill();
+    }
+    // sjena čaše
+    g.fillStyle = 'rgba(0,0,0,0.42)';
+    g.beginPath(); g.ellipse(c.cx, c.cy + 2 * dpr, c.wD * 0.82, 7 * dpr, 0, 0, Math.PI * 2); g.fill();
+    // zlatni odsjaj svjetla kroz pivo na šanku
+    if (st.pivo > 0.05) {
+      const ca = Math.min(0.45, st.pivo * 0.42);
+      const cg = g.createRadialGradient(c.cx + c.wD * 0.14, c.cy + 3 * dpr, 2 * dpr, c.cx + c.wD * 0.14, c.cy + 3 * dpr, c.wD * 0.95);
+      cg.addColorStop(0, `rgba(255, 210, 90, ${ca})`); cg.addColorStop(0.55, `rgba(235, 160, 35, ${ca * 0.45})`); cg.addColorStop(1, 'rgba(235, 160, 35, 0)');
+      g.fillStyle = cg;
+      g.beginPath(); g.ellipse(c.cx + c.wD * 0.14, c.cy + 3 * dpr, c.wD * 0.95, 8.5 * dpr, 0, 0, Math.PI * 2); g.fill();
+    }
+
+    g.save();
+    g.translate(c.cx, c.cy - c.H); g.rotate(c.ugao); g.translate(0, c.H);
+    // unutrašnjost (tečnost) — vodoravna površina u svijetu
+    putanja(c, c.zid); g.save(); g.clip();
+    g.rotate(-c.ugao);
+    const vis = c.H * Math.cos(c.ugao) + c.wG / 2 * Math.abs(Math.sin(c.ugao));
+    const yP = -st.pivo * vis, yF = -(st.pivo + st.pjena) * vis;
+    const val = (Math.sin(talas * 6) * (1 + 3 * st.protok / (st.maxProtok || 1)) + st.ljulj * 6) * dpr;
+    // pivo
+    const pv = g.createLinearGradient(0, 0, 0, -vis);
+    pv.addColorStop(0, '#9b5a08'); pv.addColorStop(0.5, '#d98f14'); pv.addColorStop(1, '#f6c04a');
+    g.fillStyle = pv;
+    g.beginPath(); g.moveTo(-Wc, 20); g.lineTo(-Wc, yP);
+    for (let x = -c.wG; x <= c.wG; x += c.wG / 10) g.lineTo(x, yP + Math.sin(x / (c.wG * 0.18) + talas * 5) * val);
+    g.lineTo(Wc, yP); g.lineTo(Wc, 20); g.fill();
+    // svjetliji pojas kroz pivo
+    const sv = g.createLinearGradient(-c.wG / 2, 0, c.wG / 2, 0);
+    sv.addColorStop(0, 'rgba(255,240,200,0)'); sv.addColorStop(0.38, 'rgba(255,240,200,.22)'); sv.addColorStop(0.5, 'rgba(255,240,200,0)');
+    g.fillStyle = sv; g.fillRect(-c.wG, yP, c.wG * 2, -yP);
+    // mjehurići u trakama
+    g.fillStyle = 'rgba(255,248,220,.7)';
+    for (const ix of izvori) for (let k = 0; k < 7; k++) {
+      const f = ((talas * 0.35 + k / 7 + ix) % 1), y = -f * st.pivo * vis;
+      if (y < yP + 3 * dpr) continue;
+      g.beginPath(); g.arc((ix - 0.5) * c.wD * 1.1 + Math.sin(f * 12 + ix * 9) * 2 * dpr, y, (1 + f * 1.4) * dpr, 0, 7); g.fill();
+    }
+    for (const m of st.mjehuri) { g.beginPath(); g.arc((m.x - 0.5) * c.wD * 1.2, -m.y * vis, 1.3 * dpr, 0, 7); g.fill(); }
+    // pjena
+    if (st.pjena > 0.002) {
+      const pj = g.createLinearGradient(0, yP, 0, yF);
+      pj.addColorStop(0, '#efe2c2'); pj.addColorStop(0.25, '#fbf4e2'); pj.addColorStop(1, '#fffdf6');
+      g.fillStyle = pj;
+      g.beginPath(); g.moveTo(-Wc, yP + 2 * dpr);
+      g.lineTo(-Wc, yF);
+      for (let x = -c.wG; x <= c.wG; x += c.wG / 8) g.lineTo(x, yF - Math.abs(Math.sin(x / (c.wG * 0.22) + 1)) * 3 * dpr);
+      g.lineTo(Wc, yF); g.lineTo(Wc, yP + 2 * dpr); g.fill();
+      for (const t of pjenaTacke) {
+        const y = yF + (yP - yF) * t.y;
+        g.fillStyle = `rgba(190,165,120,${t.a})`;
+        g.beginPath(); g.arc((t.x - 0.5) * c.wG, y, t.r * c.wG * 0.35, 0, 7); g.fill();
+      }
+    }
+    // vrtlog / pljusak gdje mlaz udara
+    if (st.protok > 0.001) {
+      const ux = (Wc / 2 - c.cx), uy = Math.min(yP, yF);
+      g.fillStyle = 'rgba(255, 252, 240, 0.9)';
+      for (let i = 0; i < 8; i++) {
+        const ox = Math.sin(talas * 22 + i * 1.9) * 10 * dpr;
+        const oy = Math.cos(talas * 19 + i) * 4 * dpr - Math.abs(Math.sin(talas * 15 + i)) * 3 * dpr;
+        g.beginPath(); g.arc(ux + ox, uy + oy, (1.8 + (i % 3) * 1.1) * dpr, 0, Math.PI * 2); g.fill();
+      }
+    }
+    // tragovi pjene (lacing) koji ostaju na staklu iznad trenutnog nivoa
+    const vrh = st.pivo + st.pjena;
+    if (st.maxNivo > vrh + 0.015) {
+      for (const l of lacing) {
+        if (l.y > vrh + 0.01 && l.y < st.maxNivo) {
+          g.fillStyle = `rgba(255, 250, 236, ${l.a})`;
+          g.beginPath(); g.ellipse((l.x - 0.5) * c.wG * 0.86, -l.y * vis, l.w * c.wG * 0.42, l.h * vis, 0, 0, Math.PI * 2); g.fill();
+        }
+      }
+    }
+    g.restore();
+
+    // staklo: debelo dno, zidovi, odsjaji, rub
+    putanja(c);
+    g.fillStyle = 'rgba(220,240,235,.06)'; g.fill();
+    g.strokeStyle = 'rgba(235,250,245,.55)'; g.lineWidth = 2.5 * dpr; g.stroke();
+    const dnoG = g.createLinearGradient(0, -c.dno, 0, 0);
+    dnoG.addColorStop(0, 'rgba(220,240,235,.12)'); dnoG.addColorStop(1, 'rgba(220,240,235,.35)');
+    g.fillStyle = dnoG; g.beginPath(); g.roundRect(-c.wD / 2 + 1, -c.dno, c.wD - 2, c.dno, 3 * dpr); g.fill();
+    const od = g.createLinearGradient(-c.wG / 2, 0, c.wG / 2, 0);
+    od.addColorStop(0.06, 'rgba(255,255,255,0)'); od.addColorStop(0.12, 'rgba(255,255,255,.38)'); od.addColorStop(0.2, 'rgba(255,255,255,0)');
+    od.addColorStop(0.82, 'rgba(255,255,255,0)'); od.addColorStop(0.88, 'rgba(255,255,255,.18)'); od.addColorStop(0.92, 'rgba(255,255,255,0)');
+    putanja(c); g.fillStyle = od; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2 * dpr;
+    g.beginPath(); g.ellipse(0, -c.H, c.wG / 2, c.wG * 0.045, 0, 0, 7); g.stroke();
+    // kondenzacija (hladno pivo orosi čašu)
+    for (const k of kapi) {
+      if (k.prag > hladno || k.y > st.pivo + 0.05) continue;
+      const ky = k.y, w = c.wD + (c.wG - c.wD) * ky;
+      const kx = (k.x - 0.5) * w * 0.92, py = -ky * c.H;
+      g.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      g.beginPath(); g.arc(kx + k.r * 0.2 * dpr, py + k.r * 0.32 * dpr, k.r * 0.95 * dpr, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255, 255, 255, 0.36)';
+      g.beginPath(); g.arc(kx, py, k.r * dpr, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      g.beginPath(); g.arc(kx - k.r * 0.3 * dpr, py - k.r * 0.3 * dpr, k.r * 0.35 * dpr, 0, Math.PI * 2); g.fill();
+    }
+    // zlatna linija i natpis
+    const yl = -st.linija * c.H, sir = c.wD + (c.wG - c.wD) * st.linija;
+    const blizu = st.faza === 'toci' && Math.abs(st.pivo - st.linija) < 0.08;
+    g.save();
+    if (blizu) { g.shadowColor = '#ffe17d'; g.shadowBlur = (8 + Math.sin(talas * 10) * 5) * dpr; }
+    g.strokeStyle = blizu ? '#fff0a6' : '#f5cb5c'; g.lineWidth = (blizu ? 3.2 : 2.6) * dpr;
+    g.setLineDash([7 * dpr, 5 * dpr]);
+    g.beginPath(); g.moveTo(-sir / 2 + c.zid, yl); g.lineTo(sir / 2 - c.zid, yl); g.stroke(); g.setLineDash([]);
+    g.restore();
+    g.font = `900 ${c.H * 0.075}px system-ui`; g.textAlign = 'center';
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillText('JELEN', 1.5 * dpr, -c.H * 0.4 + 1.5 * dpr);
+    g.fillStyle = 'rgba(232,184,74,.9)'; g.fillText('JELEN', 0, -c.H * 0.4);
+    // pjena preko ruba
+    if (st.pivo + st.pjena > 0.985) {
+      g.fillStyle = '#fffdf6';
+      g.beginPath(); g.ellipse(0, -c.H, c.wG / 2 + 2 * dpr, c.wG * 0.07, 0, Math.PI, 0); g.fill();
+    }
+    if (st.prosuto > 0.005) {
+      g.fillStyle = 'rgba(255,250,235,.9)';
+      for (let i = 0; i < 3; i++) { const t = (talas * 0.4 + i / 3) % 1; g.beginPath(); g.arc(c.wG / 2 - 2 * dpr, -c.H + t * c.H * 0.5, 2.5 * dpr, 0, 7); g.fill(); }
+    }
+    g.restore();
+    if (st.prosuto > 0.005) {
+      g.fillStyle = 'rgba(240,180,60,.55)';
+      g.beginPath(); g.ellipse(c.cx + c.wD * 0.8, c.cy + 3 * dpr, (16 + st.prosuto * 400) * dpr, 4 * dpr, 0, 0, 7); g.fill();
+    }
+  }
+
+  // ---------------- kraj i ocjena ----------------
+  function ocjena(s) {
+    const pivoGreska = Math.abs(s.pivo - s.linija);           // koliko je pivo daleko od linije
+    const pjenaGreska = Math.abs(Math.min(1, s.pivo + s.pjena) - VRH_CILJ);
+    const pivoBod = Math.max(0, 100 - pivoGreska * 500);
+    const pjenaBod = Math.max(0, 100 - pjenaGreska * 700);
+    const kazna = Math.min(40, s.prosuto * 400) + (s.ispravljeno ? 0 : 15);
+    return { ukupno: Math.max(0, Math.round(pivoBod * 0.55 + pjenaBod * 0.45 - kazna)), pivoBod: Math.round(pivoBod), pjenaBod: Math.round(pjenaBod), kazna: Math.round(kazna) };
+  }
+  function posluzi() {
+    if (!st || st.faza !== 'toci') return;
+    st.faza = 'kraj'; st.tociSe = false; st.protok = 0;
+    ['toci', 'ispravi', 'posluzi'].forEach((id) => { $(id).disabled = true; });
+    $('toci').classList.remove('pritisnuto');
+    setTimeout(() => {
+      const o = ocjena(st);
+      let komentar = 'Posluženo!';
+      if (st.prosuto > 0.02) komentar = '💦 Prosuto po šanku!';
+      else if (st.pjena < 0.05) komentar = 'Mrtvo pivo — fali pjene';
+      else if (st.pivo + st.pjena < 0.9) komentar = 'Čaša nije puna…';
+      else if (st.pjena > 0.3) komentar = 'Pola čaše pjene…';
+      else if (o.ukupno >= 90) komentar = '🏆 Majstor šanka!';
+      $('kNaslov').textContent = komentar;
+      $('kOcjena').textContent = `${o.ukupno}%`;
+      $('kStavke').innerHTML = `<span>Pivo do linije</span><span>${o.pivoBod}%</span><span>Pjena do ruba</span><span>${o.pjenaBod}%</span>${o.kazna ? `<span>Kazna (prosuto / nije ispravljena čaša)</span><span>−${o.kazna}</span>` : ''}`;
+      if (KVIZ) {
+        $('kRez').innerHTML = '<li class="ja"><span class="ime">✓ Rezultat je poslan</span></li><p style="color:var(--siva);font-size:.9rem;margin:8px 0 0">Poredak i pobjednik se vide na TV-u kad voditelj zatvori igru.</p>';
+        $('krajSloj').classList.remove('skriveno');
+        try { parent.postMessage({ tip: 'pivo', ocjena: o.ukupno, pivo: o.pivoBod, pjena: o.pjenaBod, kazna: o.kazna }, location.origin); } catch (e) {}
+        return;
+      }
+      const ekipe = [{ ime: 'Vi', ocj: o.ukupno, ja: true }, ...['Drinski lipljeni', 'Zelengora FC', 'Šank tim'].map((ime) => ({ ime, ocj: Math.round(55 + Math.random() * 40) }))]
+        .sort((a, b) => b.ocj - a.ocj);
+      const bonus = ['+2', '+1', '+0,5', ''];
+      $('kRez').innerHTML = ekipe.map((e, i) => `<li class="${e.ja ? 'ja' : ''}"><span>${i + 1}.</span><span class="ime">${e.ime}</span><span>${e.ocj}%</span><span class="bod">${bonus[i]}</span></li>`).join('');
+      $('krajSloj').classList.remove('skriveno');
+    }, 900);
+  }
+
+  // ---------------- kontrole ----------------
+  const toci = $('toci');
+  const dole = (e) => { e.preventDefault(); if (!st || st.faza !== 'toci') return; try { toci.setPointerCapture(e.pointerId); } catch (er) {} st.tociSe = true; toci.classList.add('pritisnuto'); };
+  const gore = () => { if (st) st.tociSe = false; toci.classList.remove('pritisnuto'); };
+  toci.addEventListener('pointerdown', dole);
+  ['pointerup', 'pointercancel'].forEach((ev) => toci.addEventListener(ev, gore));
+  addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) dole(e); if (e.key === 'i' || e.key === 'I') ispravi(); if (e.key === 'Enter') posluzi(); });
+  addEventListener('keyup', (e) => { if (e.code === 'Space') gore(); });
+  // reaguju na sam dodir (pointerdown), pa rade i dok drugi prst drži "Toči"
+  function ispravi() { if (st && st.faza === 'toci' && !st.ispravljeno) { st.ispravljeno = true; $('ispravi').disabled = true; $('uputa').innerHTML = 'Dolij u uspravnu čašu da <b>pjena dođe do ruba</b>, pa <b>posluži</b>.'; } }
+  $('ispravi').addEventListener('pointerdown', (e) => { e.preventDefault(); ispravi(); });
+  $('posluzi').addEventListener('pointerdown', (e) => { e.preventDefault(); posluzi(); });
+  $('kreni').onclick = () => { $('uvod').classList.add('skriveno'); novo(); };
+  if ($('ponovo')) $('ponovo').onclick = () => { $('krajSloj').classList.add('skriveno'); hladno = 0; novo(); };
+
+  let zadnje = 0;
+  function petlja(t) {
+    const dt = Math.min(0.05, (t - (zadnje || t)) / 1000); zadnje = t;
+    talas += dt; if (st) hladno = Math.min(1, st.pivo > 0.3 ? hladno + dt * 0.12 : Math.max(0, hladno - dt));
+    korak(dt); crtaj();
+    if (st && st.faza === 'toci') $('sat').textContent = `${Math.max(0, 25 - st.vrijeme).toFixed(0)} s`;
+    requestAnimationFrame(petlja);
+  }
+  velicina();
+  st = { faza: 'uvod', ljulj: 0, ljuljV: 0, maxNivo: 0, kapAktivna: false, kapVrijeme: 1, pivo: 0.55, pjena: 0.1, protok: 0, maxProtok: 0.2, nagib: 0.2, prosuto: 0, linija: 0.75, mjehuri: [] };
+  requestAnimationFrame(petlja);
+}
+</script>
+</body>
+</html>

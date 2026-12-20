@@ -76,6 +76,11 @@
   .mreza-t span { background: rgba(0,0,0,.3); border-radius: 6px; padding: 4px 2px; }
   .mreza-t b { color: var(--zlatna-svijetla); font-size: .85rem; }
   .mreza-t small { color: var(--siva); word-break: break-word; }
+  #pivoOkvir { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; border: 0; background: #0b2318; }
+  .rang { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 4px; }
+  .rang li { display: flex; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.25); }
+  .rang li.ja { outline: 2px solid var(--zlatna); }
+  .rang .i { flex: 1; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -160,6 +165,26 @@ function zavrsio() {
 }
 const posalji = (podaci) => db.azuriraj(`${P.odgovori(igraId)}/${stanje.kljuc}/${ekipaId}`, podaci);
 
+// ----- Natoči pivo za ekipu: igra je u okviru preko cijelog ekrana, rezultat stiže porukom -----
+function okvirPiva() {
+  const s = stanje;
+  const treba = s && s.faza === 'pitanje' && s.tip === 'pivo' && ekipaId && ekipe[ekipaId] && (mojOdgovor || preostalo() > 0);
+  let o = document.getElementById('pivoOkvir');
+  if (treba && !o) {
+    o = document.createElement('iframe'); o.id = 'pivoOkvir';
+    o.src = `natoci-pivo.html?kviz=1&seed=${s.seed || 1}`;
+    o.dataset.kljuc = s.kljuc;
+    document.body.append(o);
+  } else if (o && (!treba || o.dataset.kljuc !== s.kljuc)) o.remove();
+}
+addEventListener('message', async (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.tip !== 'pivo') return;
+  if (!stanje || stanje.tip !== 'pivo' || stanje.faza !== 'pitanje' || mojOdgovor) return;
+  const n = Math.max(0, Math.min(100, Math.round(Number(e.data.ocjena) || 0)));
+  try { await posalji({ ocjena: n, vrijeme: db.sad() }); }
+  catch (err) { obavijest('Rezultat nije primljen (vrijeme je možda isteklo).'); }
+});
+
 function preostalo() { return stanje && stanje.kraj ? Math.max(0, Math.ceil((stanje.kraj - db.sad()) / 1000)) : 0; }
 
 function mojePoredak() {
@@ -191,6 +216,7 @@ function postaviHtml(html) {
 
 function prikazi() {
   clearInterval(tajmer); tajmer = null;
+  okvirPiva();
   const hE = document.getElementById('hEkipa');
   const moja = ekipaId && ekipe[ekipaId];
   hE.classList.toggle('skriveno', !moja);
@@ -239,6 +265,7 @@ function prikazi() {
       const tip = s.tip || 'tekst';
       if (tip === 'asocijacija') prikaziAsocijaciju(glava, ostalo);
       else if (tip === 'sef') prikaziSef(glava, ostalo);
+      else if (tip === 'pivo' && !mojOdgovor && ostalo > 0) postaviHtml(glava + '<p data-aktivno class="centar">🍺 Igra je otvorena preko cijelog ekrana.</p>');
       else if (mojOdgovor) postaviHtml(glava + poslanoHtml(s, mojOdgovor) + '<p class="sivo mali">Čekamo ostale ekipe.</p>');
       else if (ostalo <= 0) postaviHtml(glava + '<p class="centar"><b>Vrijeme je isteklo.</b></p>');
       else if (tip === 'mojbroj') prikaziMojBroj(glava);
@@ -258,6 +285,11 @@ function prikazi() {
     case 'odgovor': {
       const b = typeof mojaOcjena === 'number' ? mojaOcjena : 0;
       const igrao = s.tip === 'asocijacija' ? Object.keys(tabla.rijeseno).length > 0 || b > 0 : !!mojOdgovor;
+      const pobjeda = s.tip === 'pivo' && mojOdgovor && s.prvi && ekipe[ekipaId] && s.prvi === ekipe[ekipaId].ime;
+      if (s.tip === 'pivo') return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)}</span>
+        <div class="pitanje-tekst">${esc(s.tekst)}</div>${rjesenjeHtml(s)}
+        <div class="rezultat">${pobjeda ? '🍺' : mojOdgovor ? '🍀' : '⏱️'}</div>
+        <p class="centar">${pobjeda ? '<b class="zlatno">Vaša tura je na račun kuće — javite se na šank!</b>' : mojOdgovor ? `Vaše pivo: <b>${mojOdgovor.ocjena}%</b>` : 'Niste natočili pivo.'}</p>`);
       const ikona = s.tip === 'sef' ? (tabla.rijeseno.sef ? '🔓' : '🔒') : s.tip === 'asocijacija' ? (b > 0 ? '✅' : '❌') : !igrao ? '⏱️' : b >= (s.bodovi || 1) ? '✅' : b > 0 ? '🌗' : '❌';
       return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
@@ -295,6 +327,7 @@ function poslanoHtml(s, o) {
     const r = izracunaj(o.tekst, s.brojevi);
     return `<div class="poslano">✓ Poslano<b>${esc(o.tekst)} = ${r.ok ? r.v : '?'}</b></div>`;
   }
+  if (s.tip === 'pivo') return `<div class="poslano">🍺 Natočeno<b>${o.ocjena}% savršenstva</b></div>`;
   if (s.tip === 'spojnice') return `<div class="poslano">✓ Spojnice poslane<b>${Object.keys(o.parovi || {}).length} od ${s.lijevo.length} parova</b></div>`;
   return `<div class="poslano">✓ Odgovor poslan<b>${esc(o.tekst)}</b></div>`;
 }
@@ -317,6 +350,11 @@ function rjesenjeHtml(s) {
   if (s.tip === 'sef') {
     return `<div class="sivo mali">Šifra sefa</div><div class="sef-sifra">${(s.sifra || []).map((i) => `<span>${SIMBOLI[i]}</span>`).join('')}</div>
       ${s.prvi ? `<p class="centar mali">Prvi otključao: <b class="zlatno">${esc(s.prvi)}</b></p>` : ''}${sefTabla(false)}`;
+  }
+  if (s.tip === 'pivo') {
+    const ime = ekipaId && ekipe[ekipaId] ? ekipe[ekipaId].ime : '';
+    return `${s.prvi ? `<div class="sivo mali">🍺 Tura na račun kuće ide ekipi</div><div class="odg">${esc(s.prvi)}</div>` : '<p class="sivo">Niko nije natočio pivo.</p>'}
+      <ol class="rang">${(s.rang || []).map((x, i) => `<li class="${x.ime === ime ? 'ja' : ''}"><span>${i + 1}.</span><span class="i">${esc(x.ime)}</span><b>${x.ocjena}%</b></li>`).join('')}</ol>`;
   }
   if (s.tip === 'mojbroj') {
     let moje = '';

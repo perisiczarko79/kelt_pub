@@ -30,6 +30,7 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 | `demo.html` | Demo svih ekrana u okvirima, bez baze |
 | `kviz-zajednicko.js` | Konfiguracija (PIN, Firebase, trajanje, čuvanje), adapter baze (Firebase + demo), provjera odgovora, bodovanje igara |
 | `pitanja.js`, `pitanja-2.js`, `pitanja-3.js` | Setovi pitanja (Kviz 1, 2, 3): runde, odgovori i igre |
+| `natoci-pivo.html` | Igra „Natoči pivo za ekipu“ — telefon je otvara preko cijelog ekrana (`?kviz=1&seed=N`), rezultat šalje porukom |
 | `setovi.js` | Spisak setova — voditelj bira set u panelu (Podešavanja → Set pitanja) |
 | `kviz.css` | Zajednički izgled (Green & Gold) |
 | `logo-kelt.png`, `logo-krigla.png`, `ikona.png` | Logo, krigla, ikona za tab i početni ekran |
@@ -92,3 +93,8 @@ Kratko vrijeme za odgovor, jedan odgovor po pitanju (pravila baze), i oznaka ⚠
 - PIN je zaštita na klijentu, ne prava prijava (isti dug kao ostatak KlikHuba).
 - Pravila baze imaju `kelt` upisano za aktivnu igru — ako se mijenja `kvizId`, promijeniti i tamo.
 - Demo igre izvan kviza (zasebni artifakti): **Rafting na Tari** (trka splavova, telefon kao veslo) i **Natoči Jelena** (točenje piva, nagrada: tura na račun kuće). Još nisu spojene s kvizom.
+
+## Natoči pivo za ekipu
+Runda u sredini kviza (poslije Muzike i filma) u sva tri seta: `{ tip: 'pivo', trajanje: 75 }`.
+Svaka ekipa toči jednom, svi imaju iste uslove (sjeme iz stanja). Odgovor ekipe je `{ ocjena: 0–100, vrijeme }`.
+Ne nosi bodove u kvizu — najbolje natočeno pivo (više od 0%) dobija turu na račun kuće. Igra se sama zatvara 4 s poslije zadnje ekipe.
