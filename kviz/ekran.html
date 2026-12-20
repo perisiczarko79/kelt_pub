@@ -34,6 +34,7 @@
   .meta .sat.malo { color: var(--crvena); }
   .pitanje { font-size: 2.9em; font-weight: 700; line-height: 1.22; margin: .25em 0 .6em; text-wrap: balance; }
   .pitanje.dugo { font-size: 2.4em; }
+  .objasnjenje { font-size: 1.35em; color: var(--krem); opacity: .9; margin: -.1em 0 .6em; max-width: 46em; line-height: 1.35; }
   .traka-vremena { height: .6em; }
   .brojac { font-size: 1.2em; color: var(--siva); margin-top: .8em; }
   .odgovor { font-size: 3.4em; font-weight: 800; color: var(--zlatna-svijetla); margin: .2em 0 .3em; }
@@ -240,7 +241,7 @@ function crtaj() {
       if (s.tip === 'mojbroj') return postavi(meta + `<div class="igra-naslov">Moj broj</div><div class="odgovor">${esc(s.odgovor)}</div>
         <div class="podnaslov">Bodove osvojilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
       return postavi(meta + `<div class="pitanje" style="font-size:2.2em">${esc(s.tekst)}</div>
-        <div class="odgovor">${esc(s.odgovor)}</div>
+        <div class="odgovor">${esc(s.odgovor)}</div>${s.objasnjenje ? `<div class="objasnjenje">ℹ️ ${esc(s.objasnjenje)}</div>` : ''}
         <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
     }
     case 'poredak': {

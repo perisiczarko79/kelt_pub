@@ -408,6 +408,7 @@ async function start() {
     const tacnih = Object.values(ocjene[kljuc] || {}).filter((v) => v > 0).length;
     const upd = { faza: 'odgovor', tacnih, odgovorilo: Object.keys(odgovori[kljuc] || {}).length };
     if (!Q.tip) upd.odgovor = Q.o;
+    upd.objasnjenje = Q.objasnjenje || null; // kratko objašnjenje ispod tačnog odgovora (TV i telefoni)
     if (Q.tip === 'mojbroj') upd.odgovor = `${Q.cilj} = ${Q.rjesenje}`;
     if (Q.tip === 'pivo') {
       const rang = rangPiva(odgovori[kljuc]);
@@ -533,7 +534,7 @@ async function start() {
       glavno('Prikaži odgovor', prikaziOdgovor);
     } else if (s.faza === 'odgovor') {
       el.innerHTML = `<h3>${esc(s.rundaNaziv)} · pitanje ${s.rb}/${s.brojPitanja}</h3>
-        <div class="pit">${esc(s.tekst)}</div><div class="odg-tacan">Odgovor: ${esc(s.odgovor)}</div>
+        <div class="pit">${esc(s.tekst)}</div><div class="odg-tacan">Odgovor: ${esc(s.odgovor)}</div>${s.objasnjenje ? `<p class="sivo mali">ℹ️ ${esc(s.objasnjenje)}</p>` : ''}
         <p class="sivo mali">${s.tip === 'pivo' ? `Natočilo: ${s.tacnih} ekipa` : `Tačno: ${s.tacnih} od ${s.odgovorilo} odgovora`}</p>`;
       if (s.q < RUNDE[s.r].pitanja.length - 1) glavno(`Sljedeće pitanje (${s.q + 2}/${s.brojPitanja})`, () => pokreni(s.r, s.q + 1));
       else glavno(`Prikaži poredak poslije runde ${s.r + 1}`, () => poredak(s.r));

@@ -29,7 +29,7 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 | `ekran.html` | TV: QR za prijavu, pitanja, odbrojavanje, trke, poredak, podij |
 | `demo.html` | Demo svih ekrana u okvirima, bez baze |
 | `kviz-zajednicko.js` | Konfiguracija (PIN, Firebase, trajanje, čuvanje), adapter baze (Firebase + demo), provjera odgovora, bodovanje igara |
-| `pitanja.js`, `pitanja-2.js`, `pitanja-3.js` | Setovi pitanja (Kviz 1, 2, 3): runde, odgovori i igre |
+| `pitanja.js` … `pitanja-5.js` | Setovi pitanja (Kviz 1, 2, 3): runde, odgovori i igre |
 | `natoci-pivo.html` | Igra „Natoči pivo za ekipu“ — telefon je otvara preko cijelog ekrana (`?kviz=1&seed=N`), rezultat šalje porukom |
 | `setovi.js` | Spisak setova — voditelj bira set u panelu (Podešavanja → Set pitanja) |
 | `kviz.css` | Zajednički izgled (Green & Gold) |
@@ -98,3 +98,6 @@ Kratko vrijeme za odgovor, jedan odgovor po pitanju (pravila baze), i oznaka ⚠
 Runda u sredini kviza (poslije Muzike i filma) u sva tri seta: `{ tip: 'pivo', trajanje: 75 }`.
 Svaka ekipa toči jednom, svi imaju iste uslove (sjeme iz stanja). Odgovor ekipe je `{ ocjena: 0–100, vrijeme }`.
 Ne nosi bodove u kvizu — najbolje natočeno pivo (više od 0%) dobija turu na račun kuće. Igra se sama zatvara 4 s poslije zadnje ekipe.
+
+## Objašnjenje uz odgovor
+Svako obično pitanje može imati `objasnjenje: '…'` — kratku zanimljivost koja se prikaže ispod tačnog odgovora na TV-u, telefonima i u panelu (npr. od čega se pravi koktel).

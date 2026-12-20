@@ -362,7 +362,7 @@ function rjesenjeHtml(s) {
     if (mojOdgovor) { const r = izracunaj(mojOdgovor.tekst, s.brojevi); moje = `<p class="centar">Vi: <b>${esc(mojOdgovor.tekst)} = ${r.ok ? r.v : '?'}</b></p>`; }
     return `<div class="sivo mali">Jedno rješenje</div><div class="odg">${esc(s.odgovor)}</div>${moje}`;
   }
-  return `<div class="sivo mali">Tačan odgovor</div><div class="odg">${esc(s.odgovor)}</div>`;
+  return `<div class="sivo mali">Tačan odgovor</div><div class="odg">${esc(s.odgovor)}</div>${s.objasnjenje ? `<p class="sivo" style="margin-top:-8px">ℹ️ ${esc(s.objasnjenje)}</p>` : ''}`;
 }
 
 function prikaziTekst(glava) {
