@@ -38,6 +38,11 @@
   .sp .p0 { border-color: #e0604f; } .sp .p1 { border-color: #4cc27a; } .sp .p2 { border-color: #5aa9e6; } .sp .p3 { border-color: #f0c95e; }
   .sp .p4 { border-color: #c77dff; } .sp .p5 { border-color: #ff9f43; } .sp .p6 { border-color: #48dbca; } .sp .p7 { border-color: #f78fb3; }
   .sp [class*=" p"] { background: rgba(255,255,255,.06); }
+  .sp button.ok { border-color: var(--tacno); background: rgba(76,194,122,.3); color: #fff; }
+  .sp button.ne { border-color: var(--crvena); background: rgba(224,96,79,.55); color: #fff; }
+  .sp button.ceka { border-color: var(--zlatna); border-style: dashed; }
+  .sp button:disabled { opacity: 1; }
+  .sp small { display: block; font-size: .72rem; font-weight: 700; opacity: .9; margin-top: 2px; }
   .parovi-rj { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; font-size: .95rem; }
   .as { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .as-polja { display: grid; gap: 4px; margin-bottom: 6px; }
@@ -281,6 +286,7 @@ function prikazi() {
       if (tip === 'asocijacija') prikaziAsocijaciju(glava, ostalo);
       else if (tip === 'sef') prikaziSef(glava, ostalo);
       else if (tip === 'pivo' && !mojOdgovor && ostalo > 0) postaviHtml(glava + '<p data-aktivno class="centar">🍺 Igra je otvorena preko cijelog ekrana.</p>');
+      else if (tip === 'spojnice' && ostalo > 0) prikaziSpojnice(glava);
       else if (mojOdgovor) postaviHtml(glava + poslanoHtml(s, mojOdgovor) + '<p class="sivo mali">Čekamo ostale ekipe.</p>');
       else if (ostalo <= 0) postaviHtml(glava + '<p class="centar"><b>Vrijeme je isteklo.</b></p>');
       else if (tip === 'mojbroj') prikaziMojBroj(glava);
@@ -294,12 +300,12 @@ function prikazi() {
     case 'zatvoreno':
       return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
-        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : mojOdgovor ? poslanoHtml(s, mojOdgovor) : '<p class="sivo">Niste poslali odgovor.</p>'}
+        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : (mojOdgovor || (s.tip === 'spojnice' && Object.keys(tabla.pok || {}).length)) ? poslanoHtml(s, mojOdgovor || {}) : '<p class="sivo">Niste poslali odgovor.</p>'}
         <p class="sivo">Vrijeme je isteklo. Voditelj pregleda odgovore…</p>`);
 
     case 'odgovor': {
       const b = typeof mojaOcjena === 'number' ? mojaOcjena : 0;
-      const igrao = s.tip === 'asocijacija' ? Object.keys(tabla.rijeseno).length > 0 || b > 0 : !!mojOdgovor;
+      const igrao = s.tip === 'asocijacija' ? Object.keys(tabla.rijeseno).length > 0 || b > 0 : s.tip === 'spojnice' ? Object.keys(tabla.pok || {}).length > 0 : !!mojOdgovor;
       const pobjeda = s.tip === 'pivo' && mojOdgovor && s.prvi && ekipe[ekipaId] && s.prvi === ekipe[ekipaId].ime;
       if (s.tip === 'pivo') return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>${rjesenjeHtml(s)}
@@ -310,7 +316,7 @@ function prikazi() {
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
         ${rjesenjeHtml(s)}
         <div class="rezultat">${ikona}</div>
-        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
+        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
         <span class="zlatno"><b>+${fmt(b)}</b> ${b === 1 ? 'bod' : 'bodova'}${mojDzoker === s.r && b > 0 ? ' (×2 džoker)' : ''}</span></p>`);
     }
 
@@ -343,16 +349,16 @@ function poslanoHtml(s, o) {
     return `<div class="poslano">✓ Poslano<b>${esc(o.tekst)} = ${r.ok ? r.v : '?'}</b></div>`;
   }
   if (s.tip === 'pivo') return `<div class="poslano">🍺 Natočeno<b>${o.ocjena}% savršenstva</b></div>`;
-  if (s.tip === 'spojnice') return `<div class="poslano">✓ Spojnice poslane<b>${Object.keys(o.parovi || {}).length} od ${s.lijevo.length} parova</b></div>`;
+  if (s.tip === 'spojnice') { const t = Object.values(tabla.presude || {}).filter((x) => x === true).length; return `<div class="poslano">✓ Spojnice završene<b>${t} od ${s.lijevo.length} tačnih</b></div>`; }
   return `<div class="poslano">✓ Odgovor poslan<b>${esc(o.tekst)}</b></div>`;
 }
 
 function rjesenjeHtml(s) {
   if (s.tip === 'spojnice') {
-    const moji = (mojOdgovor && mojOdgovor.parovi) || {};
+    const pok = tabla.pok || {}, pres = tabla.presude || {};
     return `<div class="sivo mali">Tačni parovi</div><ul class="parovi-rj">${(s.parovi || []).map(([l, d], i) => {
-      const m = moji[`l${i}`];
-      return `<li>${m ? (m === d ? '✅' : '❌') : '▫️'} <b>${esc(l)}</b> – ${esc(d)}</li>`;
+      const p = pok['l' + i];
+      return `<li>${pres['l' + i] === true ? '✅' : p ? '❌' : '▫️'} <b>${esc(l)}</b> – ${esc(d)}${p && pres['l' + i] !== true ? ` <span class="sivo mali">(vi: ${esc(p.tekst)})</span>` : ''}</li>`;
     }).join('')}</ul>`;
   }
   if (s.tip === 'asocijacija') {
@@ -429,37 +435,37 @@ function prikaziMojBroj(glava) {
 // ----- Spojnice -----
 let sp = { kljuc: null, parovi: {}, sel: null };
 function prikaziSpojnice(glava) {
+  // Jedan pokušaj po pojmu: dodir lijevo pa desno šalje par odmah; panel voditelja vraća zeleno ili crveno.
   const s = stanje;
-  if (sp.kljuc !== s.kljuc) sp = { kljuc: s.kljuc, parovi: {}, sel: null };
-  const boja = (li) => `p${li % 8}`;
-  const desnoUzeto = {}; Object.entries(sp.parovi).forEach(([l, d]) => { desnoUzeto[d] = +l.slice(1); });
-  const broj = Object.keys(sp.parovi).length;
+  if (sp.kljuc !== s.kljuc) sp = { kljuc: s.kljuc, sel: null, poslano: {} };
+  const pok = tabla.pok || {}, pres = tabla.presude || {};
+  const stanjeL = (i) => { const id = 'l' + i; if (pres[id] === true) return 'ok'; if (pres[id] === false) return 'ne'; if (pok[id] || sp.poslano[id]) return 'ceka'; return ''; };
+  const zauzeto = {}; s.lijevo.forEach((_, i) => { if (pres['l' + i] === true && pok['l' + i]) zauzeto[pok['l' + i].tekst] = true; });
+  const pokusano = s.lijevo.filter((_, i) => stanjeL(i)).length;
+  const tacnih = s.lijevo.filter((_, i) => stanjeL(i) === 'ok').length;
+  if (pokusano === s.lijevo.length && !mojOdgovor && !sp.gotovo) { sp.gotovo = true; posalji({ gotovo: true, vrijeme: db.sad() }).catch(() => {}); }
   postaviHtml(glava + `<div data-aktivno>
-    <p class="sivo mali" style="margin-top:0">Dodirnite pojam lijevo, pa njegov par desno. Ponovni dodir lijevo poništava par.</p>
+    <p class="sivo mali" style="margin-top:0">Dodirnite pojam lijevo, pa njegov par desno. <b>Jedan pokušaj po pojmu</b> — zeleno je tačno, crveno nije.</p>
     <div class="sp">
-      <div>${s.lijevo.map((l, i) => `<button class="sp-l ${sp.parovi['l' + i] != null ? boja(i) : ''} ${sp.sel === i ? 'sel' : ''}" data-l="${i}">${esc(l)}</button>`).join('')}</div>
-      <div>${s.desno.map((d, j) => `<button class="sp-d ${desnoUzeto[d] != null ? boja(desnoUzeto[d]) : ''}" data-d="${j}">${esc(d)}</button>`).join('')}</div>
+      <div>${s.lijevo.map((l, i) => { const st = stanjeL(i); const p = pok['l' + i] || (sp.poslano['l' + i] ? { tekst: sp.poslano['l' + i] } : null);
+        return `<button class="sp-l ${st} ${sp.sel === i ? 'sel' : ''}" data-l="${i}" ${st ? 'disabled' : ''}>${esc(l)}${p ? `<small>${st === 'ok' ? '✓' : st === 'ne' ? '✗' : '…'} ${esc(p.tekst)}</small>` : ''}</button>`; }).join('')}</div>
+      <div>${s.desno.map((d, j) => `<button class="sp-d ${zauzeto[d] ? 'ok' : ''}" data-d="${j}" ${zauzeto[d] ? 'disabled' : ''}>${esc(d)}</button>`).join('')}</div>
     </div>
-    <button class="puno" id="spSalji" ${broj ? '' : 'disabled'}>Pošalji spojnice (${broj}/${s.lijevo.length})</button></div>`);
+    <p class="centar"><b class="zlatno">${tacnih}</b> tačnih · pokušano ${pokusano}/${s.lijevo.length}</p></div>`);
   $s.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => {
     const i = +b.dataset.l;
-    if (sp.parovi['l' + i] != null) { delete sp.parovi['l' + i]; sp.sel = null; }
-    else sp.sel = sp.sel === i ? null : i;
+    if (stanjeL(i)) return;
+    sp.sel = sp.sel === i ? null : i;
     zadnjiPrikaz = ''; prikazi();
   }; });
-  $s.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => {
+  $s.querySelectorAll('[data-d]').forEach((b) => { b.onclick = async () => {
     if (sp.sel == null) return;
-    const d = s.desno[+b.dataset.d];
-    for (const [l, v] of Object.entries(sp.parovi)) if (v === d) delete sp.parovi[l];
-    sp.parovi['l' + sp.sel] = d; sp.sel = null;
+    const i = sp.sel, d = s.desno[+b.dataset.d];
+    sp.sel = null; sp.poslano['l' + i] = d;
     zadnjiPrikaz = ''; prikazi();
+    try { await db.postavi(`${P.pokusaji(igraId)}/${s.kljuc}/${ekipaId}/l${i}`, { tekst: d, vrijeme: db.sad() }); }
+    catch (err) { delete sp.poslano['l' + i]; zadnjiPrikaz = ''; prikazi(); obavijest('Par nije primljen (vrijeme je možda isteklo).'); }
   }; });
-  document.getElementById('spSalji').onclick = async (e) => {
-    if (broj < s.lijevo.length && !(await potvrdi(`Spojili ste ${broj} od ${s.lijevo.length}. Poslati ovako?`, 'Pošalji'))) return;
-    e.target.disabled = true;
-    try { await posalji({ parovi: { ...sp.parovi }, vrijeme: db.sad() }); }
-    catch (err) { obavijest('Nije primljeno (vrijeme je možda isteklo).'); e.target.disabled = false; }
-  };
 }
 
 // ----- Asocijacija (svaka ekipa svoja tabla) -----

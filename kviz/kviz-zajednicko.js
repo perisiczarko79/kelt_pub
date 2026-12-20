@@ -413,7 +413,7 @@ export function trkaSefa(ekipe, presude, rijeseno) {
 export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
 
 export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne pogodi · od tačnih: prvi +2, drugi +1, treći +0,5';
-export const PRAVILA_SPOJNICE = 'Pola boda po paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · pola boda po tačnom paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';
 
 // ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
 export const PRAVILA_KRATKO = [

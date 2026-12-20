@@ -295,11 +295,12 @@ async function start() {
   // ---------- asocijacija: voditelj je sudija ----------
   // Ekipe traže polja i šalju pokušaje; ovaj panel im šalje sadržaj polja i provjerava odgovore.
   const SUDIJA = ['asocijacija', 'sef'];
+  const SLUSA = [...SUDIJA, 'spojnice']; // panel provjerava pokušaje ekipa uživo
   let asoc = { kljuc: null, zahtjevi: {}, polja: {}, pokusaji: {}, presude: {}, rijeseno: {} };
   let odjaveAsoc = [];
   const uObradi = new Set();
   function pratiAsoc() {
-    const k = stanje && SUDIJA.includes(stanje.tip) ? stanje.kljuc : null;
+    const k = stanje && SLUSA.includes(stanje.tip) ? stanje.kljuc : null;
     if (k === asoc.kljuc) return;
     odjaveAsoc.forEach((f) => f()); odjaveAsoc = [];
     asoc = { kljuc: k, zahtjevi: {}, polja: {}, pokusaji: {}, presude: {}, rijeseno: {} };
@@ -309,8 +310,21 @@ async function start() {
     }
   }
   function sudi() {
-    if (!stanje || !SUDIJA.includes(stanje.tip) || !asoc.kljuc) return;
+    if (!stanje || !SLUSA.includes(stanje.tip) || !asoc.kljuc) return;
     const Q = pitanje(stanje.r, stanje.q), k = asoc.kljuc, upd = {};
+    if (Q.tip === 'spojnice') {
+      // pokušaj = pokusaji/{k}/{ekipa}/l{i} = { tekst: pojam desno }; jedan po pojmu (pravila baze: !data.exists())
+      for (const [eid, lista] of Object.entries(asoc.pokusaji)) {
+        for (const [pid, p] of Object.entries(lista || {})) {
+          if ((asoc.presude[eid] || {})[pid] != null || uObradi.has(`s/${eid}/${pid}`)) continue;
+          uObradi.add(`s/${eid}/${pid}`);
+          const par = Q.parovi[+String(pid).slice(1)];
+          upd[`presude/${k}/${eid}/${pid}`] = !!par && par[1] === p.tekst;
+        }
+      }
+      if (Object.keys(upd).length) db.azuriraj(P.igra(igraId), upd).catch((e) => console.error(e));
+      return;
+    }
     if (Q.tip === 'sef') {
       for (const [eid, lista] of Object.entries(asoc.pokusaji)) {
         const pres = asoc.presude[eid] || {};
@@ -387,17 +401,26 @@ async function start() {
       const pola = !nekoTacno && razlika === najmanja;
       return { bodovi: pola ? (Q.bodovi || 2) / 2 : 0, opis: `${o.tekst} = ${rez.v} (${razlika} od cilja${pola ? ', najbliži' : ''})` };
     }
-    if (Q.tip === 'spojnice') {
-      const brojTacnih = (x) => Object.entries(x.parovi || {}).filter(([li, dTekst]) => { const p = Q.parovi[+li.slice(1)]; return p && p[1] === dTekst; }).length;
-      const tacni = brojTacnih(o);
-      const m = tacni === Q.parovi.length ? mjestoPoBrzini(sviOdgovori, eid, (x) => brojTacnih(x) === Q.parovi.length) : 0;
-      return { bodovi: tacni * (Q.bodPoParu || 0.5) + bonusBrzine(m), opis: `${tacni}/${Q.parovi.length} parova${m && m <= 3 ? ` · ${m}. po brzini (+${fmt(bonusBrzine(m))})` : ''}` };
-    }
+    if (Q.tip === 'spojnice') return bodoviSpojnica(Q, eid);
     if (Q.tip === 'pivo') {
       const m = rangPiva(sviOdgovori).findIndex((x) => x.id === eid) + 1;
       return { bodovi: 0, opis: `${o.ocjena}% · ${m}. mjesto${m === 1 && o.ocjena > 0 ? ' — tura na račun kuće 🍺' : ''}` };
     }
     return { bodovi: ocijeni(o.tekst, Q) * (Q.bodovi || 1), opis: o.tekst };
+  }
+  // Spojnice: bodovi iz presuda panela (pola boda po tačnom paru + bonus za brzinu onima koji spoje sve)
+  function stanjeSpojnica(Q, eid) {
+    const pok = asoc.pokusaji[eid] || {}, pres = asoc.presude[eid] || {};
+    const tacni = Object.keys(pok).filter((pid) => pres[pid] === true).length;
+    const vrijeme = Math.max(0, ...Object.values(pok).map((p) => p.vrijeme || 0));
+    return { tacni, pokusano: Object.keys(pok).length, svi: tacni === Q.parovi.length, vrijeme };
+  }
+  function bodoviSpojnica(Q, eid) {
+    const ja = stanjeSpojnica(Q, eid);
+    if (!ja.pokusano) return { bodovi: 0, opis: '—' };
+    const red = Object.keys(asoc.pokusaji).map((id) => ({ id, ...stanjeSpojnica(Q, id) })).filter((x) => x.svi).sort((a, b) => a.vrijeme - b.vrijeme);
+    const m = ja.svi ? red.findIndex((x) => x.id === eid) + 1 : 0;
+    return { bodovi: ja.tacni * (Q.bodPoParu || 0.5) + bonusBrzine(m), opis: `${ja.tacni}/${Q.parovi.length} tačnih (pokušano ${ja.pokusano})${m && m <= 3 ? ` · ${m}. po brzini (+${fmt(bonusBrzine(m))})` : ''}` };
   }
   // Natoči pivo: poredak po procentu, pri istom procentu brži je bolji
   const rangPiva = (svi) => Object.entries(svi || {}).filter(([id, o]) => o && typeof o.ocjena === 'number' && !skrivene[id])
@@ -417,7 +440,8 @@ async function start() {
         if (b || (asoc.zahtjevi[eid] || asoc.pokusaji[eid])) upd[eid] = b;
       }
     }
-    for (const [eid, o] of Object.entries(SUDIJA.includes(Q.tip) ? {} : svi)) {
+    if (Q.tip === 'spojnice') { sudi(); for (const eid of Object.keys(asoc.pokusaji)) upd[eid] = bodoviSpojnica(Q, eid).bodovi; }
+    for (const [eid, o] of Object.entries(SUDIJA.includes(Q.tip) || Q.tip === 'spojnice' ? {} : svi)) {
       if (!Q.tip && ocjene[kljuc] && typeof ocjene[kljuc][eid] === 'number') continue; // ručne ocjene ostaju
       upd[eid] = ocijeniIgru(Q, o, svi, eid).bodovi;
     }
@@ -547,7 +571,10 @@ async function start() {
       if (s.tip === 'asocijacija' || s.tip === 'sef') {
         el.insertAdjacentHTML('beforeend', (s.tip === 'sef' ? trkaSefaHtml() : trkaHtml()) + '<p class="upoz">Drži ovaj ekran otvoren — panel provjerava pokušaje ekipa.</p>');
         glavno(s.tip === 'sef' ? 'Završi sef' : 'Završi asocijaciju', zatvori);
-      } else glavno('Zatvori odmah', zatvori);
+      } else {
+        if (s.tip === 'spojnice') el.insertAdjacentHTML('beforeend', '<p class="upoz">Drži ovaj ekran otvoren — panel provjerava parove ekipa (zeleno/crveno).</p>');
+        glavno('Zatvori odmah', zatvori);
+      }
     } else if (s.faza === 'zatvoreno') {
       const Q = pitanje(s.r, s.q);
       el.innerHTML = `<h3>${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja} · zatvoreno</h3>
@@ -619,7 +646,8 @@ async function start() {
     const odg = odgovori[s.kljuc] || {}, ocj = ocjene[s.kljuc] || {}, izl = izlasci[s.kljuc] || {};
     const pocetak = s.kraj - (s.trajanje || 30) * 1000;
     const redovi = Object.entries(ekipe).filter(([id]) => !skrivene[id]).map(([id, e]) => {
-      const o = odg[id];
+      const pk = Q.tip === 'spojnice' ? Object.values(asoc.pokusaji[id] || {}) : [];
+      const o = odg[id] || (pk.length ? { vrijeme: Math.max(...pk.map((p) => p.vrijeme || 0)) } : null);
       const v = ocj[id];
       const sek = o ? Math.max(0, Math.round((o.vrijeme - pocetak) / 1000)) : null;
       return { id, ime: e.ime, o, v, sek, izasao: !!izl[id] };
