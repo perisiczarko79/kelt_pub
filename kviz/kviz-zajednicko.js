@@ -303,6 +303,33 @@ export function mjestoPoBrzini(svi, eid, uslov) {
   return red.indexOf(eid) + 1;
 }
 
+// ---------- Ekran se ne gasi ----------
+// Dok je stranica otvorena, telefon/TV ne smije zatamniti ni zaključati ekran sam od sebe.
+// Wake Lock (Chrome, Android, Safari 16.4+); gdje ga nema, mali nečujni video u petlji (stari iPhone, neki TV pregledači).
+// Napomena: dugme za zaključavanje na telefonu i dalje radi — ovo samo sprečava automatsko gašenje.
+export function budanEkran() {
+  let lock = null, video = null;
+  async function trazi() {
+    if (document.hidden) return;
+    if ('wakeLock' in navigator) {
+      try { if (!lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } return; } catch (e) { /* pada na video */ }
+    }
+    try {
+      if (!video) {
+        video = document.createElement('video');
+        Object.assign(video, { muted: true, loop: true, playsInline: true, src: new URL('budan.mp4', import.meta.url).href });
+        video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+        video.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
+        document.body.append(video);
+      }
+      if (video.paused) await video.play();
+    } catch (e) {}
+  }
+  trazi();
+  document.addEventListener('visibilitychange', trazi);
+  ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, trazi, { passive: true }));
+}
+
 // ---------- Natoči pivo za ekipu ----------
 // Igra spretnosti (natoci-pivo.html). Ne nosi bodove u kvizu — najbolje natočeno pivo dobija turu na račun kuće.
 export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedno točenje po ekipi · najbolje pivo = tura na račun kuće 🍺';

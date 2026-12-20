@@ -111,7 +111,8 @@
 </main>
 
 <script type="module">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran } from './kviz-zajednicko.js';
+budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { SETOVI } from './setovi.js';
 // izabrani set pitanja (pamti se na ovom telefonu); mijenja se u Podešavanjima
@@ -166,7 +167,7 @@ async function start() {
     odjavi();
     igraId = g; stanje = null; ekipe = {}; odgovori = {}; ocjene = {}; dzokeri = {}; izlasci = {}; skrivene = {}; zadnjiPoredak = '';
     if (!igraId) return crtaj();
-    odjave.push(db.slusaj(P.stanje(g), (v) => { stanje = v; zatvaram = false; pratiAsoc(); drziEkran(!!v && v.faza === 'pitanje'); crtaj(); }));
+    odjave.push(db.slusaj(P.stanje(g), (v) => { stanje = v; zatvaram = false; pratiAsoc(); crtaj(); }));
     odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; racunaj(); crtaj(); }));
     odjave.push(db.slusaj(P.odgovori(g), (v) => { odgovori = v || {}; crtaj(); }));
     odjave.push(db.slusaj(P.ocjene(g), (v) => { ocjene = v || {}; racunaj(); crtaj(); }));
@@ -348,14 +349,6 @@ async function start() {
   }
 
   // ekran voditelja ne smije zaspati dok traje asocijacija (sudija mora biti budan)
-  let wakeLock = null;
-  async function drziEkran(da) {
-    try {
-      if (da && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
-      if (!da && wakeLock) { await wakeLock.release(); wakeLock = null; }
-    } catch (e) {}
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && stanje && stanje.faza === 'pitanje') drziEkran(true); });
 
   // detaljno ocjenjivanje za igre; vraća { bodovi, opis }
   function ocijeniIgru(Q, o, sviOdgovori, eid) {
