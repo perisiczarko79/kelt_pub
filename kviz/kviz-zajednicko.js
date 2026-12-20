@@ -303,6 +303,10 @@ export function mjestoPoBrzini(svi, eid, uslov) {
   return red.indexOf(eid) + 1;
 }
 
+// ---------- Natoči pivo za ekipu ----------
+// Igra spretnosti (natoci-pivo.html). Ne nosi bodove u kvizu — najbolje natočeno pivo dobija turu na račun kuće.
+export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedno točenje po ekipi · najbolje pivo = tura na račun kuće 🍺';
+
 // ---------- Asocijacije ----------
 export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 10000; // ms zaključane table nakon pogrešnog odgovora
