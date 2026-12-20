@@ -328,6 +328,7 @@ async function start() {
     odjaveAsoc.forEach((f) => f()); odjaveAsoc = [];
     asoc = { kljuc: k, zahtjevi: {}, polja: {}, pokusaji: {}, presude: {}, rijeseno: {} };
     kazneLok = {};
+    uObradi.clear(); // nova igra = nova lista obrađenih poteza (druga spojnica/asocijacija ima iste oznake l0…, A1…)
     if (!k) return;
     for (const dio of ['zahtjevi', 'polja', 'pokusaji', 'presude', 'rijeseno']) {
       odjaveAsoc.push(db.slusaj(`${P[dio](igraId)}/${k}`, (v) => { asoc[dio] = v || {}; sudi(); crtaj(); }));
