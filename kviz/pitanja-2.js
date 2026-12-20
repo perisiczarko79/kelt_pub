@@ -7,76 +7,76 @@ export const RUNDE = [
   {
     naziv: 'Opšte znanje',
     pitanja: [
-      { p: 'Koji organ u ljudskom tijelu proizvodi inzulin?', o: 'Gušterača (pankreas)', prihvati: ['gušterača', 'pankreas', 'guštarača'] },
-      { p: 'Koja je najveća pustinja na svijetu, ako se računaju i hladne pustinje?', o: 'Antarktik', prihvati: ['antarktik', 'antarktika', 'antarktida'] },
-      { p: 'Koliko nogu ima pauk?', o: '8', prihvati: ['8', 'osam'] },
-      { p: 'Koji je glavni grad Novog Zelanda?', o: 'Velington', prihvati: ['velington', 'wellington'] },
-      { p: 'Koji je najmanji kontinent?', o: 'Australija', prihvati: ['australija', 'okeanija', 'australia'] },
-      { p: 'Ko je napisao roman „Zločin i kazna“?', o: 'Fjodor Dostojevski', prihvati: ['dostojevski', 'dostojevskij', 'fjodor dostojevski'] },
-      { p: 'Koji je hemijski simbol za natrijum?', o: 'Na', prihvati: ['na'] },
-      { p: 'Koliko minuta ima jedan dan?', o: '1440', prihvati: ['1440', '1 440'] },
-      { p: 'U kojoj državi se nalazi Machu Picchu?', o: 'Peru', prihvati: ['peru'] },
-      { p: 'Koji vitamin tijelo stvara izlaganjem suncu?', o: 'Vitamin D', prihvati: ['d', 'vitamin d', 'd vitamin', 'd3'] }
+      {"p": "Koji je jedini nemetal koji je tečan na sobnoj temperaturi?", "o": "Brom", "prihvati": ["brom", "bromine"]},
+      {"p": "Koliko srca ima hobotnica?", "o": "3", "prihvati": ["3", "tri"]},
+      {"p": "Koji je glavni grad Kazahstana?", "o": "Astana", "prihvati": ["astana", "nur-sultan", "nursultan", "nur sultan"]},
+      {"p": "Koja planeta Sunčevog sistema ima najviše poznatih mjeseci?", "o": "Saturn", "prihvati": ["saturn"]},
+      {"p": "Kako se zove najdublje mjesto u okeanima?", "o": "Marijanska brazda (Čelendžerov ponor)", "prihvati": ["marijanska brazda", "marijanski rov", "marijanska", "čelendžerov ponor", "challenger deep", "marijanska jama"]},
+      {"p": "Koji pisac je stvorio Šerloka Holmsa?", "o": "Artur Konan Dojl", "prihvati": ["konan dojl", "conan doyle", "artur konan dojl", "dojl", "doyle"]},
+      {"p": "Koja afrička država ima najviše stanovnika?", "o": "Nigerija", "prihvati": ["nigerija", "nigeria"]},
+      {"p": "Koliko stepeni iznosi zbir unutrašnjih uglova petougla?", "o": "540°", "prihvati": ["540"]},
+      {"p": "Koji hemijski element ima simbol K?", "o": "Kalijum", "prihvati": ["kalijum", "kalij", "potassium"]},
+      {"p": "Koja je najmanja država Južne Amerike po površini?", "o": "Surinam", "prihvati": ["surinam", "suriname"]}
     ]
   },
   {
     naziv: 'BiH i region',
     pitanja: [
-      { p: 'Na kojoj rijeci leži Banja Luka?', o: 'Vrbas', prihvati: ['vrbas'] },
-      { p: 'Koji je najstariji nacionalni park u BiH?', o: 'Sutjeska', prihvati: ['sutjeska', 'np sutjeska'] },
-      { p: 'Ko je dao izgraditi most na Drini u Višegradu?', o: 'Mehmed-paša Sokolović', prihvati: ['sokolović', 'mehmed paša sokolović', 'mehmed pasa sokolovic', 'mehmed-paša'] },
-      { p: 'Na kojoj planini su na Olimpijadi 1984. održane muške alpske discipline (spust)?', o: 'Bjelašnica', prihvati: ['bjelašnica', 'belašnica'] },
-      { p: 'Koji vodopad se nalazi u samom centru Jajca?', o: 'Plivski vodopad', prihvati: ['pliva', 'plivski', 'plivski vodopad', 'vodopad plive'] },
-      { p: 'Ispod kojih planina u Crnoj Gori izvire rijeka Tara?', o: 'Komovi', prihvati: ['komovi', 'kom', 'komova'] },
-      { p: 'U kom gradu je 1914. izvršen atentat na Franca Ferdinanda?', o: 'Sarajevo', prihvati: ['sarajevo'] },
-      { p: 'Koja rijeka teče kroz Goražde?', o: 'Drina', prihvati: ['drina'] },
-      { p: 'Koja rijeka se ulijeva u Drinu kod Broda na Drini?', o: 'Bistrica', prihvati: ['bistrica'] },
-      { p: 'Kroz koji grad u Crnoj Gori protiče Tara, poznat po bici 1916?', o: 'Mojkovac', prihvati: ['mojkovac'] }
+      {"p": "Ispod koje planine se nalazi Vrelo Bosne?", "o": "Igman", "prihvati": ["igman"]},
+      {"p": "Ko je napisao roman „Derviš i smrt“?", "o": "Meša Selimović", "prihvati": ["selimović", "meša selimović", "mesa selimovic", "selimovic"]},
+      {"p": "U blizini kog grada je rođen Ivo Andrić?", "o": "Travnik (Dolac)", "prihvati": ["travnik", "dolac"]},
+      {"p": "Kako se zove prašuma u Nacionalnom parku Sutjeska?", "o": "Perućica", "prihvati": ["perućica", "perucica"]},
+      {"p": "Koji crnogorski grad je bio prijestonica Knjaževine Crne Gore i kralja Nikole?", "o": "Cetinje", "prihvati": ["cetinje"]},
+      {"p": "Kako se zvao graditelj Starog mosta u Mostaru?", "o": "Mimar Hajrudin", "prihvati": ["hajrudin", "mimar hajrudin", "hajrudin mimar"]},
+      {"p": "Koja je najduža rijeka koja cijelim tokom teče kroz BiH?", "o": "Bosna", "prihvati": ["bosna"]},
+      {"p": "Koji klub iz BiH je 1985. igrao polufinale Kupa UEFA?", "o": "Željezničar", "prihvati": ["željezničar", "zeljeznicar", "željo", "zeljo", "fk željezničar"]},
+      {"p": "Na kojoj planini se nalazi Bobotov kuk?", "o": "Durmitor", "prihvati": ["durmitor"]},
+      {"p": "Na kojoj planini iznad Sarajeva je olimpijska bob staza iz 1984?", "o": "Trebević", "prihvati": ["trebević", "trebevic"]}
     ]
   },
   {
     naziv: 'Sport',
     pitanja: [
-      { p: 'Koja reprezentacija je osvojila Svjetsko prvenstvo u fudbalu 2010?', o: 'Španija', prihvati: ['španija', 'spanija', 'spain'] },
-      { p: 'Koliko traje regularno vrijeme rukometne utakmice?', o: '60 minuta (2 × 30)', prihvati: ['60', 'šezdeset'] },
-      { p: 'Kako se zove najpoznatija biciklistička trka koja se vozi kroz Francusku?', o: 'Tour de France', prihvati: ['tour de france', 'tur de frans', 'tur d frans'] },
-      { p: 'Koliko setova treba osvojiti za pobjedu u odbojci?', o: '3', prihvati: ['3', 'tri'] },
-      { p: 'U kom sportu se rezultat od tri udarca ispod para zove „albatros“?', o: 'Golf', prihvati: ['golf'] },
-      { p: 'Koja država je bila domaćin Zimskih olimpijskih igara 2026?', o: 'Italija (Milano – Kortina)', prihvati: ['italija', 'italy'] },
-      { p: 'Koliko igrača jedne ekipe je na terenu u odbojci?', o: '6', prihvati: ['6', 'šest'] },
-      { p: 'U kojoj zemlji je nastao kriket?', o: 'Engleska', prihvati: ['engleska', 'england', 'velika britanija', 'britanija'] },
-      { p: 'Koliko je dug olimpijski bazen?', o: '50 m', prihvati: ['50', 'pedeset'] },
-      { p: 'Koliko igrača ima jedna fudbalska ekipa na terenu?', o: '11', prihvati: ['11', 'jedanaest'] }
+      {"p": "Koja država je osvojila prvo Svjetsko prvenstvo u fudbalu 1930?", "o": "Urugvaj", "prihvati": ["urugvaj", "uruguay"]},
+      {"p": "Kako se zove trofej za prvaka NHL lige?", "o": "Stenli kup", "prihvati": ["stenli kup", "stanley cup", "stenli"]},
+      {"p": "Koliko kilometara je dug maraton?", "o": "42,195 km", "prihvati": ["42,195", "42.195", "42195", "42"]},
+      {"p": "U kom gradu su održane prve moderne Olimpijske igre 1896?", "o": "Atina", "prihvati": ["atina", "athens", "atena"]},
+      {"p": "Koji klub je 1991. osvojio Kup evropskih šampiona u Bariju?", "o": "Crvena zvezda", "prihvati": ["crvena zvezda", "zvezda", "crvena zvijezda"]},
+      {"p": "Koja je jedina šahovska figura koja može preskakati druge figure?", "o": "Skakač (konj)", "prihvati": ["skakač", "skakac", "konj"]},
+      {"p": "Ko je najbolji strijelac u istoriji fudbalske reprezentacije BiH?", "o": "Edin Džeko", "prihvati": ["džeko", "dzeko", "edin džeko"]},
+      {"p": "Koliko poena donosi touchdown u američkom fudbalu?", "o": "6", "prihvati": ["6", "šest"]},
+      {"p": "Kako se u odbojci zove igrač u dresu druge boje koji igra samo u odbrani?", "o": "Libero", "prihvati": ["libero"]},
+      {"p": "U kom sportu je Mikaela Šifrin rekorderka po broju pobjeda u Svjetskom kupu?", "o": "Alpsko skijanje", "prihvati": ["skijanje", "alpsko skijanje", "ski"]}
     ]
   },
   {
     naziv: 'Muzika i film',
     pitanja: [
-      { p: 'Koji bend je snimio album „The Dark Side of the Moon“?', o: 'Pink Floyd', prihvati: ['pink floyd', 'pink flojd'] },
-      { p: 'Ko je režirao film „Pulp Fiction“?', o: 'Kventin Tarantino', prihvati: ['tarantino', 'kventin tarantino', 'quentin tarantino'] },
-      { p: 'Koji bend je 1988. snimio pjesmu „Đurđevdan“?', o: 'Bijelo dugme', prihvati: ['bijelo dugme', 'belo dugme', 'dugme'] },
-      { p: 'Kako se zove film Emira Kusturice iz 1988. o mladom Romu Perhanu?', o: 'Dom za vješanje', prihvati: ['dom za vješanje', 'dom za vesanje'] },
-      { p: 'Koja pjevačica je poznata kao „kraljica popa“?', o: 'Madona', prihvati: ['madona', 'madonna'] },
-      { p: 'U kojoj državi je rođen Bob Marli?', o: 'Jamajka', prihvati: ['jamajka', 'jamaica'] },
-      { p: 'Koji irski bend izvodi pjesmu „Zombie“?', o: 'The Cranberries', prihvati: ['cranberries', 'the cranberries', 'krenberis'] },
-      { p: 'Koji superheroj je u stvari Brus Vejn?', o: 'Betmen', prihvati: ['betmen', 'batman'] },
-      { p: 'Ko je izveo pjesmu i album „Thriller“?', o: 'Majkl Džekson', prihvati: ['majkl džekson', 'michael jackson', 'džekson', 'jackson'] },
-      { p: 'Koji muzički instrument najčešće ima 88 tipki?', o: 'Klavir', prihvati: ['klavir', 'piano', 'pijanino', 'glasovir'] }
+      {"p": "Koji je bio prvi film na stranom jeziku koji je osvojio Oskara za najbolji film?", "o": "Parazit (2019)", "prihvati": ["parazit", "parasite", "gisaengchung"]},
+      {"p": "Kako se zvao Fredi Merkjuri po rođenju?", "o": "Farukh Bulsara", "prihvati": ["bulsara", "farukh bulsara", "farrokh bulsara", "farokh bulsara"]},
+      {"p": "Koji film Danisa Tanovića je 2002. osvojio Oskara?", "o": "Ničija zemlja", "prihvati": ["ničija zemlja", "nicija zemlja", "no man's land"]},
+      {"p": "Koji kompozitor je skoro potpuno gluv napisao Devetu simfoniju?", "o": "Betoven", "prihvati": ["betoven", "beethoven"]},
+      {"p": "Kako se zove grad u kom živi Betmen?", "o": "Gotam", "prihvati": ["gotam", "gotham"]},
+      {"p": "Ko je režirao film „Psiho“ iz 1960?", "o": "Alfred Hičkok", "prihvati": ["hičkok", "hickok", "hitchcock", "alfred hičkok"]},
+      {"p": "Kako se zove brod kojim love ajkulu u filmu „Ralje“?", "o": "Orka", "prihvati": ["orka", "orca"]},
+      {"p": "Koja pjesma Bitlsa se smatra najobrađivanijom pjesmom svih vremena?", "o": "Yesterday", "prihvati": ["yesterday", "jesterdej"]},
+      {"p": "Kako se zove lik koga Marlon Brando igra u „Kumu“?", "o": "Vito Korleone", "prihvati": ["vito korleone", "korleone", "corleone", "vito corleone", "don vito"]},
+      {"p": "Ko je pjevač i frontmen grupe Riblja čorba?", "o": "Bora Đorđević", "prihvati": ["bora đorđević", "bora djordjevic", "bora čorba", "bora", "đorđević"]}
     ]
   },
   {
     naziv: 'Hrana, piće i pub',
     pitanja: [
-      { p: 'Iz koje države potiče pivo tipa „pilsner“, nazvano po gradu Plzeň?', o: 'Češka', prihvati: ['češka', 'ceska', 'czech', 'čehoslovačka'] },
-      { p: 'Koji je glavni sastojak humusa?', o: 'Slanutak (leblebija)', prihvati: ['slanutak', 'leblebija', 'leblebije', 'naut'] },
-      { p: 'Irski liker Baileys pravi se od viskija i …?', o: 'Pavlake (kreme)', prihvati: ['pavlaka', 'pavlake', 'krema', 'kreme', 'vrhnje', 'slatka pavlaka'] },
-      { p: 'Od koje žitarice se pravi japanski sake?', o: 'Pirinač (riža)', prihvati: ['pirinač', 'riža', 'riza', 'rice'] },
-      { p: 'Od kog voća se peče viljamovka?', o: 'Kruška', prihvati: ['kruška', 'kruške', 'kruska'] },
-      { p: 'Šta znači skraćenica IPA u nazivu piva?', o: 'India Pale Ale', prihvati: ['india pale ale', 'indian pale ale'], pola: ['pale ale'] },
-      { p: 'Od čega se pravi tofu?', o: 'Soja', prihvati: ['soja', 'soje', 'sojino mlijeko'] },
-      { p: 'U kom italijanskom gradu je nastala pica Margarita?', o: 'Napulj', prihvati: ['napulj', 'napoli', 'naples'] },
-      { p: 'Kako se zove tradicionalno irsko jelo od janjetine, krompira i luka?', o: 'Irski gulaš (Irish stew)', prihvati: ['irish stew', 'irski gulaš', 'irski gulas', 'gulaš', 'stew'] },
-      { p: 'Kako se zove alat kojim se vadi čep iz flaše vina?', o: 'Vadičep', prihvati: ['vadičep', 'vadicep', 'otvarač'] }
+      {"p": "Koji začin je najskuplji na svijetu po kilogramu?", "o": "Šafran", "prihvati": ["šafran", "safran", "saffron"]},
+      {"p": "Iz koje države potiče Jägermeister?", "o": "Njemačka", "prihvati": ["njemačka", "nemačka", "njemacka", "germany"]},
+      {"p": "Od koje biljke se pravi tekila?", "o": "Plava agava", "prihvati": ["agava", "plava agava", "agave"]},
+      {"p": "Na koliko godina je Artur Ginis 1759. zakupio pivaru u Dablinu?", "o": "9000", "prihvati": ["9000", "9 000", "devet hiljada"]},
+      {"p": "Od kog voća se pravi francuska rakija kalvados?", "o": "Jabuka", "prihvati": ["jabuka", "jabuke", "jabuka i kruška"]},
+      {"p": "Šta doslovno znači italijanski izraz „al dente“?", "o": "Na zub", "prihvati": ["na zub", "za zub", "zub"]},
+      {"p": "Koja žitarica čini najmanje 51% burbona?", "o": "Kukuruz", "prihvati": ["kukuruz", "corn"]},
+      {"p": "Koji koktel se pravi od tekile, likera od narandže i soka limete?", "o": "Margarita", "prihvati": ["margarita", "margarida"]},
+      {"p": "Iz koje zemlje potiče sir gauda?", "o": "Holandija", "prihvati": ["holandija", "nizozemska", "netherlands"]},
+      {"p": "U kom gradu je pivara u kojoj se pravi pivo Jelen?", "o": "Apatin", "prihvati": ["apatin"]}
     ]
   },
   {
@@ -88,9 +88,9 @@ export const RUNDE = [
         rjesenje: '50 + 4 × (20 × (9 + 1) − 4)', bodovi: 2, trajanje: 90
       },
       {
-        tip: 'spojnice', naslov: 'Spoji grad i rijeku', bodPoParu: 0.5, trajanje: 60,
-        parovi: [['Mostar', 'Neretva'], ['Banja Luka', 'Vrbas'], ['Sarajevo', 'Miljacka'], ['Zenica', 'Bosna'],
-          ['Bihać', 'Una'], ['Tuzla', 'Jala'], ['Trebinje', 'Trebišnjica'], ['Goražde', 'Drina']]
+        tip: 'spojnice', naslov: 'Spoji hemijski element i simbol', bodPoParu: 0.5, trajanje: 60,
+        parovi: [['Zlato', 'Au'], ['Srebro', 'Ag'], ['Olovo', 'Pb'], ['Kalaj', 'Sn'],
+          ['Živa', 'Hg'], ['Volfram', 'W'], ['Gvožđe', 'Fe'], ['Antimon', 'Sb']]
       },
       {
         tip: 'sef', sifra: [1, 3, 0, 4], trajanje: 90
@@ -98,31 +98,31 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Penjačica', 'Šišarka', 'Gorčina', 'Žatec'], rjesenje: 'Hmelj', prihvati: ['hmelj'] },
-          { polja: ['Drška', 'Staklo', 'Pola litre', 'Bavarska'], rjesenje: 'Krigla', prihvati: ['krigla', 'čaša'] },
-          { polja: ['More', 'Brijanje', 'Kupka', 'Kruna'], rjesenje: 'Pjena', prihvati: ['pjena', 'pena'] },
-          { polja: ['Barmen', 'Stolica', 'Točionik', 'Lokal'], rjesenje: 'Šank', prihvati: ['šank', 'sank', 'bar'] }
+          { polja: ['Olimpijada', 'Postolje', 'Odlikovanje', 'Prvo mjesto'], rjesenje: 'Medalja', prihvati: ['medalja', 'medalje'] },
+          { polja: ['Klondajk', 'Kalifornija', 'Ispiranje', 'Kopači'], rjesenje: 'Groznica', prihvati: ['groznica', 'zlatna groznica'] },
+          { polja: ['Frigija', 'Magareće uši', 'Dionis', 'Dodir'], rjesenje: 'Midas', prihvati: ['midas', 'kralj midas'] },
+          { polja: ['Pedeset', 'Brak', 'Godišnjica', 'Slavlje'], rjesenje: 'Svadba', prihvati: ['svadba', 'pir', 'vjenčanje', 'venčanje', 'zlatna svadba'] }
         ],
-        konacno: 'Pivo', prihvatiKonacno: ['pivo', 'piva', 'beer']
+        konacno: 'Zlato', prihvatiKonacno: ['zlato', 'zlatno', 'zlatna', 'zlatan']
       },
       {
         tip: 'mojbroj', cilj: 196, brojevi: [2, 9, 2, 7, 10, 25],
         rjesenje: '(2 × 7) × (25 − (2 + 9))', bodovi: 2, trajanje: 90
       },
       {
-        tip: 'spojnice', naslov: 'Spoji državu i glavni grad', bodPoParu: 0.5, trajanje: 60,
-        parovi: [['Australija', 'Kanbera'], ['Kanada', 'Otava'], ['Brazil', 'Brazilija'], ['Turska', 'Ankara'],
-          ['Švicarska', 'Bern'], ['Maroko', 'Rabat'], ['Nigerija', 'Abudža'], ['Vijetnam', 'Hanoj']]
+        tip: 'spojnice', naslov: 'Spoji sliku i slikara', bodPoParu: 0.5, trajanje: 60,
+        parovi: [['Krik', 'Munk'], ['Postojanost pamćenja', 'Dali'], ['Gernika', 'Pikaso'], ['Rođenje Venere', 'Botičeli'],
+          ['Noćna straža', 'Rembrant'], ['Djevojka s bisernom minđušom', 'Vermer'], ['Poljubac', 'Klimt'], ['Lokvanji', 'Mone']]
       },
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Andrić', 'Mehmed-paša', 'Ćuprija', 'Kapija'], rjesenje: 'Višegrad', prihvati: ['višegrad', 'visegrad'] },
-          { polja: ['Mojkovac', 'Đurđevića', 'Rafting', 'Kanjon'], rjesenje: 'Tara', prihvati: ['tara'] },
-          { polja: ['Plužine', 'Manastir', 'Hidroelektrana', 'Jezero'], rjesenje: 'Piva', prihvati: ['piva'] },
-          { polja: ['Ljubljana', 'Brčko', 'Beograd', 'Dunav'], rjesenje: 'Sava', prihvati: ['sava'] }
+          { polja: ['Gudalo', 'Strune', 'Paganini', 'Stradivari'], rjesenje: 'Violina', prihvati: ['violina', 'violinski', 'violine'] },
+          { polja: ['Pariz', 'Bageta', 'Šansona', 'Kroasan'], rjesenje: 'Francuska', prihvati: ['francuska', 'francuski', 'francuz'] },
+          { polja: ['Brava', 'Kalup', 'Majstor', 'Kopija'], rjesenje: 'Bravar', prihvati: ['bravar', 'bravari'] },
+          { polja: ['Zagonetka', 'Test', 'Šifra', 'Odgonetka'], rjesenje: 'Rješenje', prihvati: ['rješenje', 'resenje', 'rješenja', 'odgovor'] }
         ],
-        konacno: 'Drina', prihvatiKonacno: ['drina']
+        konacno: 'Ključ', prihvatiKonacno: ['ključ', 'kljuc', 'ključevi']
       },
       {
         tip: 'sef', sifra: [5, 5, 2, 1], trajanje: 90
@@ -152,9 +152,9 @@ export const RUNDE = [
     pitanja: [
       { p: 'Koja je jedina država čija zastava nije pravougaonog oblika?', o: 'Nepal', prihvati: ['nepal'], bodovi: 2 },
       { p: 'Koliko kostiju ima ljudska šaka, računajući i ručni zglob?', o: '27', prihvati: ['27'], bodovi: 2 },
-      { p: 'Koji grčki naučnik je, prema legendi, u kadi uzviknuo „Eureka!“?', o: 'Arhimed', prihvati: ['arhimed', 'archimedes', 'arhimedes'], bodovi: 2 },
+      { p: 'Koji je najmanji prost broj veći od 100?', o: '101', prihvati: ['101'], bodovi: 2 },
       { p: 'Koja je najduža rijeka u Evropi?', o: 'Volga', prihvati: ['volga'], bodovi: 2 },
-      { p: 'Koji slikar je naslikao „Zvjezdanu noć“?', o: 'Vinsent van Gog', prihvati: ['van gog', 'van gogh', 'vinsent van gog', 'gogh'], bodovi: 2 }
+      { p: 'Sa koliko država graniči Njemačka?', o: '9', prihvati: ['9', 'devet'], bodovi: 2 }
     ]
   }
 ];
