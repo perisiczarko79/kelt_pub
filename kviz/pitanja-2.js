@@ -98,10 +98,10 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Olimpijada', 'Postolje', 'Odlikovanje', 'Prvo mjesto'], rjesenje: 'Medalja', prihvati: ['medalja', 'medalje'] },
-          { polja: ['Klondajk', 'Kalifornija', 'Ispiranje', 'Kopači'], rjesenje: 'Groznica', prihvati: ['groznica', 'zlatna groznica'] },
-          { polja: ['Frigija', 'Magareće uši', 'Dionis', 'Dodir'], rjesenje: 'Midas', prihvati: ['midas', 'kralj midas'] },
-          { polja: ['Pedeset', 'Brak', 'Godišnjica', 'Slavlje'], rjesenje: 'Svadba', prihvati: ['svadba', 'pir', 'vjenčanje', 'venčanje', 'zlatna svadba'] }
+          { polja: ['Postolje', 'Lenta', 'Odlikovanje', 'Olimpijada'], rjesenje: 'Medalja', prihvati: ['medalja', 'medalje'] },
+          { polja: ['Subota', 'Temperatura', 'Kalifornija', 'Drhtavica'], rjesenje: 'Groznica', prihvati: ['groznica', 'zlatna groznica'] },
+          { polja: ['Frigija', 'Dionis', 'Uši', 'Dodir'], rjesenje: 'Midas', prihvati: ['midas', 'kralj midas'] },
+          { polja: ['Pedeset', 'Kum', 'Šator', 'Muzika'], rjesenje: 'Svadba', prihvati: ['svadba', 'pir', 'vjenčanje', 'venčanje', 'zlatna svadba'] }
         ],
         konacno: 'Zlato', prihvatiKonacno: ['zlato', 'zlatno', 'zlatna', 'zlatan']
       },
@@ -117,10 +117,10 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Gudalo', 'Strune', 'Paganini', 'Stradivari'], rjesenje: 'Violina', prihvati: ['violina', 'violinski', 'violine'] },
-          { polja: ['Pariz', 'Bageta', 'Šansona', 'Kroasan'], rjesenje: 'Francuska', prihvati: ['francuska', 'francuski', 'francuz'] },
-          { polja: ['Brava', 'Kalup', 'Majstor', 'Kopija'], rjesenje: 'Bravar', prihvati: ['bravar', 'bravari'] },
-          { polja: ['Zagonetka', 'Test', 'Šifra', 'Odgonetka'], rjesenje: 'Rješenje', prihvati: ['rješenje', 'resenje', 'rješenja', 'odgovor'] }
+          { polja: ['Strune', 'Gudalo', 'Paganini', 'Vrat'], rjesenje: 'Violina', prihvati: ['violina', 'violinski', 'violine'] },
+          { polja: ['Revolucija', 'Poljubac', 'Krompirići', 'Legija'], rjesenje: 'Francuska', prihvati: ['francuska', 'francuski', 'francuz'] },
+          { polja: ['Zidine', 'Kapija', 'Trg', 'Opština'], rjesenje: 'Grad', prihvati: ['grad', 'gradski'] },
+          { polja: ['Rame', 'Prelom', 'Skelet', 'Pas'], rjesenje: 'Kost', prihvati: ['kost', 'kosti', 'ključna kost'] }
         ],
         konacno: 'Ključ', prihvatiKonacno: ['ključ', 'kljuc', 'ključevi']
       },
