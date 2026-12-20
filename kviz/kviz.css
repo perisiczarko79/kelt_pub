@@ -94,3 +94,39 @@ input:focus { border-color: var(--zlatna); }
 .modal p { margin: 0 0 16px; font-size: 1.05rem; line-height: 1.4; }
 .modal .red { display: flex; gap: 10px; justify-content: flex-end; }
 .modal .red button { flex: 1; }
+
+/* ===== Igre u stilu Slagalice (Kelt boje) ===== */
+:root {
+  --sl-font: "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --sl-zlato-okvir: #b8913a;
+  --sl-tacno: linear-gradient(#2f9c58, #1c703c);
+  --sl-pogresno: linear-gradient(#d65a48, #a3352a);
+  --sl-zlato: linear-gradient(#f0c95e, #d9a93b);
+}
+.simb { width: 1em; height: 1em; display: block; }
+.simb-red { display: inline-flex; gap: .2em; vertical-align: middle; font-size: 1.3em; }
+.sl { font-family: var(--sl-font); }
+.sl-naslov { font-family: var(--sl-font); text-align: center; font-size: 1.8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 2px 0 #06140d; margin: 2px 0 10px; }
+/* polje: neutralno tamnozeleno sa zlatnim okvirom */
+.sl-p {
+  font-family: var(--sl-font); font-weight: 700; color: var(--krem);
+  background: linear-gradient(#1a5236, #0f3221); border: 2px solid var(--sl-zlato-okvir);
+  box-shadow: 0 3px 0 #06140d; border-radius: 10px; padding: 6px 4px;
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
+}
+button.sl-p:disabled { opacity: 1; }
+.sl-p.sel, .sl-p.zlato { background: var(--sl-zlato); border-color: #f7e2a4; color: #1a1300; box-shadow: 0 3px 0 #6e5010; }
+.sl-p.ok { background: var(--sl-tacno); border-color: #8ff0b0; color: #fff; box-shadow: 0 3px 0 #0b3a1c; }
+.sl-p.ne { background: var(--sl-pogresno); border-color: #ffb4a8; color: #fff; box-shadow: 0 3px 0 #4f150f; }
+.sl-p.ceka { border-style: dashed; border-color: var(--zlatna-svijetla); }
+.sl-p.iskor { background: #0f2c1e; border-color: #24463a; color: #5f7d6d; box-shadow: none; }
+.sl-p.otv { background: var(--zelena-tamna); border-color: var(--krem); color: var(--krem); box-shadow: none; }
+.sl-p.upit { background: var(--zelena); border-color: var(--zlatna-svijetla); color: var(--zlatna-svijetla); }
+.sl-ekran { background: var(--zelena-tamna); border: 2px solid var(--zelena-svijetla); border-radius: 12px; padding: 10px 14px; }
+.sl-legenda { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; font-size: .85rem; color: var(--siva); margin: 6px 0; }
+.sl-legenda i { display: inline-block; width: .9em; height: .9em; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+.sl-legenda i.kr { border-radius: 50%; }
+/* sef */
+.sl-simb { background: linear-gradient(#fbf7ec, #e9dfc4); border: 2px solid var(--sl-zlato-okvir); box-shadow: 0 3px 0 #06140d; border-radius: 10px; display: grid; place-items: center; padding: 0; }
+.lamp-c { background: #ff3b30 !important; box-shadow: 0 0 8px #ff3b30 !important; }
+.lamp-z { background: #ffd60a !important; box-shadow: 0 0 8px #ffd60a !important; }

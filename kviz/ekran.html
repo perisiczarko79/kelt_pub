@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kelt Pub kviz — ekran</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="kviz.css">
 <link rel="icon" href="ikona.png">
 <link rel="apple-touch-icon" href="ikona.png">
@@ -51,19 +53,21 @@
   .pobjednik .trofej { font-size: 6em; }
   .krigla-tv { display: block; width: 4.6em; margin: 0 auto .6em; }
   .igra-naslov { font-size: 1.3em; color: var(--zlatna); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
-  .mb-cilj { font-size: 7em; font-weight: 800; line-height: 1; margin: .05em 0 .15em; color: var(--krem); }
+  .mb-cilj { font-family: var(--sl-font); display: inline-block; align-self: flex-start; width: fit-content; font-size: 6em; font-weight: 800; line-height: 1.05; margin: .05em 0 .2em; padding: 0 .35em; border-radius: .14em; background: var(--sl-zlato); border: .05em solid #f7e2a4; box-shadow: 0 .06em 0 #6e5010, 0 0 .4em rgba(240,201,94,.3); color: #1a1300; }
   .mb-br { display: flex; gap: .5em; margin-bottom: .9em; }
-  .mb-br span { background: var(--zlatna); color: var(--zelena-tamna); font-weight: 800; font-size: 2.4em; padding: .15em .5em; border-radius: 12px; min-width: 2.2em; text-align: center; }
+  .mb-br span { font-size: 2.4em; font-weight: 800; padding: .15em .5em; min-width: 2.2em; }
   .sp-t { display: grid; grid-template-columns: 1fr 1fr; gap: .4em 2em; margin-bottom: .8em; }
   .sp-t > div { display: grid; gap: .35em; }
-  .sp-t span { background: rgba(0,0,0,.25); padding: .35em .7em; border-radius: 10px; font-size: 1.15em; font-weight: 600; }
+  .sp-t span { padding: .35em .7em; font-size: 1.15em; }
   .sp-t.rj { grid-template-columns: 1fr 1fr; }
   .sp-t.rj b { color: var(--zlatna-svijetla); margin-left: .4em; }
-  .as-tv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8em; margin: .4em 0 .8em; }
-  .as-tv > div { display: grid; gap: .4em; }
-  .as-tv span { background: rgba(0,0,0,.3); border-radius: 10px; padding: .5em .3em; text-align: center; font-size: 1.15em; font-weight: 700; color: var(--siva); }
-  .as-tv span.otv { background: var(--zlatna); color: var(--zelena-tamna); }
-  .as-tv b { text-align: center; font-size: 1.4em; color: var(--zlatna-svijetla); padding: .2em 0; border: 2px dashed rgba(217,169,59,.4); border-radius: 10px; }
+  .as-tv { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1em; margin: .3em 0 .6em; }
+  .as-tv .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35em .6em; }
+  .as-tv .sl-p { font-size: 1.05em; min-height: 1.9em; }
+  .as-tv .sl-p:not(.otv):not(.ok) { color: var(--zlatna-svijetla); }
+  .as-tv .rj { font-size: 1.2em; }
+  .as-tv .k { display: flex; justify-content: center; }
+  .as-tv .k .sl-p { min-width: 7em; min-height: 3em; font-size: 1.4em; padding: .3em .6em; }
   .centar { text-align: center; }
   .trka-tv { display: grid; gap: .45em; margin: .5em 0 .9em; }
   .trka-tv .red { display: grid; grid-template-columns: 12em 1fr auto 4.5em; gap: 1em; align-items: center; background: rgba(0,0,0,.22); border-radius: 12px; padding: .45em .9em; font-size: 1.15em; }
@@ -76,10 +80,11 @@
   .trka-tv .kol b.da { background: var(--tacno); color: #062; }
   .trka-tv .lamp { display: flex; gap: .3em; }
   .trka-tv .lamp i { width: .9em; height: .9em; border-radius: 50%; background: #0e1512; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
-  .trka-tv .lamp i.z { background: #4cc27a; box-shadow: 0 0 .5em #4cc27a; }
-  .trka-tv .lamp i.y { background: #f0c95e; box-shadow: 0 0 .5em #f0c95e; }
+  .trka-tv .lamp i.z { background: #ff3b30; box-shadow: 0 0 .5em #ff3b30; }
+  .trka-tv .lamp i.y { background: #ffd60a; box-shadow: 0 0 .5em #ffd60a; }
   .sef-sifra-tv { display: flex; gap: .4em; margin: .3em 0 .5em; }
-  .sef-sifra-tv span { font-size: 4.5em; background: var(--zlatna); border-radius: 18px; padding: .05em .25em; }
+  .sef-sifra-tv span { font-size: 4.5em; width: 1.35em; height: 1.35em; border-radius: .2em; }
+  .sef-sifra-tv .simb { width: .9em; height: .9em; }
   .trka-tv .kon { font-weight: 800; color: var(--zlatna); text-align: right; }
   .podij { display: flex; justify-content: center; align-items: flex-end; gap: 1.5em; margin-top: 1.5em; }
   .podij div { background: rgba(217,169,59,.2); border-radius: 14px 14px 0 0; width: 9em; padding: .8em; text-align: center; font-weight: 700; }
@@ -219,10 +224,10 @@ function crtaj() {
       let tijelo;
       if (s.tip === 'mojbroj') tijelo = `<div class="igra-naslov">Moj broj</div>
         <div class="mb-cilj">${s.cilj}</div>
-        <div class="mb-br">${s.brojevi.map((b) => `<span>${b}</span>`).join('')}</div>${traka}
+        <div class="mb-br">${s.brojevi.map((b) => `<span class="sl-p">${b}</span>`).join('')}</div>${traka}
         <div class="brojac">Poslalo: <b>${n}</b> / ${brojEkipa()} · ${esc(s.pravila || '')}</div>`;
       else if (s.tip === 'spojnice') tijelo = `<div class="igra-naslov">Spojnice</div><div class="pitanje" style="font-size:2em;margin:.1em 0 .4em">${esc(s.tekst)}</div>
-        <div class="sp-t"><div>${s.lijevo.map((l) => `<span>${esc(l)}</span>`).join('')}</div><div>${s.desno.map((d) => `<span>${esc(d)}</span>`).join('')}</div></div>${traka}
+        <div class="sp-t"><div>${s.lijevo.map((l) => `<span class="sl-p">${esc(l)}</span>`).join('')}</div><div>${s.desno.map((d) => `<span class="sl-p">${esc(d)}</span>`).join('')}</div></div>${traka}
         <div class="brojac">Poslalo: <b>${n}</b> / ${brojEkipa()} · ${esc(s.pravila || '')}</div>`;
       else if (s.tip === 'sef') tijelo = `<div class="igra-naslov">🔐 Otključaj sef — trka</div>${trkaSefaTV()}${traka}
           <div class="brojac">${esc(s.pravila || '')}</div>`;
@@ -242,17 +247,16 @@ function crtaj() {
     case 'odgovor': {
       const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span></div>`;
       if (s.tip === 'sef') return postavi(meta + `<div class="igra-naslov">Šifra sefa</div>
-        <div class="sef-sifra-tv">${(s.sifra || []).map((i) => `<span>${SIMBOLI[i]}</span>`).join('')}</div>
+        <div class="sef-sifra-tv">${(s.sifra || []).map((i) => `<span class="sl-simb">${SIMBOLI[i]}</span>`).join('')}</div>
         <div class="podnaslov">${s.prvi ? `Prvi otključao: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Otključalo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
-      if (s.tip === 'asocijacija') return postavi(meta + mrezaTV(null, s.kolone) + `<div class="odgovor" style="font-size:2.6em;text-align:center">${esc(s.odgovor)}</div>
-        <div class="podnaslov centar">${s.prvi ? `Prvi: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Konačno pogodilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
+      if (s.tip === 'asocijacija') return postavi(meta + mrezaTV(null, s.kolone, s.odgovor) + `<div class="podnaslov centar">${s.prvi ? `Prvi: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Konačno pogodilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
       if (s.tip === 'pivo') return postavi(`<div class="pobjednik"><div class="trofej">🍺</div>
         <div class="podnaslov">Tura na račun kuće ide ekipi</div>
         <div class="naslov zlatno">${s.prvi ? esc(s.prvi) : '—'}</div>
         <ol class="poredak" style="max-width:40em;margin:1em auto 0">${(s.rang || []).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}</span>
           <span class="bar"><div style="width:${x.ocjena}%"></div></span><span class="b">${x.ocjena}%</span></li>`).join('')}</ol></div>`);
       if (s.tip === 'spojnice') return postavi(meta + `<div class="pitanje" style="font-size:1.8em;margin:.1em 0 .4em">${esc(s.tekst)}</div>
-        <div class="sp-t rj">${(s.parovi || []).map(([l, d]) => `<span>${esc(l)} <b>${esc(d)}</b></span>`).join('')}</div>`);
+        <div class="sp-t rj">${(s.parovi || []).map(([l, d]) => `<span class="sl-p ok">${esc(l)} <b>${esc(d)}</b></span>`).join('')}</div>`);
       if (s.tip === 'mojbroj') return postavi(meta + `<div class="igra-naslov">Moj broj</div><div class="odgovor">${esc(s.odgovor)}</div>
         <div class="podnaslov">Bodove osvojilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
       return postavi(meta + `<div class="pitanje" style="font-size:2.2em">${esc(s.tekst)}</div>
@@ -320,11 +324,16 @@ function trkaTV() {
     <span class="kon">${x.mjesto ? `🏆 ${x.mjesto}.` : ''}</span></div>`).join('')}</div>`;
 }
 
-function mrezaTV(otvorena, kolone) {
-  return `<div class="as-tv">${[0, 1, 2, 3].map((k) => `<div>${[0, 1, 2, 3].map((red) => {
+function mrezaTV(otvorena, kolone, konacno) {
+  // TV je širok: A i B lijevo, konačno u sredini, C i D desno
+  const polje = (k, red) => {
     const t = kolone ? kolone[k].polja[red] : otvorena[`${k}-${red}`];
-    return `<span class="${t ? 'otv' : ''}">${t ? esc(t) : SLOVA[k] + (red + 1)}</span>`;
-  }).join('')}<b>${kolone ? esc(kolone[k].rjesenje) : SLOVA[k]}</b></div>`).join('')}</div>`;
+    return `<span class="sl-p ${t ? (kolone ? 'ok' : 'otv') : ''}">${t ? esc(t) : SLOVA[k] + (red + 1)}</span>`;
+  };
+  const rj = (k) => `<span class="sl-p rj ${kolone ? 'ok' : 'upit'}">${kolone ? esc(kolone[k].rjesenje) : SLOVA[k] + ' ?'}</span>`;
+  return `<div class="as-tv sl"><div class="g">${[0, 1, 2, 3].map((r) => polje(0, r) + polje(1, r)).join('')}${rj(0)}${rj(1)}</div>
+    <div class="k"><span class="sl-p ${konacno ? 'ok' : 'zlato'}">${konacno ? esc(konacno) : 'KONAČNO ?'}</span></div>
+    <div class="g">${[0, 1, 2, 3].map((r) => polje(2, r) + polje(3, r)).join('')}${rj(2)}${rj(3)}</div></div>`;
 }
 
 // panel voditelja je stao (otkucaj stariji od 12 s) → pokaži da se čeka

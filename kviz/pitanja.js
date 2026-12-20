@@ -14,7 +14,7 @@
 // U svim igrama prvi, drugi i treći po brzini (među tačnim) dobijaju +2 / +1 / +0,5 (kolona asocijacije +1 / +0,5 / +0,25)
 //   spojnice    naslov, parovi [lijevo, desno], bodPoParu
 //   asocijacija kolone (4 × {polja: 4, rjesenje, prihvati}), konacno, prihvatiKonacno
-//               svaka ekipa otvara svoja polja; pogrešan odgovor = tabla zaključana 10 s
+//               svaka ekipa otvara svoja polja; pogrešan odgovor = tabla zaključana 5 s
 //               kolona 1 (0,5 ako su otvorena 3–4 polja), prvi +1; konačno 2 / 1,5 / 1 po broju otvorenih polja, prvi +2, drugi +1, treći +0,5
 //   sef         sifra = 4 indeksa simbola (0 🍀, 1 🍺, 2 🎯, 3 🎻, 4 🐟, 5 ⭐), mogu se ponavljati; 6 pokušaja
 //               1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1; prvi koji otključa +2, drugi +1, treći +0,5
