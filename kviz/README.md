@@ -29,7 +29,7 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 | `ekran.html` | TV: QR za prijavu, pitanja, odbrojavanje, trke, poredak, podij |
 | `demo.html` | Demo svih ekrana u okvirima, bez baze |
 | `kviz-zajednicko.js` | Konfiguracija (PIN, Firebase, trajanje, čuvanje), adapter baze (Firebase + demo), provjera odgovora, bodovanje igara |
-| `pitanja.js`, `pitanja-2.js` | Setovi pitanja (Kviz 1, Kviz 2): runde, odgovori i igre |
+| `pitanja.js`, `pitanja-2.js`, `pitanja-3.js` | Setovi pitanja (Kviz 1, 2, 3): runde, odgovori i igre |
 | `setovi.js` | Spisak setova — voditelj bira set u panelu (Podešavanja → Set pitanja) |
 | `kviz.css` | Zajednički izgled (Green & Gold) |
 | `logo-kelt.png`, `logo-krigla.png`, `ikona.png` | Logo, krigla, ikona za tab i početni ekran |
