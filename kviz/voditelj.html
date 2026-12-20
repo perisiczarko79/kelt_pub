@@ -97,6 +97,9 @@
     <details>
       <summary>Podešavanja i linkovi</summary>
       <div style="display:grid; gap:12px; margin-top:12px">
+        <label>Set pitanja
+          <select id="setPitanja" style="width:100%;padding:12px;font-size:1rem;border-radius:12px;background:rgba(0,0,0,.25);color:var(--krem);border:2px solid rgba(217,169,59,.4)"></select>
+        </label>
         <label>Trajanje pitanja (sekundi)
           <input type="number" id="trajanje" min="10" max="180" step="5">
         </label>
@@ -110,7 +113,10 @@
 <script type="module">
 import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE } from './kviz-zajednicko.js';
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
-import { RUNDE } from './pitanja.js';
+import { SETOVI } from './setovi.js';
+// izabrani set pitanja (pamti se na ovom telefonu); mijenja se u Podešavanjima
+const SET = SETOVI.find((x) => x.id === ls.get('kviz-set')) || SETOVI[0];
+const { RUNDE } = await import(SET.fajl);
 
 // ---------- PIN ----------
 let pokrenuto = false;
@@ -137,6 +143,15 @@ async function start() {
 
   const $ = (id) => document.getElementById(id);
   $('trajanje').value = trajanje;
+  // izbor seta pitanja
+  $('setPitanja').innerHTML = SETOVI.map((x) => `<option value="${x.id}" ${x.id === SET.id ? 'selected' : ''}>${esc(x.naziv)}</option>`).join('');
+  $('setPitanja').onchange = async (e) => {
+    const novi = SETOVI.find((x) => x.id === e.target.value);
+    const usred = stanje && !['cekanje', 'kraj'].includes(stanje.faza);
+    if (usred && !(await potvrdi(`Kviz je u toku. Prebaciti na „${novi.naziv}“? Pitanja trenutne igre više neće odgovarati.`))) { e.target.value = SET.id; return; }
+    ls.set('kviz-set', novi.id);
+    location.reload();
+  };
   $('trajanje').onchange = (e) => { trajanje = Math.max(10, Math.min(180, parseInt(e.target.value) || 30)); e.target.value = trajanje; ls.set('kviz-trajanje', trajanje); };
 
   const igraUrl = new URL('igra.html', location.href).href;
@@ -198,7 +213,7 @@ async function start() {
     if (!Object.keys(ekipeIgre).length) return; // prazna igra — nema šta arhivirati
     const pocetak = (await db.procitaj(`${P.indeks()}/${g}`)) || (stanje && stanje.pocetak) || db.sad();
     await db.postavi(`${P.arhiva()}/${g}`, {
-      datum: pocetak, ekipa: Object.keys(ekipeIgre).length,
+      datum: pocetak, ekipa: Object.keys(ekipeIgre).length, set: g === igraId ? SET.naziv : null,
       poredak: (Array.isArray(lista) ? lista : Object.values(lista)).map((x) => ({ ime: x.ime, bodovi: x.bodovi }))
     });
   }
@@ -431,7 +446,7 @@ async function start() {
     const granica = db.sad() - CONFIG.cuvajDana * 86400000;
     const zaBrisanje = Object.entries(indeks).filter(([g, t]) => g !== igraId && t <= granica).length;
     $('arhiva').innerHTML = `<p style="margin:0 0 8px">U bazi: <b>${sacuvanih}</b> ${sacuvanih === 1 ? 'igra' : 'igara'} sa svim podacima · za brisanje: <b>${zaBrisanje}</b></p>` +
-      (vecer.length ? vecer.map(([g, a]) => `<details style="margin-bottom:6px"><summary style="font-weight:600">${datum(a.datum)} · ${a.ekipa} ekipa · 🏆 ${esc(a.poredak && a.poredak[0] ? a.poredak[0].ime : '—')}</summary>
+      (vecer.length ? vecer.map(([g, a]) => `<details style="margin-bottom:6px"><summary style="font-weight:600">${datum(a.datum)}${a.set ? ' · ' + esc(a.set) : ''} · ${a.ekipa} ekipa · 🏆 ${esc(a.poredak && a.poredak[0] ? a.poredak[0].ime : '—')}</summary>
         <ol style="margin:6px 0 0;padding-left:1.4em">${(a.poredak || []).map((x) => `<li>${esc(x.ime)} — ${fmt(x.bodovi)}</li>`).join('')}</ol></details>`).join('')
         : '<p class="sivo" style="margin:0">Arhiva je prazna — sažetak se upiše kad proglasiš pobjednika ili pokreneš novu igru.</p>');
   }
@@ -458,8 +473,8 @@ async function start() {
     const brojE = Object.keys(ekipe).filter((id) => !skrivene[id]).length;
     $('brojEkipa').textContent = brojE;
     $('status').innerHTML = igraId
-      ? `<span class="znacka">${esc(igraId)}</span><span class="znacka">${brojE} ekipa</span>`
-      : '<span class="znacka">nema aktivne igre</span>';
+      ? `<span class="znacka">${esc(SET.naziv)}</span><span class="znacka">${brojE} ekipa</span>`
+      : `<span class="znacka">${esc(SET.naziv)}</span><span class="znacka">nema aktivne igre</span>`;
     crtajAkciju(); crtajPregled(); crtajPoredak(); crtajEkipe(); crtajSkokove();
   }
 

@@ -29,12 +29,15 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 | `ekran.html` | TV: QR za prijavu, pitanja, odbrojavanje, trke, poredak, podij |
 | `demo.html` | Demo svih ekrana u okvirima, bez baze |
 | `kviz-zajednicko.js` | Konfiguracija (PIN, Firebase, trajanje, čuvanje), adapter baze (Firebase + demo), provjera odgovora, bodovanje igara |
-| `pitanja.js` | Sve runde, pitanja, odgovori i igre |
+| `pitanja.js`, `pitanja-2.js` | Setovi pitanja (Kviz 1, Kviz 2): runde, odgovori i igre |
+| `setovi.js` | Spisak setova — voditelj bira set u panelu (Podešavanja → Set pitanja) |
 | `kviz.css` | Zajednički izgled (Green & Gold) |
 | `logo-kelt.png`, `logo-krigla.png`, `ikona.png` | Logo, krigla, ikona za tab i početni ekran |
 | `pravila-baze.json` | Pravila za Realtime Database (dio za kviz — spojiti s postojećim pravilima projekta) |
 
-## Pitanja i igre (`pitanja.js`)
+## Pitanja i igre (`pitanja.js`, `pitanja-2.js` …)
+
+Novi set: napravi `pitanja-N.js` u istom formatu i dodaj red u `setovi.js`. Izbor seta se pamti na telefonu voditelja; arhiva bilježi koji set je igran.
 
 Runde su niz `RUNDE`; svaka ima `naziv`, po želji `opis` i `bezDzokera`, i niz `pitanja`.
 

@@ -1,0 +1,9 @@
+// =====================================================================
+// Kelt Pub kviz — setovi pitanja
+// Novi set: napravi fajl pitanja-N.js (isti format kao pitanja.js) i dodaj red ovdje.
+// Voditelj bira set u panelu (Podešavanja → Set pitanja).
+// =====================================================================
+export const SETOVI = [
+  { id: '1', naziv: 'Kviz 1', fajl: './pitanja.js' },
+  { id: '2', naziv: 'Kviz 2', fajl: './pitanja-2.js' }
+];
