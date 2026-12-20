@@ -34,6 +34,8 @@
   .meta .sat.malo { color: var(--crvena); }
   .pitanje { font-size: 2.9em; font-weight: 700; line-height: 1.22; margin: .25em 0 .6em; text-wrap: balance; }
   .pitanje.dugo { font-size: 2.4em; }
+  .pravilo { margin-top: 1em; font-size: 1.15em; color: var(--krem); background: rgba(0,0,0,.25); border-left: .25em solid var(--zlatna); padding: .5em .8em; border-radius: 10px; min-height: 2.9em; transition: opacity .5s; }
+  .izj { font-size: .7em; color: var(--zlatna-svijetla); margin-left: .4em; }
   .objasnjenje { font-size: 1.35em; color: var(--krem); opacity: .9; margin: -.1em 0 .6em; max-width: 46em; line-height: 1.35; }
   .traka-vremena { height: .6em; }
   .brojac { font-size: 1.2em; color: var(--siva); margin-top: .8em; }
@@ -93,7 +95,7 @@
   <button id="puniEkran" class="skriveno" type="button" title="Cijeli ekran (tipka F ili dupli klik)">⛶ Cijeli ekran</button>
 
 <script type="module">
-import { baza, P, esc, demoTraka, budanEkran, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
+import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
 
 demoTraka();
 
@@ -189,7 +191,8 @@ function crtaj() {
         <div><div class="naslov">Skenirajte i uđite<br>u <span class="zlatno">kviz</span></div>
         <div class="podnaslov">Jedan telefon po ekipi · upišite ime ekipe</div>
         <div class="url">${esc(igraUrl)}</div>
-        <div class="cipovi">${cip || '<span class="sivo">Čekamo prve ekipe…</span>'}</div></div></div>`, nacrtajQR);
+        <div class="cipovi">${cip || '<span class="sivo">Čekamo prve ekipe…</span>'}</div>
+        <div class="pravilo" id="pravilo">${esc(PRAVILA_KRATKO[praviloI % PRAVILA_KRATKO.length])}</div></div></div>`, nacrtajQR);
     }
     case 'najava':
       return postavi(`<div class="podnaslov">Runda ${s.r + 1} od ${s.brojRundi}</div>
@@ -247,7 +250,7 @@ function crtaj() {
     case 'poredak': {
       const max = Math.max(1, ...poredak.map((x) => x.bodovi));
       return postavi(`<div class="naslov" style="font-size:2.6em">Poredak <span class="sivo" style="font-size:.5em">poslije runde ${s.r + 1} od ${s.brojRundi}</span></div>
-        <ol class="poredak">${poredak.slice(0, 10).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}</span>
+        <ol class="poredak">${poredak.slice(0, 10).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}${oznakaIzj(x)}</span>
           <span class="bar"><div style="width:${(100 * x.bodovi / max).toFixed(1)}%"></div></span><span class="b">${fmt(x.bodovi)}</span></li>`).join('')}</ol>`);
     }
     case 'kraj': {
@@ -259,7 +262,8 @@ function crtaj() {
           ${p2 ? `<div class="p2">2.<br>${esc(p2.ime)}<small>${fmt(p2.bodovi)}</small></div>` : ''}
           ${p1 ? `<div class="p1">1.<br>${esc(p1.ime)}<small>${fmt(p1.bodovi)}</small></div>` : ''}
           ${p3 ? `<div class="p3">3.<br>${esc(p3.ime)}<small>${fmt(p3.bodovi)}</small></div>` : ''}
-        </div><div class="podnaslov" style="margin-top:1em">Hvala svima — vidimo se na sljedećem kvizu!</div></div>`);
+        </div>${p1 && p2 && p1.bodovi === p2.bodovi ? `<div class="podnaslov" style="margin-top:.6em">${p1.izj === 'pivo' ? '⚖️ Isti broj bodova — pobjedu je odlučilo bolje natočeno pivo 🍺' : p1.izj === 'finale' ? '⚖️ Isti broj bodova — pobjedu je odlučilo finale' : '⚖️ Isti broj bodova — dijele prvo mjesto'}</div>` : ''}
+        <div class="podnaslov" style="margin-top:1em">Hvala svima — vidimo se na sljedećem kvizu!</div></div>`);
     }
   }
 }
@@ -272,6 +276,17 @@ function pivoTV() {
   return `<ol class="poredak" style="margin:.4em 0 .8em">${red.slice(0, 8).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}</span>
     <span class="bar"><div style="width:${x.ocjena}%"></div></span><span class="b">${x.ocjena}%</span></li>`).join('')}</ol>`;
 }
+
+// pravila se smjenjuju svakih 7 s (samo tekst, bez ponovnog crtanja ekrana)
+let praviloI = 0;
+setInterval(() => {
+  const el = document.getElementById('pravilo');
+  if (!el) return;
+  praviloI++;
+  el.style.opacity = 0;
+  setTimeout(() => { el.textContent = PRAVILA_KRATKO[praviloI % PRAVILA_KRATKO.length]; el.style.opacity = 1; }, 500);
+}, 7000);
+const oznakaIzj = (x) => x.izj === 'pivo' ? '<span class="izj">🍺 bolje pivo</span>' : x.izj === 'finale' ? '<span class="izj">bolje finale</span>' : x.izj === 'dijele' ? '<span class="izj">dijele mjesto</span>' : '';
 
 function trkaSefaTV() {
   const t = trkaSefa(ekipe, asocP, asocR).filter((x) => !skrivene[x.id]).slice(0, 10);

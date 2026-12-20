@@ -101,3 +101,7 @@ Ne nosi bodove u kvizu — najbolje natočeno pivo (više od 0%) dobija turu na 
 
 ## Objašnjenje uz odgovor
 Svako obično pitanje može imati `objasnjenje: '…'` — kratku zanimljivost koja se prikaže ispod tačnog odgovora na TV-u, telefonima i u panelu (npr. od čega se pravi koktel).
+
+## Pravila i izjednačenje
+Pravila su u `kviz-zajednicko.js` (`PRAVILA_KRATKO`, `pravilaHtml()`, `PRAVILA_NAJAVA`): TV ih smjenjuje dok se ekipe prijavljuju, telefon ima dugme „📜 Pravila“, a panel podsjetnik šta reći na početku.
+Isti broj bodova: prednost ima ekipa koja je bolje natočila pivo, zatim bolji rezultat u finalu (zadnja runda), inače dijele mjesto (polje `izj` u poretku).
