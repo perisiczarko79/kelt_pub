@@ -121,12 +121,12 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Andrić', 'Banja', 'Sokolović', 'Dobrun'], rjesenje: 'Višegrad', prihvati: ['višegrad', 'visegrad'] },
-          { polja: ['Mojkovac', 'Đurđevića', 'Bajina Bašta', 'Kanjon'], rjesenje: 'Tara', prihvati: ['tara'] },
-          { polja: ['Plužine', 'Manastir', 'Hidroelektrana', 'Jezero'], rjesenje: 'Piva', prihvati: ['piva'] },
-          { polja: ['Ljubljana', 'Brčko', 'Beograd', 'Dunav'], rjesenje: 'Sava', prihvati: ['sava'] }
+          { polja: ["Život", "Prijatelj", "Izložba", "Kost"], rjesenje: "Pas", prihvati: ["pas", "psi", "kuče"] },
+          { polja: ["Svjedok", "Ljekar", "Vojnik", "Predsjednik"], rjesenje: "Zakletva", prihvati: ["zakletva", "zakletve", "zakleti"] },
+          { polja: ["Tajni", "Matičar", "Vjenčanje", "Razvod"], rjesenje: "Brak", prihvati: ["brak", "brakovi"] },
+          { polja: ["Sveti", "Spomenik", "Cvijeće", "Mjesto"], rjesenje: "Grob", prihvati: ["grob", "groblje", "grobovi"] }
         ],
-        konacno: 'Drina', prihvatiKonacno: ['drina']
+        konacno: "Vjernost", prihvatiKonacno: ["vjernost", "vernost", "odanost", "vjeran"]
       },
       {
         tip: 'sef', sifra: [0, 2, 2, 5], trajanje: 90

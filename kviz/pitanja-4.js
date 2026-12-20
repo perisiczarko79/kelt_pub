@@ -121,12 +121,12 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ["Dugme", "Burma", "Svadba", "Mafija"], rjesenje: "Kum", prihvati: ["kum", "kumovi"] },
-          { polja: ["Trijumfalna kapija", "Francuska", "Ajfelov toranj", "Luvr"], rjesenje: "Pariz", prihvati: ["pariz", "paris"] },
-          { polja: ["2012", "666", "Otkrovenje", "Jahač"], rjesenje: "Apokalipsa", prihvati: ["apokalipsa", "apokalipse", "smak svijeta"] },
-          { polja: ["Rudolf Valentino", "Argentina", "Ples", "Buenos Ajres"], rjesenje: "Tango", prihvati: ["tango"] }
+          { polja: ["Zeleno", "Svjetlo", "Stadion", "Raskrsnica"], rjesenje: "Semafor", prihvati: ["semafor", "semafori"] },
+          { polja: ["Tabela", "Šalter", "Broj", "Zakon"], rjesenje: "Red", prihvati: ["red", "redovi", "u redu"] },
+          { polja: ["Ljekovi", "Top", "Crna", "Kurs"], rjesenje: "Lista", prihvati: ["lista", "liste", "spisak"] },
+          { polja: ["Žurka", "Čestitka", "Vatromet", "Jelka"], rjesenje: "Nova godina", prihvati: ["nova godina", "novu godinu", "doček", "docek"] }
         ],
-        konacno: "Marlon Brando", prihvatiKonacno: ["marlon brando", "brando", "marlon"]
+        konacno: "Čekanje", prihvatiKonacno: ["čekanje", "cekanje", "čekati", "čekaonica"]
       },
       {
         tip: 'sef', sifra: [4, 0, 4, 1], trajanje: 90

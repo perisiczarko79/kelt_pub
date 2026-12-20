@@ -122,12 +122,12 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Zvornik', 'Višegrad', 'Ćuprija', 'Rijeka'], rjesenje: 'Drina', prihvati: ['drina'] },
-          { polja: ['Crna Gora', 'Šćepan Polje', 'Rafting', 'Kanjon'], rjesenje: 'Tara', prihvati: ['tara'] },
-          { polja: ['Tjentište', 'Perućica', 'Nacionalni park', 'Bitka'], rjesenje: 'Sutjeska', prihvati: ['sutjeska'] },
-          { polja: ['Trnovačko jezero', '2.386 m', 'Planina', 'Najviši vrh BiH'], rjesenje: 'Maglić', prihvati: ['maglić'] }
+          { polja: ["Bred Pit", "Nebo", "Loto", "Svjetska čuda"], rjesenje: "Sedam", prihvati: ["sedam", "7"] },
+          { polja: ["Ljudi", "Dusi", "Poručnik", "Gospodar"], rjesenje: "Zli", prihvati: ["zli", "zlo", "zao", "zla"] },
+          { polja: ["Berić", "Dakić", "Mišković", "Sneki"], rjesenje: "Snježana", prihvati: ["snježana", "snjezana", "snežana", "snjeguljica", "sneki"] },
+          { polja: ["Mrav", "Princ", "Radojica", "Oglasi"], rjesenje: "Mali", prihvati: ["mali", "mala", "malo"] }
         ],
-        konacno: 'Foča', prihvatiKonacno: ['foča']
+        konacno: "Patuljak", prihvatiKonacno: ["patuljak", "patuljci", "patuljaka", "sedam patuljaka"]
       },
       {
         tip: 'mojbroj', cilj: 855, brojevi: [2, 1, 5, 4, 10, 50],
@@ -142,12 +142,12 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ['Livada', 'Trolist', 'Sreća', 'Četverolisna'], rjesenje: 'Djetelina', prihvati: ['djetelina', 'detelina', 'djeteljina', 'trolist'] },
-          { polja: ['Harfa', 'Dablin', 'Stout', 'Crno pivo'], rjesenje: 'Guinness', prihvati: ['guinness', 'ginis', 'gines'] },
-          { polja: ['Zmije', 'Parada', 'Svetac', '17. mart'], rjesenje: 'Sveti Patrik', prihvati: ['sveti patrik', 'sv patrik', 'patrik', 'st patrick', 'saint patrick', 'dan svetog patrika'] },
-          { polja: ['The Edge', 'Bono', 'Bend', 'With or Without You'], rjesenje: 'U2', prihvati: ['u2', 'u 2', 'ju tu'] }
+          { polja: ["Škola", "Radna", "List", "Linije"], rjesenje: "Sveska", prihvati: ["sveska", "teka", "sveske"] },
+          { polja: ["Manastir", "Vino", "Boja", "Snijeg"], rjesenje: "Bijelo", prihvati: ["bijelo", "bijela", "bijeli", "belo", "bela", "beli"] },
+          { polja: ["Peking", "Chery", "Azija", "Jao Ming"], rjesenje: "Kina", prihvati: ["kina", "kinez", "kineski"] },
+          { polja: ["Bajka", "Motorni", "Vatra", "Pećina"], rjesenje: "Zmaj", prihvati: ["zmaj", "zmajevi"] }
         ],
-        konacno: 'Irska', prihvatiKonacno: ['irska', 'ireland', 'eire']
+        konacno: "Papir", prihvatiKonacno: ["papir", "papira", "papirni"]
       },
       {
         tip: 'sef', sifra: [4, 1, 1, 3], trajanje: 90
