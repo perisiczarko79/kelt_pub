@@ -122,3 +122,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Asocijacija na telefonu: A i B gore, KONAČNO u sredini, C i D dolje; ekipa dodirne `A ?`…`D ?` ili KONAČNO pa upiše rješenje u jedno polje. Na TV-u: A i B lijevo, konačno u sredini, C i D desno.
 - Sef: simboli kao u Skočku (`SIMBOLI` su SVG, `SIMBOLI_IME` imena); crveni krug = pravo mjesto, žuti = simbol postoji drugdje.
 - Pogrešna spojnica pocrveni samo lijevi pojam; desni ostaje slobodan.
+
+## Početak igre i TV prije početka
+- Panel: kad nema aktivne igre (i na kraju igre) voditelj bira kviz sa spiska — uz svaki piše koje teme ima i kad je zadnji put igran (iz arhive); predložen je onaj koji se najduže nije igrao. „Pokreni Kviz N“ pravi novu igru s tim setom i panel se sam prebaci na njega.
+- TV: dok nema aktivne igre, vrti se promotivna animacija (`promo.js`, 24 s u krug, pozornica 1920×1080 skalirana na ekran). Kad voditelj pokrene igru, animacija stane i pojavi se QR za prijavu. `ekran.html?kadar=12.5` pokazuje jedan mirni kadar (za provjeru).

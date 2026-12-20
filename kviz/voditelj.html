@@ -20,6 +20,12 @@
   .red-dugmad { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .red-dugmad button { flex: 1 1 auto; }
   .glavno { font-size: 1.15rem; padding: 18px; }
+  .kvizovi { display: grid; gap: 8px; margin: 10px 0 4px; }
+  .kvizovi button { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; text-align: left; padding: 12px 14px; background: rgba(0,0,0,.25); color: var(--krem); border: 2px solid rgba(245,239,224,.15); font-weight: 600; }
+  .kvizovi button b { grid-row: span 2; font-size: 1.15rem; color: var(--zlatna-svijetla); white-space: nowrap; }
+  .kvizovi button small { font-size: .78rem; color: var(--siva); font-weight: 500; }
+  .kvizovi button.izabran { border-color: var(--zlatna); background: rgba(217,169,59,.18); }
+  .kvizovi button.izabran b::before { content: '✓ '; }
   .sat { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 8px 6px; border-bottom: 1px solid rgba(245, 239, 224, .1); text-align: left; vertical-align: middle; }
@@ -132,6 +138,13 @@ import { SETOVI } from './setovi.js';
 // izabrani set pitanja (pamti se na ovom telefonu); mijenja se u Podešavanjima
 const SET = SETOVI.find((x) => x.id === ls.get('kviz-set')) || SETOVI[0];
 const { RUNDE } = await import(SET.fajl);
+// teme svih kvizova za izbor nove igre (bez stalnih rundi)
+const STALNE = /^(igre|runda veza|finale|natoči pivo)/i;
+const TEME = {};
+await Promise.all(SETOVI.map(async (x) => {
+  try { TEME[x.id] = (await import(x.fajl)).RUNDE.filter((R) => !STALNE.test(R.naziv) && !R.pitanja.some((q) => q.tip === 'pivo')).map((R) => R.naziv); }
+  catch (e) { TEME[x.id] = []; }
+}));
 
 // ---------- PIN ----------
 let pokrenuto = false;
@@ -279,11 +292,12 @@ async function start() {
     }
     return n;
   }
-  async function novaIgra() {
+  async function novaIgra(setId = SET.id) {
     if (igraId) { try { await arhiviraj(); } catch (e) { console.error(e); } }
     const g = new Date().toISOString().slice(0, 10) + '-' + noviId(5);
     const pocetak = db.sad();
-    await db.postavi(P.stanje(g), { faza: 'cekanje', pocetak, set: SET.id });
+    ls.set('kviz-set', setId); // panel se sam prebaci na taj kviz (vidi stanje.set)
+    await db.postavi(P.stanje(g), { faza: 'cekanje', pocetak, set: setId });
     await db.postavi(`${P.indeks()}/${g}`, pocetak);
     await db.postavi(P.aktivna(), g);
     ocisti().catch((e) => console.error(e));
@@ -584,6 +598,29 @@ async function start() {
     crtajAkciju(); crtajPregled(); crtajPoredak(); crtajEkipe(); crtajSkokove();
   }
 
+  // ---------- izbor kviza za novu igru ----------
+  let izabraniSet = null;
+  const zadnjiPut = () => {
+    const m = {};
+    for (const a of Object.values(arhiva || {})) { const x = SETOVI.find((s) => s.naziv === a.set); if (x && (!m[x.id] || a.datum > m[x.id])) m[x.id] = a.datum; }
+    return m;
+  };
+  // ponudi kviz koji se najduže nije igrao (ili nikad)
+  const predlozeni = () => { const m = zadnjiPut(); return [...SETOVI].sort((a, b) => (m[a.id] || 0) - (m[b.id] || 0) || a.id.localeCompare(b.id))[0].id; };
+  function biracKviza(el, red, glavno) {
+    const m = zadnjiPut();
+    if (!izabraniSet) izabraniSet = predlozeni();
+    const box = document.createElement('div'); box.className = 'kvizovi';
+    box.innerHTML = SETOVI.map((x) => `<button type="button" data-kviz="${x.id}" class="${x.id === izabraniSet ? 'izabran' : ''}">
+      <b>${esc(x.naziv)}</b><span>${esc((TEME[x.id] || []).join(' · ') || '—')}</span>
+      <small>${m[x.id] ? 'zadnji put igran ' + new Date(m[x.id]).toLocaleDateString('sr-Latn-BA') : 'još nije igran'}</small></button>`).join('');
+    box.querySelectorAll('[data-kviz]').forEach((b) => { b.onclick = () => { izabraniSet = b.dataset.kviz; crtajAkciju(); }; });
+    el.append(box);
+    const x = SETOVI.find((s) => s.id === izabraniSet);
+    glavno(`Pokreni ${x.naziv}`, async () => { await novaIgra(izabraniSet); izabraniSet = null; });
+    el.append(red);
+  }
+
   function crtajAkciju() {
     const el = $('akcija'); el.innerHTML = '';
     const red = document.createElement('div'); red.className = 'red-dugmad';
@@ -591,15 +628,15 @@ async function start() {
     const sporedno = (t, fn) => red.append(dugme(t, fn, 'sporedno'));
 
     if (!igraId) {
-      el.innerHTML = '<h3>Početak</h3><p>Nema aktivne igre. Pokreni novu — ekipe se tada prijavljuju skeniranjem QR koda sa TV ekrana.</p>';
-      glavno('Pokreni novu igru', novaIgra); el.append(red); return;
+      el.innerHTML = '<h3>Nova igra</h3><p class="mali" style="margin:0">Izaberi kviz i pokreni ga. Do tada TV vrti reklamu; kad pokreneš, na TV-u se pojavi QR kod za prijavu ekipa.</p>';
+      return biracKviza(el, red, glavno);
     }
     if (!stanje) { el.innerHTML = '<p class="sivo">Učitavam…</p>'; return; }
     const s = stanje;
     const zadnjaRunda = RUNDE.length - 1;
 
     if (s.faza === 'cekanje') {
-      el.innerHTML = `<h3>Prijava ekipa</h3><p>Ekipe se prijavljuju. Kad su svi tu, najavi prvu rundu.</p>
+      el.innerHTML = `<h3>Prijava ekipa · ${esc(SET.naziv)}</h3><p class="sivo mali" style="margin:0 0 6px">${esc((TEME[SET.id] || []).join(' · '))}</p><p>Ekipe se prijavljuju skeniranjem QR koda sa TV-a. Kad su svi tu, najavi prvu rundu.</p>
         <details><summary class="sivo">🎙️ Šta reći na početku</summary><p class="mali">${esc(PRAVILA_NAJAVA)}</p></details>`;
       glavno(`Najavi rundu 1: ${RUNDE[0].naziv}`, () => najavi(0));
     } else if (s.faza === 'najava') {
@@ -639,7 +676,8 @@ async function start() {
       if (s.r < zadnjaRunda) glavno(`Najavi rundu ${s.r + 2}: ${RUNDE[s.r + 1].naziv}`, () => najavi(s.r + 1));
       else glavno('Proglasi pobjednika', kraj);
     } else if (s.faza === 'kraj') {
-      el.innerHTML = '<h3>Kraj</h3><p>Pobjednik je na ekranu. Za sljedeće izdanje pokreni novu igru u podešavanjima.</p>';
+      el.innerHTML = '<h3>Kraj</h3><p>Pobjednik je na ekranu. Rezultat je sačuvan u arhivi.</p><h3 style="margin-top:18px">Sljedeća igra</h3>';
+      return biracKviza(el, red, glavno);
     }
     if (['odgovor', 'zatvoreno'].includes(s.faza)) sporedno('Ponovi pitanje (novo vrijeme)', async () => {
       if (await potvrdi('Ponoviti pitanje? Već poslani odgovori ostaju.')) return pokreni(s.r, s.q);
