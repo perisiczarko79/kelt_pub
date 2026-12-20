@@ -511,9 +511,12 @@ async function start() {
   const ocjena = (kljuc, eid, v) => db.postavi(`${P.ocjene(igraId)}/${kljuc}/${eid}`, v);
 
   // otkucaj: dok je panel živ, upisuje vrijeme svakih 4 s; telefoni i TV vide ako je panel stao
-  let zadnjiOtkucaj = 0;
+  let zadnjiOtkucaj = 0, otkucajKljuc = null;
   setInterval(() => {
-    if (!igraId || !stanje || stanje.faza !== 'pitanje' || document.hidden) return;
+    // između pitanja nema otkucaja: pauza se mjeri samo unutar istog pitanja
+    if (!igraId || !stanje || stanje.faza !== 'pitanje') { zadnjiOtkucaj = 0; otkucajKljuc = null; return; }
+    if (document.hidden) return;
+    if (otkucajKljuc !== stanje.kljuc) { otkucajKljuc = stanje.kljuc; zadnjiOtkucaj = 0; }
     const sad = db.sad(), pauza = zadnjiOtkucaj ? sad - zadnjiOtkucaj : 0;
     const upd = { otkucaj: sad };
     // panel je stajao (zaključan telefon, druga aplikacija) → produži vrijeme za toliko
