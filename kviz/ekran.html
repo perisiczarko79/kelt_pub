@@ -10,10 +10,16 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   html, body { height: 100%; overflow: hidden; }
-  body { font-size: clamp(16px, 1.6vw, 34px); display: flex; flex-direction: column; }
-  .vrh { display: flex; justify-content: space-between; align-items: center; padding: 1.2em 2em 0; }
+  body { font-size: max(14px, min(2vw, 3.5vh)); display: flex; flex-direction: column; }
+  body.mir, body.mir * { cursor: none !important; }
+  .vrh { display: flex; justify-content: space-between; align-items: center; padding: .9em 1.8em 0; }
+  .vrh .marka-tv img { height: 2.9em; }
+  .vrh .marka-tv span { font-size: 1.25em; }
+  #vrhDesno { font-size: 1.1em; }
   .vrh .logo { font-size: 1.3em; }
-  #scena { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1em 3em 2em; min-height: 0; }
+  #scena { flex: 1; display: flex; flex-direction: column; justify-content: safe center; padding: .6em 2.6em 1.6em; min-height: 0; overflow: hidden; }
+  #puniEkran { position: fixed; right: 1.2em; bottom: 1.2em; z-index: 60; display: flex; align-items: center; gap: .5em; padding: .55em 1em; font: inherit; font-size: .85em; font-weight: 700; color: var(--zelena-tamna); background: var(--zlatna); border: 0; border-radius: 99px; box-shadow: 0 6px 24px rgba(0,0,0,.45); cursor: pointer; transition: opacity .4s; }
+  #puniEkran.skriveno { opacity: 0; pointer-events: none; }
   .naslov { font-size: 3.6em; font-weight: 800; line-height: 1.1; }
   .podnaslov { font-size: 1.4em; color: var(--siva); margin-top: .4em; }
   .cekanje { display: grid; grid-template-columns: auto 1fr; gap: 3em; align-items: center; }
@@ -26,7 +32,8 @@
   .meta { display: flex; justify-content: space-between; align-items: center; font-size: 1.2em; margin-bottom: .8em; }
   .meta .sat { font-size: 2.4em; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--zlatna); }
   .meta .sat.malo { color: var(--crvena); }
-  .pitanje { font-size: 2.9em; font-weight: 700; line-height: 1.25; margin: .3em 0 .7em; }
+  .pitanje { font-size: 2.9em; font-weight: 700; line-height: 1.22; margin: .25em 0 .6em; text-wrap: balance; }
+  .pitanje.dugo { font-size: 2.4em; }
   .traka-vremena { height: .6em; }
   .brojac { font-size: 1.2em; color: var(--siva); margin-top: .8em; }
   .odgovor { font-size: 3.4em; font-weight: 800; color: var(--zlatna-svijetla); margin: .2em 0 .3em; }
@@ -39,7 +46,7 @@
   .poredak .b { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
   .pobjednik { text-align: center; }
   .pobjednik .trofej { font-size: 6em; }
-  .krigla-tv { display: block; width: 6em; margin: 0 auto .8em; }
+  .krigla-tv { display: block; width: 4.6em; margin: 0 auto .6em; }
   .igra-naslov { font-size: 1.3em; color: var(--zlatna); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
   .mb-cilj { font-size: 7em; font-weight: 800; line-height: 1; margin: .05em 0 .15em; color: var(--krem); }
   .mb-br { display: flex; gap: .5em; margin-bottom: .9em; }
@@ -82,11 +89,37 @@
 <body>
   <div class="vrh"><div class="marka marka-tv"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div><div class="sivo" id="vrhDesno"></div></div>
   <div id="scena"><div class="naslov">Učitavam…</div></div>
+  <button id="puniEkran" class="skriveno" type="button" title="Cijeli ekran (tipka F ili dupli klik)">⛶ Cijeli ekran</button>
 
 <script type="module">
-import { baza, P, esc, demoTraka, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
+import { baza, P, esc, demoTraka, budanEkran, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
 
 demoTraka();
+
+// ----- cijeli ekran: dugme (nestaje kad je ekran pun), tipka F ili dupli klik; ekran se ne gasi -----
+const dugmeFS = document.getElementById('puniEkran');
+const elFS = document.documentElement;
+const mozeFS = !!(elFS.requestFullscreen || elFS.webkitRequestFullscreen);
+const jeFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+async function prebaciFS() {
+  try {
+    if (jeFS()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (elFS.requestFullscreen || elFS.webkitRequestFullscreen).call(elFS, { navigationUI: 'hide' });
+  } catch (e) {}
+}
+function osvjeziFS() { dugmeFS.classList.toggle('skriveno', !mozeFS || jeFS()); }
+dugmeFS.onclick = prebaciFS;
+document.addEventListener('dblclick', prebaciFS);
+addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') prebaciFS(); });
+document.addEventListener('fullscreenchange', osvjeziFS);
+document.addEventListener('webkitfullscreenchange', osvjeziFS);
+budanEkran();
+osvjeziFS();
+// kursor se sakrije kad se miš ne pomjera 3 s (dugme ostaje dok ekran nije pun — TV često nema miš)
+let mirT = null;
+const budi = () => { document.body.classList.remove('mir'); clearTimeout(mirT); mirT = setTimeout(() => document.body.classList.add('mir'), 3000); };
+addEventListener('pointermove', budi); budi();
+
 const db = await baza();
 const $sc = document.getElementById('scena');
 const igraUrl = new URL('igra.html', location.href).href;
@@ -128,7 +161,18 @@ function postavi(html, poslije) {
   if (html === zadnje) return;
   $sc.innerHTML = html; zadnje = html;
   if (poslije) poslije();
+  uklopi();
 }
+// ako sadržaj ne stane na ekran (puno ekipa, dugo pitanje), smanji ga tačno toliko da stane
+let skala = 1;
+function uklopi(ispocetka = true) {
+  if (ispocetka) { skala = 1; $sc.style.fontSize = ''; }
+  while ($sc.scrollHeight > $sc.clientHeight + 1 && skala > 0.5) { skala -= 0.03; $sc.style.fontSize = skala + 'em'; }
+}
+addEventListener('resize', () => uklopi());
+if (document.fonts) document.fonts.ready.then(() => uklopi());
+setInterval(() => uklopi(false), 1000); // npr. nova ekipa u tabeli trke
+document.addEventListener('fullscreenchange', () => setTimeout(uklopi, 200));
 
 function crtaj() {
   clearInterval(tajmer); tajmer = null;
@@ -170,7 +214,7 @@ function crtaj() {
           <div class="podnaslov" style="color:var(--krem)">Pivo do zlatne linije, pjena do ruba — najbolje pivo dobija <b class="zlatno">turu na račun kuće</b>!</div>
           ${pivoTV()}${traka}<div class="brojac">Natočilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
-          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
+          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       postavi(meta + tijelo);
       sat(); tajmer = setInterval(sat, 250);
       return;

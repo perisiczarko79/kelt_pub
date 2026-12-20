@@ -93,7 +93,8 @@
 </main>
 
 <script type="module">
-import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
+import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, budanEkran } from './kviz-zajednicko.js';
+budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
 // U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
 const tim = new URLSearchParams(location.search).get('tim') || '';
