@@ -26,7 +26,7 @@ export const RUNDE = [
       {"p": "Koji britanski pisac je prvi razradio ideju geostacionarnih satelita?", "o": "Artur Klark", "objasnjenje": "Napisao je i „Odiseju u svemiru 2001“.", "prihvati": ["klark", "artur klark", "arthur clarke", "clarke"]},
       {"p": "Ko je „otac“ World Wide Weba?", "o": "Tim Berners-Li", "objasnjenje": "Smislio ga je 1989. dok je radio u CERN-u.", "prihvati": ["berners li", "berners-li", "tim berners li", "berners lee", "berners"]},
       {"p": "Koji plemeniti gas je prvi po abecedi?", "o": "Argon", "objasnjenje": "Ima ga skoro 1% u vazduhu koji dišemo.", "prihvati": ["argon"]},
-      {"p": "Kako se latinski kaže za procese izvan živog organizma, u laboratoriji?", "o": "In vitro", "prihvati": ["in vitro", "invitro", "vitro"]},
+      {"p": "Kojim latinskim izrazom se označavaju procesi izvan živog organizma, u laboratoriji?", "o": "In vitro", "prihvati": ["in vitro", "invitro", "vitro"]},
       {"p": "Kako se zovu dvije najsjajnije zvijezde u sazviježđu Blizanci? (svaka nosi pola boda)", "o": "Kastor i Poluks", "dijelovi": [["kastor", "castor"], ["poluks", "pollux", "poluk"]]},
       {"p": "Koji je prvi otkriveni asteroid (Pjaci, 1801)?", "o": "Ceres", "objasnjenje": "Danas se vodi kao patuljasta planeta.", "prihvati": ["ceres", "cerera"]},
       {"p": "Po kom italijansko-američkom fizičaru je nazvan hemijski element s atomskim brojem 100?", "o": "Enriko Fermi", "objasnjenje": "Element se zove fermijum.", "prihvati": ["fermi", "enriko fermi", "enrico fermi"]},
