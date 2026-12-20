@@ -76,6 +76,8 @@
   .mreza-t span { background: rgba(0,0,0,.3); border-radius: 6px; padding: 4px 2px; }
   .mreza-t b { color: var(--zlatna-svijetla); font-size: .85rem; }
   .mreza-t small { color: var(--siva); word-break: break-word; }
+  .pravila-tekst h3 { color: var(--zlatna); font-size: 1rem; margin: 14px 0 4px; }
+  .pravila-tekst ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .92rem; line-height: 1.4; }
   #pivoOkvir { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; border: 0; background: #0b2318; }
   .rang { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 4px; }
   .rang li { display: flex; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.25); }
@@ -87,13 +89,20 @@
 <main>
   <header>
     <div class="marka"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div>
-    <div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
+      <button id="btnPravila" type="button" style="padding:6px 10px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
   </header>
+  <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;padding:16px">
+    <div class="kartica" style="max-width:520px;margin:0 auto">
+      <div id="pravilaTekst" class="pravila-tekst"></div>
+      <button class="puno" id="pravilaZatvori" type="button" style="margin-top:12px">Zatvori</button>
+    </div>
+  </div>
   <div id="sadrzaj" class="kartica"><p class="centar sivo">Učitavam…</p></div>
 </main>
 
 <script type="module">
-import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, budanEkran } from './kviz-zajednicko.js';
+import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, budanEkran, pravilaHtml } from './kviz-zajednicko.js';
 budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
 // U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
@@ -106,6 +115,11 @@ const ls = DEMO ? {
 
 demoTraka();
 const db = await baza();
+document.getElementById('btnPravila').onclick = () => {
+  document.getElementById('pravilaTekst').innerHTML = pravilaHtml();
+  document.getElementById('pravilaSloj').classList.remove('skriveno');
+};
+document.getElementById('pravilaZatvori').onclick = () => document.getElementById('pravilaSloj').classList.add('skriveno');
 const $s = document.getElementById('sadrzaj');
 
 let igraId = null, ekipaId = null, ekipe = {}, stanje = null, poredak = [];

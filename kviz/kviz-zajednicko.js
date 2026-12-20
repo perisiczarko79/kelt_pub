@@ -414,3 +414,41 @@ export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.re
 
 export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne pogodi · od tačnih: prvi +2, drugi +1, treći +0,5';
 export const PRAVILA_SPOJNICE = 'Pola boda po paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';
+
+// ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
+export const PRAVILA_KRATKO = [
+  '📱 Jedan telefon po ekipi — ime ekipe se poslije ne može mijenjati',
+  '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',
+  '✅ Tačan odgovor 1 bod · djelimično tačan ½ · u finalu 2 boda',
+  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde (ne važi u finalu)',
+  '🎮 U igrama najbrži dobijaju bonus: prvi +2, drugi +1, treći +0,5',
+  '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
+  '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
+  '⚖️ Kod istog broja bodova prednost ima ekipa koja je bolje natočila pivo'
+];
+export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće, a kod istog broja bodova odlučuje baš to pivo. Sretno!';
+export function pravilaHtml() {
+  return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
+  <h3>Osnovno</h3><ul>
+    <li>Jedan telefon po ekipi. Ime ekipe se ne može mijenjati.</li>
+    <li>Na pitanje imate 30 sekundi (igre traju duže). Odgovor se šalje samo jednom.</li>
+    <li>Odgovor se kuca — sitne greške u kucanju i naša/strana slova se priznaju.</li></ul>
+  <h3>Bodovanje</h3><ul>
+    <li>Tačan odgovor <b>1 bod</b>, djelimično tačan <b>½</b> (npr. jedan od dva dijela).</li>
+    <li>Zadnje pitanje Runde veze nosi <b>2 boda</b>, a svako pitanje u finalu <b>2 boda</b>.</li></ul>
+  <h3>🃏 Džoker</h3><ul>
+    <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
+    <li>Duplira sve bodove te runde. Ne važi u finalu.</li></ul>
+  <h3>🎮 Igre</h3><ul>
+    <li><b>Moj broj:</b> ${esc(PRAVILA_MOJBROJ)}</li>
+    <li><b>Spojnice:</b> ${esc(PRAVILA_SPOJNICE)}</li>
+    <li><b>Otključaj sef:</b> ${esc(PRAVILA_SEF)}</li>
+    <li><b>Asocijacija:</b> svaka ekipa otvara polja na svom telefonu; pogrešan pokušaj zaključava tablu 10 s. ${esc(PRAVILA_ASOC)}</li></ul>
+  <h3>🍺 Natoči pivo za ekipu</h3><ul>
+    <li>${esc(PRAVILA_PIVO)}. Ne donosi bodove u kvizu.</li></ul>
+  <h3>⚖️ Isti broj bodova</h3><ul>
+    <li>Prednost ima ekipa koja je bolje natočila pivo. Ako su i tu jednake — bolji rezultat u finalu. Ako je i to isto, dijele mjesto.</li></ul>
+  <h3>🚫 Fer igra</h3><ul>
+    <li>Tokom pitanja ne izlazite iz aplikacije — voditelj vidi ko je izašao.</li>
+    <li>Ekran telefona se sam ne gasi dok je kviz otvoren.</li></ul>`;
+}

@@ -111,7 +111,7 @@
 </main>
 
 <script type="module">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { SETOVI } from './setovi.js';
@@ -169,7 +169,7 @@ async function start() {
     if (!igraId) return crtaj();
     odjave.push(db.slusaj(P.stanje(g), (v) => { stanje = v; zatvaram = false; pratiAsoc(); crtaj(); }));
     odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; racunaj(); crtaj(); }));
-    odjave.push(db.slusaj(P.odgovori(g), (v) => { odgovori = v || {}; crtaj(); }));
+    odjave.push(db.slusaj(P.odgovori(g), (v) => { odgovori = v || {}; racunaj(); crtaj(); }));
     odjave.push(db.slusaj(P.ocjene(g), (v) => { ocjene = v || {}; racunaj(); crtaj(); }));
     odjave.push(db.slusaj(P.dzokeri(g), (v) => { dzokeri = v || {}; racunaj(); crtaj(); }));
     odjave.push(db.slusaj(P.izlasci(g), (v) => { izlasci = v || {}; crtaj(); }));
@@ -188,11 +188,32 @@ async function start() {
     }
     return Math.round(b * 100) / 100;
   }
+  // Isti broj bodova: odlučuje bolje natočeno pivo, pa finale (zadnja runda), inače dijele mjesto.
+  function pivoEkipe(id) {
+    let n = -1;
+    RUNDE.forEach((R, r) => R.pitanja.forEach((Q, q) => {
+      const o = Q.tip === 'pivo' && odgovori[`${r}-${q}`] && odgovori[`${r}-${q}`][id];
+      if (o && typeof o.ocjena === 'number') n = Math.max(n, o.ocjena);
+    }));
+    return n;
+  }
+  function finaleEkipe(id) {
+    const z = RUNDE.length - 1;
+    return Object.entries(ocjene).filter(([k]) => k.startsWith(`${z}-`)).reduce((s, [, po]) => s + (typeof (po || {})[id] === 'number' ? po[id] : 0), 0);
+  }
   function listaPoretka() {
-    return Object.entries(ekipe)
+    const l = Object.entries(ekipe)
       .filter(([id]) => !skrivene[id])
-      .map(([id, e]) => ({ id, ime: e.ime, bodovi: bodoviEkipe(id) }))
-      .sort((a, b) => b.bodovi - a.bodovi || a.ime.localeCompare(b.ime));
+      .map(([id, e]) => ({ id, ime: e.ime, bodovi: bodoviEkipe(id), pivo: pivoEkipe(id), fin: finaleEkipe(id) }))
+      .sort((a, b) => b.bodovi - a.bodovi || b.pivo - a.pivo || b.fin - a.fin || a.ime.localeCompare(b.ime));
+    // oznaka kako je riješeno izjednačenje (za TV i telefone)
+    for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b = l[i];
+      if (a.bodovi !== b.bodovi) continue;
+      const odluka = a.pivo !== b.pivo ? 'pivo' : a.fin !== b.fin ? 'finale' : 'dijele';
+      a.izj = a.izj || odluka; b.izj = odluka;
+    }
+    return l.map(({ fin, ...x }) => x);
   }
   function racunaj() {
     if (!igraId) return;
@@ -507,7 +528,8 @@ async function start() {
     const zadnjaRunda = RUNDE.length - 1;
 
     if (s.faza === 'cekanje') {
-      el.innerHTML = `<h3>Prijava ekipa</h3><p>Ekipe se prijavljuju. Kad su svi tu, najavi prvu rundu.</p>`;
+      el.innerHTML = `<h3>Prijava ekipa</h3><p>Ekipe se prijavljuju. Kad su svi tu, najavi prvu rundu.</p>
+        <details><summary class="sivo">🎙️ Šta reći na početku</summary><p class="mali">${esc(PRAVILA_NAJAVA)}</p></details>`;
       glavno(`Najavi rundu 1: ${RUNDE[0].naziv}`, () => najavi(0));
     } else if (s.faza === 'najava') {
       const brDz = Object.values(dzokeri).filter((v) => v === s.r).length;
