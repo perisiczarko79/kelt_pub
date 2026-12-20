@@ -194,9 +194,12 @@ export function demoTraka() {
 }
 
 // ---------- provjera odgovora ----------
+// ćirilica → latinica (mnogi telefoni u Foči imaju ćiriličnu tastaturu)
+const CIR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'đ', е: 'e', ж: 'ž', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'ć', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'č', џ: 'dž', ш: 'š' };
 export function normalizuj(s) {
   return String(s ?? '')
     .toLowerCase()
+    .replace(/[а-шђјљњћџ]/g, (c) => CIR[c] ?? c)
     .replace(/dž/g, 'dz').replace(/đ/g, 'd').replace(/dj/g, 'd')
     .replace(/[čć]/g, 'c').replace(/š/g, 's').replace(/ž/g, 'z')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -221,29 +224,63 @@ function lev(a, b) {
   return pret[n];
 }
 
-function odgovara(a, p) {
+// „Na Durmitoru“, „U Stocu“, „Iz Brazila“ → skini prijedlog s početka
+const PRIJEDLOZI = /^(na|u|iz|kod|ispod|iznad|od|sa|s|po|za|pod|uz|do|kroz|prema|pored|blizu|oko) /;
+const bezPrijedloga = (a) => a.replace(PRIJEDLOZI, '');
+// padežni nastavci: Durmitor-u, Ženev-i, Riž-u, Brazil-a, Australij-om …
+const NASTAVCI = ['', 'a', 'e', 'i', 'o', 'u', 'om', 'em', 'ju', 'ji', 'oj', 'ama', 'ima', 'ovi', 'evi', 'ova', 'eva'];
+function padez(rijec, b) {
+  const osnove = [b];
+  if (/[aeiou]$/.test(b) && b.length >= 4) osnove.push(b.slice(0, -1));
+  return osnove.some((o) => rijec.startsWith(o) && NASTAVCI.includes(rijec.slice(o.length)));
+}
+const brojeviU = (a) => [...new Set(a.match(/\d+/g) || [])];
+
+function odgovara(a0, p) {
   const b = normalizuj(p);
+  const a = bezPrijedloga(a0);
   if (!a || !b) return false;
-  if (a === b) return true;
-  if (/^\d+$/.test(b)) return a.split(' ').includes(b);       // brojevi: tačan broj
-  if (b.length >= 4 && ` ${a} `.includes(` ${b} `)) return true; // sadrži cijeli izraz
-  const tol = b.length <= 4 ? 0 : b.length <= 8 ? 1 : 2;      // sitne greške u kucanju
+  if (a === b || a0 === b) return true;
+  const rA = a.split(' '), rB = b.split(' ');
+  // brojevi: tačan broj, i to samo jedan broj u odgovoru („1911 1912 1913“ ne prolazi)
+  if (/^\d+$/.test(b)) return brojeviU(a).length === 1 && rA.includes(b);
+  // jedna riječ u padežu
+  if (rA.length === 1 && rB.length === 1 && padez(a, b)) return true;
+  // više riječi: svaka riječ cilja u padežu, istim redom
+  if (rA.length === rB.length && rB.length > 1 && rB.every((w, i) => padez(rA[i], w) || rA[i] === w)) return true;
+  // sadrži cijeli izraz, ali najviše jedna riječ viška („rijeka Sava“ da, „Sava Una Drina“ ne)
+  if (b.length >= 4 && rA.length <= rB.length + 1 && ` ${a} `.includes(` ${b} `)) return true;
+  // sitne greške u kucanju: tek od 6 slova, i dužina se razlikuje najviše za 1
+  if (Math.abs(a.length - b.length) > 1) return false;
+  const tol = b.length <= 5 ? 0 : b.length <= 9 ? 1 : 2;
   return tol > 0 && lev(a, b) <= tol;
 }
 
+// broj iz odgovora za „raspon“: decimale sa zarezom ili tačkom, razmak kao hiljade, litre → ml
+function brojIzOdgovora(sirovo, raspon) {
+  const t = String(sirovo).replace(/(\d)[ .](?=\d{3}\b)/g, '$1');
+  const m = t.match(/\d+(?:[.,]\d+)?/);
+  if (!m) return null;
+  let n = parseFloat(m[0].replace(',', '.'));
+  if (raspon[0] >= 100 && n < 10 && /\d\s*(l\b|lit)/i.test(t)) n *= 1000;
+  return n;
+}
+
 // Vraća 1 (tačno), 0.5 (pola) ili 0. Za nesigurno voditelj ručno ispravlja.
+// pitanje.ne = poznate zamke koje se nikad ne priznaju (npr. „kalcijum“ za simbol K)
 export function ocijeni(odgovor, pitanje) {
   const a = normalizuj(odgovor);
   if (!a) return 0;
+  if ((pitanje.prihvati || []).some((p) => normalizuj(p) === a)) return 1; // tačno kao prihvaćeno (i „Palme d'Or“)
   if (/\b(ili|or)\b/.test(a)) return 0; // dva odgovora odjednom ne priznajemo automatski
   if (pitanje.raspon) {
-    const m = a.match(/\d+(?:[ .]\d+)?/);
-    if (!m) return 0;
-    const n = parseFloat(m[0].replace(' ', '.'));
-    return n >= pitanje.raspon[0] && n <= pitanje.raspon[1] ? 1 : 0;
+    const n = brojIzOdgovora(odgovor, pitanje.raspon);
+    return n != null && n >= pitanje.raspon[0] && n <= pitanje.raspon[1] ? 1 : 0;
   }
+  if ((pitanje.ne || []).some((z) => ` ${a} `.includes(` ${normalizuj(z)} `))) return 0;
   if (pitanje.dijelovi) {
-    const pogodak = pitanje.dijelovi.filter((grupa) => grupa.some((p) => a.split(' ').some((rijec) => odgovara(rijec, p)) || odgovara(a, p))).length;
+    const rijeci = bezPrijedloga(a).split(' ');
+    const pogodak = pitanje.dijelovi.filter((grupa) => grupa.some((p) => rijeci.some((rijec) => odgovara(rijec, p)) || odgovara(a, p))).length;
     if (pogodak === pitanje.dijelovi.length) return 1;
     if (pogodak === pitanje.dijelovi.length - 1 && pogodak > 0) return 0.5;
     return 0;
@@ -340,7 +377,7 @@ export const PAUZA_ASOC = 10000; // ms zaključane table nakon pogrešnog odgovo
 // Bodovanje (u koracima od 0,5):
 //   kolona:  1 bod ako su otvorena najviše 2 polja te kolone, inače 0,5;  prva ekipa +1, druga +0,5, treća +0,25
 //   konačno: 2 boda ako je otvoreno najviše 6 polja, 1,5 do 10 polja, inače 1;  prva ekipa +2, druga +1, treća +0,5
-export const PRAVILA_ASOC = 'Kolona 1 bod (0,5 ako su otvorena 3–4 polja), prvi +1, drugi +0,5, treći +0,25 · Konačno 2 boda do 6 otvorenih polja, 1,5 do 10, inače 1 · prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_ASOC = 'Kolona 1 bod (0,5 ako su otvorena 3–4 polja), prvi +1, drugi +0,5, treći +0,25 · Konačno 2 boda do 6 otvorenih polja, 1,5 do 10, inače 1 · prvi +2, drugi +1, treći +0,5 · konačno donosi i svaku neriješenu kolonu po 1 bod';
 
 function redoslijed(rijeseno, dio) {
   return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
@@ -360,7 +397,10 @@ export function bodoviAsocijacije(rijeseno, eid) {
     mjesto = redoslijed(rijeseno, 'konacno').indexOf(eid) + 1;
     const x = r.konacno;
     bodovi += (x.otvUk <= 6 ? 2 : x.otvUk <= 10 ? 1.5 : 1) + bonusBrzine(mjesto);
-    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)`);
+    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, po 1 bod
+    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]).length;
+    bodovi += nerijesene;
+    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene ? ` + ${nerijesene} kolone` : ''}`);
   }
   return { bodovi, opis: opis.join(' · ') || '—', mjesto };
 }
@@ -417,20 +457,21 @@ export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crve
 
 // ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
 export const PRAVILA_KRATKO = [
-  '📱 Jedan telefon po ekipi — ime ekipe se poslije ne može mijenjati',
+  '📱 Jedan telefon po ekipi, od početka do kraja — prijave se zatvaraju kad kviz počne',
   '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',
   '✅ Tačan odgovor 1 bod · djelimično tačan ½ · u finalu 2 boda',
   '🃏 Jedan džoker po kvizu — duplira bodove cijele runde (ne važi u finalu)',
   '🎮 U igrama najbrži dobijaju bonus: prvi +2, drugi +1, treći +0,5',
   '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
-  '⚖️ Kod istog broja bodova prednost ima ekipa koja je bolje natočila pivo'
+  '⚖️ Kod istog broja bodova odlučuje finale, pa bolje natočeno pivo'
 ];
-export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće, a kod istog broja bodova odlučuje baš to pivo. Sretno!';
+export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi, od početka do kraja — kad krenemo, prijave se zatvaraju. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
 export function pravilaHtml() {
   return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
   <h3>Osnovno</h3><ul>
-    <li>Jedan telefon po ekipi. Ime ekipe se ne može mijenjati.</li>
+    <li>Jedan telefon po ekipi, od početka do kraja kviza. Ne mijenjajte telefon ni pregledač.</li>
+    <li>Prijave se zatvaraju kad voditelj najavi prvu rundu. Ime ekipe se ne može mijenjati.</li>
     <li>Na pitanje imate 30 sekundi (igre traju duže). Odgovor se šalje samo jednom.</li>
     <li>Odgovor se kuca — sitne greške u kucanju i naša/strana slova se priznaju.</li></ul>
   <h3>Bodovanje</h3><ul>
@@ -445,9 +486,9 @@ export function pravilaHtml() {
     <li><b>Otključaj sef:</b> ${esc(PRAVILA_SEF)}</li>
     <li><b>Asocijacija:</b> svaka ekipa otvara polja na svom telefonu; pogrešan pokušaj zaključava tablu 10 s. ${esc(PRAVILA_ASOC)}</li></ul>
   <h3>🍺 Natoči pivo za ekipu</h3><ul>
-    <li>${esc(PRAVILA_PIVO)}. Ne donosi bodove u kvizu.</li></ul>
+    <li>${esc(PRAVILA_PIVO)}. Toči se samo jednom — osvježavanje stranice ne daje novo točenje. Ne donosi bodove u kvizu.</li></ul>
   <h3>⚖️ Isti broj bodova</h3><ul>
-    <li>Prednost ima ekipa koja je bolje natočila pivo. Ako su i tu jednake — bolji rezultat u finalu. Ako je i to isto, dijele mjesto.</li></ul>
+    <li>Prednost ima ekipa s boljim rezultatom u finalu. Ako su i tu jednake — ekipa koja je bolje natočila pivo. Ako je i to isto, dijele mjesto.</li></ul>
   <h3>🚫 Fer igra</h3><ul>
     <li>Tokom pitanja ne izlazite iz aplikacije — voditelj vidi ko je izašao.</li>
     <li>Ekran telefona se sam ne gasi dok je kviz otvoren.</li></ul>`;

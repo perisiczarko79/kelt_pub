@@ -11,7 +11,7 @@ export const RUNDE = [
       {"p": "Kako se zove rimska boginja ognjišta (grčka Hestija)?", "o": "Vesta", "prihvati": ["vesta"]},
       {"p": "Koja je jedina apsolutna izborna monarhija u Evropi?", "o": "Vatikan", "objasnjenje": "Papa ima svu vlast, a biraju ga kardinali na konklavi.", "prihvati": ["vatikan", "sveta stolica"]},
       {"p": "S glavom koje životinje se prikazuje hinduistički bog Hanuman?", "o": "Majmun", "objasnjenje": "Hanuman je bog-majmun iz epa Ramajana, simbol snage i odanosti.", "prihvati": ["majmun", "majmuna"]},
-      {"p": "Koji začin daje ukus pastisu, apsintu, uzu i sambuki?", "o": "Anis", "objasnjenje": "Daje im ukus sladića, a kad im se doda voda, postanu mutni.", "prihvati": ["anis", "aniš", "komorač"]},
+      {"p": "Koji začin daje ukus pastisu, apsintu, uzu i sambuki?", "o": "Anis", "objasnjenje": "Daje im ukus sladića, a kad im se doda voda, postanu mutni.", "prihvati": ["anis", "aniš"], "pola": ["komorač"]},
       {"p": "Kako se zove japanska vještina uzgoja malog drveća, čiji naziv znači „zasađeno u posudi“?", "o": "Bonsai", "objasnjenje": "Drvo ostaje malo stalnim orezivanjem grana i korijena; neka žive stotinama godina.", "prihvati": ["bonsai", "bonsaj"]},
       {"p": "Koji engleski grad povezuje Benksija, Konkord i pirata Crnobradog?", "o": "Bristol", "objasnjenje": "Benksi je odatle, Konkord je sklapan kod Bristola, a Crnobradi je, prema predanju, rođen u Bristolu.", "prihvati": ["bristol"]},
       {"p": "Ako je procenat stoti dio, kako se zove hiljaditi dio?", "o": "Promil", "objasnjenje": "Oznaka ‰ — u promilima se mjeri i alkohol u krvi.", "prihvati": ["promil", "promila"]},
@@ -24,7 +24,7 @@ export const RUNDE = [
     pitanja: [
       {"p": "Kako se popularno zove Šuto Orizari u Skoplju, najveće romsko naselje u Evropi?", "o": "Šutka", "objasnjenje": "Jedina opština u Evropi u kojoj Romi čine većinu; romski je tamo službeni jezik.", "prihvati": ["šutka", "sutka"]},
       {"p": "Koji narod sa sjevera Norveške, Švedske, Finske i Rusije je poznat po uzgoju irvasa?", "o": "Sami (Laponci)", "objasnjenje": "Njihovi jezici su u srodstvu s finskim, a ne sa skandinavskim jezicima.", "prihvati": ["sami", "laponci", "saami", "lapanci"]},
-      {"p": "Na kom ostrvu, nazvanom po kralju Džordžu III, je sahranjen istraživač Ernest Šeklton?", "o": "Južna Džordžija", "objasnjenje": "Šeklton je umro 1922. na brodu u luci Gritviken i tu je sahranjen.", "prihvati": ["južna džordžija", "juzna dzordzija", "south georgia", "džordžija"]},
+      {"p": "Na kom ostrvu, nazvanom po kralju Džordžu III, je sahranjen istraživač Ernest Šeklton?", "o": "Južna Džordžija", "objasnjenje": "Šeklton je umro 1922. na brodu u luci Gritviken i tu je sahranjen.", "prihvati": ["južna džordžija", "juzna dzordzija", "south georgia"], "pola": ["džordžija"]},
       {"p": "U kom švajcarskom gradu je djelovao reformator Žan Kalvin?", "o": "Ženeva", "objasnjenje": "Zbog Kalvina su Ženevu zvali „protestantski Rim“.", "prihvati": ["ženeva", "zeneva", "geneva", "genf"]},
       {"p": "Preko koje vode prelazi Bruklinski most?", "o": "Ist River", "objasnjenje": "Uprkos imenu, to nije rijeka nego morski tjesnac.", "prihvati": ["ist river", "east river", "istočna rijeka", "ist rivr"]},
       {"p": "Koje je jedino od pet Velikih jezera cijelo u SAD (na njemu su Čikago i Milvoki)?", "o": "Mičigen", "objasnjenje": "Ostala četiri Velika jezera dijele SAD i Kanada.", "prihvati": ["mičigen", "michigan", "micigen"]},
@@ -103,12 +103,12 @@ export const RUNDE = [
       {
         tip: 'asocijacija', trajanje: 150,
         kolone: [
-          { polja: ["Bombarder", "Legija", "Adam", "Mačak"], rjesenje: "Crno", prihvati: ["crno", "crna", "crni", "crne"] },
-          { polja: ["Kraljica", "Dugme", "Lađa", "Luk"], rjesenje: "Bijelo", prihvati: ["bijelo", "bijela", "bijeli", "belo", "bela", "beli"] },
-          { polja: ["Biljka", "Piće", "Parket", "Šećer"], rjesenje: "Bambus", prihvati: ["bambus", "bambusa"] },
-          { polja: ["Stolni tenis", "Kompas", "Korona", "Barut"], rjesenje: "Kina", prihvati: ["kina", "kinez", "kineski", "kinezi"] }
+          { polja: ["Trend", "Visoka", "Manekeni", "Kolekcija"], rjesenje: "Moda", prihvati: ["moda", "modna"] },
+          { polja: ["Karlov most", "Pruga", "Češka", "Sparta"], rjesenje: "Prag", prihvati: ["prag", "praha"] },
+          { polja: ["Crijep", "Dimnjak", "Prozor", "Greda"], rjesenje: "Krov", prihvati: ["krov", "krovovi"] },
+          { polja: ["Drvo", "Ulaz", "Kvaka", "Brava"], rjesenje: "Vrata", prihvati: ["vrata", "kapija"] }
         ],
-        konacno: "Panda", prihvatiKonacno: ["panda", "pande"]
+        konacno: "Kuća", prihvatiKonacno: ["kuća", "kuca", "kuće", "dom"]
       },
       {
         tip: 'mojbroj', cilj: 912, brojevi: [6, 2, 9, 5, 20, 75],
@@ -139,7 +139,7 @@ export const RUNDE = [
     pitanja: [
       {"p": "Kako se zove trg u Moskvi pored Kremlja?", "o": "Crveni trg", "prihvati": ["crveni trg", "krasnaja ploščad"]},
       {"p": "Koju djevojčicu u bajci prevari vuk?", "o": "Crvenkapa", "prihvati": ["crvenkapa", "crvenkapica"]},
-      {"p": "Koje more dijeli Afriku od Arabijskog poluostrva?", "o": "Crveno more", "prihvati": ["crveno more", "crveno"]},
+      {"p": "Kako se zove luk ljubičaste kore koji se najčešće jede svjež u salati?", "o": "Crveni luk", "prihvati": ["crveni luk", "crveni", "ljubičasti luk"]},
       {"p": "Koja humanitarna organizacija je osnovana 1863. u Ženevi na poticaj Anrija Dinana?", "o": "Crveni krst", "prihvati": ["crveni krst", "crveni križ", "međunarodni crveni krst"]},
       {"p": "Kako se zvala vojska Sovjetskog Saveza u Drugom svjetskom ratu?", "o": "Crvena armija", "prihvati": ["crvena armija", "crvena vojska"]},
       {"p": "Po čemu hodaju zvijezde na dodjeli Oskara?", "o": "Crveni tepih", "prihvati": ["crveni tepih", "tepih"]},

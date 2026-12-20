@@ -94,7 +94,19 @@
   <div id="scena"><div class="naslov">Učitavam…</div></div>
   <button id="puniEkran" class="skriveno" type="button" title="Cijeli ekran (tipka F ili dupli klik)">⛶ Cijeli ekran</button>
 
+<script>
+  // čuvar: ako pregledač ne može pokrenuti kviz (stari iPhone/TV), za 10 s pokaži poruku umjesto vječnog „Učitavam…“
+  setTimeout(function () {
+    if (document.body && !document.body.getAttribute('data-ok')) {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif';
+      d.innerHTML = 'Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.';
+      document.body.appendChild(d);
+    }
+  }, 10000);
+</script>
 <script type="module">
+document.body.setAttribute('data-ok', '1');
 import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
 
 demoTraka();
@@ -250,19 +262,19 @@ function crtaj() {
     case 'poredak': {
       const max = Math.max(1, ...poredak.map((x) => x.bodovi));
       return postavi(`<div class="naslov" style="font-size:2.6em">Poredak <span class="sivo" style="font-size:.5em">poslije runde ${s.r + 1} od ${s.brojRundi}</span></div>
-        <ol class="poredak">${poredak.slice(0, 10).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}${oznakaIzj(x)}</span>
+        <ol class="poredak">${poredak.slice(0, 10).map((x, i) => `<li><span class="m">${x.mjesto || i + 1}.</span><span class="i">${esc(x.ime)}${oznakaIzj(x)}</span>
           <span class="bar"><div style="width:${(100 * x.bodovi / max).toFixed(1)}%"></div></span><span class="b">${fmt(x.bodovi)}</span></li>`).join('')}</ol>`);
     }
     case 'kraj': {
       const [p1, p2, p3] = poredak;
       return postavi(`<div class="pobjednik"><div class="trofej">🏆</div>
         <div class="podnaslov">Pobjednik večeri</div>
-        <div class="naslov zlatno">${p1 ? esc(p1.ime) : '—'}</div>
+        <div class="naslov zlatno">${p1 ? esc(p1.ime) + (p2 && p2.mjesto === 1 ? ' i ' + esc(p2.ime) : '') : '—'}</div>
         <div class="podij">
-          ${p2 ? `<div class="p2">2.<br>${esc(p2.ime)}<small>${fmt(p2.bodovi)}</small></div>` : ''}
-          ${p1 ? `<div class="p1">1.<br>${esc(p1.ime)}<small>${fmt(p1.bodovi)}</small></div>` : ''}
-          ${p3 ? `<div class="p3">3.<br>${esc(p3.ime)}<small>${fmt(p3.bodovi)}</small></div>` : ''}
-        </div>${p1 && p2 && p1.bodovi === p2.bodovi ? `<div class="podnaslov" style="margin-top:.6em">${p1.izj === 'pivo' ? '⚖️ Isti broj bodova — pobjedu je odlučilo bolje natočeno pivo 🍺' : p1.izj === 'finale' ? '⚖️ Isti broj bodova — pobjedu je odlučilo finale' : '⚖️ Isti broj bodova — dijele prvo mjesto'}</div>` : ''}
+          ${p2 ? `<div class="p2">${p2.mjesto || 2}.<br>${esc(p2.ime)}<small>${fmt(p2.bodovi)}</small></div>` : ''}
+          ${p1 ? `<div class="p1">${p1.mjesto || 1}.<br>${esc(p1.ime)}<small>${fmt(p1.bodovi)}</small></div>` : ''}
+          ${p3 ? `<div class="p3">${p3.mjesto || 3}.<br>${esc(p3.ime)}<small>${fmt(p3.bodovi)}</small></div>` : ''}
+        </div>${p1 && p2 && p1.bodovi === p2.bodovi ? `<div class="podnaslov" style="margin-top:.6em">${p2.mjesto === 1 ? '⚖️ Isti broj bodova, finale i pivo — dijele prvo mjesto' : p1.izj === 'finale' ? '⚖️ Isti broj bodova — pobjedu je odlučilo finale' : '⚖️ Isti broj bodova i finale — pobjedu je odlučilo bolje natočeno pivo 🍺'}</div>` : ''}
         <div class="podnaslov" style="margin-top:1em">Hvala svima — vidimo se na sljedećem kvizu!</div></div>`);
     }
   }
@@ -314,6 +326,15 @@ function mrezaTV(otvorena, kolone) {
     return `<span class="${t ? 'otv' : ''}">${t ? esc(t) : SLOVA[k] + (red + 1)}</span>`;
   }).join('')}<b>${kolone ? esc(kolone[k].rjesenje) : SLOVA[k]}</b></div>`).join('')}</div>`;
 }
+
+// panel voditelja je stao (otkucaj stariji od 12 s) → pokaži da se čeka
+function cekaVoditelja() {
+  const stao = stanje && stanje.faza === 'pitanje' && stanje.otkucaj && db.sad() - stanje.otkucaj > 12000;
+  let t = document.getElementById('cekaVoditelja');
+  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — vrijeme će se produžiti'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px;font-size:1.6em'; document.body.append(t); }
+  if (!stao && t) t.remove();
+}
+setInterval(cekaVoditelja, 1000);
 
 function sat() {
   if (!stanje || stanje.faza !== 'pitanje') return;

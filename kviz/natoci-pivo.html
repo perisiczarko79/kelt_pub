@@ -458,7 +458,10 @@
 
   // ---------------- kontrole ----------------
   const toci = $('toci');
-  const dole = (e) => { e.preventDefault(); if (!st || st.faza !== 'toci') return; try { toci.setPointerCapture(e.pointerId); } catch (er) {} st.tociSe = true; toci.classList.add('pritisnuto'); };
+  let javljenPocetak = false;
+  const dole = (e) => { e.preventDefault(); if (!st || st.faza !== 'toci') return; try { toci.setPointerCapture(e.pointerId); } catch (er) {} st.tociSe = true; toci.classList.add('pritisnuto');
+    // u kvizu: prvo točenje se bilježi u bazi, pa osvježavanje stranice ne daje novo točenje
+    if (KVIZ && !javljenPocetak) { javljenPocetak = true; try { parent.postMessage({ tip: 'pivoPocetak' }, location.origin); } catch (er) {} } };
   const gore = () => { if (st) st.tociSe = false; toci.classList.remove('pritisnuto'); };
   toci.addEventListener('pointerdown', dole);
   ['pointerup', 'pointercancel'].forEach((ev) => toci.addEventListener(ev, gore));

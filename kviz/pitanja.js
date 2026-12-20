@@ -61,7 +61,7 @@ export const RUNDE = [
       { p: 'Koliki je maksimalni brejk u snukeru?', o: '147', prihvati: ['147'] },
       { p: 'U kom sportu se osvaja Stenli kup?', o: 'Hokej na ledu', prihvati: ['hokej', 'hokej na ledu', 'hockey', 'nhl'] },
       { p: 'Koliko traje runda u profesionalnom boksu?', o: '3 minute', prihvati: ['3', 'tri', 'tri minute'] },
-      { p: 'Koji grad je domaćin Ljetnih olimpijskih igara 2028?', o: 'Los Anđeles', prihvati: ['los anđeles', 'los angeles', 'la', 'l a'] },
+      { p: 'Koji grad je domaćin Ljetnih olimpijskih igara 2028?', o: 'Los Anđeles', prihvati: ['los anđeles', 'los angeles', 'la'] },
       { p: 'Koji klub ima najviše titula Kupa šampiona / Lige šampiona?', o: 'Real Madrid', prihvati: ['real madrid', 'real'] },
       { p: 'Koliko poena donosi „safety“ u američkom fudbalu?', o: '2', prihvati: ['2', 'dva'] },
       { p: 'Koji tradicionalni irski sport se igra drvenom palicom (hurley) i malom loptom?', o: 'Hurling', prihvati: ['hurling', 'harling'] }
@@ -71,15 +71,15 @@ export const RUNDE = [
     naziv: 'Muzika i film',
     pitanja: [
       { p: 'Koji je prvi film na neengleskom jeziku koji je osvojio Oskara za najbolji film?', o: 'Parazit', prihvati: ['parazit', 'parasite', 'paraziti'] },
-      { p: 'Kako se pravim imenom zove Lepa Brena?', o: 'Fahreta Jahić', prihvati: ['fahreta jahić', 'jahić'], pola: ['fahreta'] },
+      { p: 'Kako se pravim imenom zove Lepa Brena?', o: 'Fahreta Jahić', prihvati: ['fahreta jahić', 'jahić', 'fahreta živojinović', 'živojinović'], pola: ['fahreta'] },
       { p: 'Za koji film je Emir Kusturica 1995. dobio Zlatnu palmu?', o: 'Underground (Bila jednom jedna zemlja)', prihvati: ['underground', 'andergraund', 'bila jednom jedna zemlja'] },
       { p: 'Koje je pravo ime Fredija Merkjurija?', o: 'Farokh Bulsara', prihvati: ['bulsara', 'farokh bulsara', 'farrokh bulsara'] },
       { p: 'Ko je komponovao „Četiri godišnja doba“?', o: 'Antonio Vivaldi', prihvati: ['vivaldi'] },
       { p: 'Koji dio trilogije „Gospodar prstenova“ je osvojio Oskara za najbolji film?', o: 'Povratak kralja', prihvati: ['povratak kralja', 'return of the king', 'treći', 'treći dio'] },
       { p: 'Ko je u filmu „Kum“ (1972) igrao Vita Korleonea?', o: 'Marlon Brando', prihvati: ['brando', 'marlon brando'] },
-      { p: 'Iz kog grada je bend Joy Division?', o: 'Mančester', prihvati: ['mančester', 'manchester', 'mencester'] },
+      { p: 'Iz kog grada je bend Joy Division?', o: 'Mančester', prihvati: ['mančester', 'manchester', 'mencester', 'salford'] },
       { p: 'Ko je bio frontmen irskog benda The Pogues?', o: 'Šejn Makgauen', prihvati: ['makgauen', 'macgowan', 'mcgowan', 'shane macgowan', 'šejn'] },
-      { p: 'Bodhrán je tradicionalni irski instrument. Koja je to vrsta instrumenta?', o: 'Okvirni bubanj', prihvati: ['bubanj', 'okvirni bubanj', 'drum', 'udaraljke', 'tambura'] }
+      { p: 'Bodhrán je tradicionalni irski instrument. Koja je to vrsta instrumenta?', o: 'Okvirni bubanj', prihvati: ['bubanj', 'okvirni bubanj', 'drum', 'udaraljke', 'tamburin', 'def', 'daire'] }
     ]
   },
   {
@@ -124,7 +124,7 @@ export const RUNDE = [
         kolone: [
           { polja: ["Bred Pit", "Nebo", "Loto", "Svjetska čuda"], rjesenje: "Sedam", prihvati: ["sedam", "7"] },
           { polja: ["Ljudi", "Dusi", "Poručnik", "Gospodar"], rjesenje: "Zli", prihvati: ["zli", "zlo", "zao", "zla"] },
-          { polja: ["Berić", "Dakić", "Mišković", "Sneki"], rjesenje: "Snježana", prihvati: ["snježana", "snjezana", "snežana", "snjeguljica", "sneki"] },
+          { polja: ["Berić", "Dakić", "Mišković", "Sneki"], rjesenje: "Snježana", prihvati: ["snježana", "snjezana", "snežana", "snjeguljica"] },
           { polja: ["Mrav", "Princ", "Radojica", "Oglasi"], rjesenje: "Mali", prihvati: ["mali", "mala", "malo"] }
         ],
         konacno: "Patuljak", prihvatiKonacno: ["patuljak", "patuljci", "patuljaka", "sedam patuljaka"]

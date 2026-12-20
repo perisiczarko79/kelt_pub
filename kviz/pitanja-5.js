@@ -9,7 +9,7 @@ export const RUNDE = [
     pitanja: [
       {"p": "Koja je međunarodna auto-oznaka Mađarske?", "o": "H", "objasnjenje": "Od latinskog imena Hungaria.", "prihvati": ["h"]},
       {"p": "Koja država u službenom imenu ima „Veliko Vojvodstvo“?", "o": "Luksemburg", "objasnjenje": "Jedino veliko vojvodstvo na svijetu.", "prihvati": ["luksemburg", "luxembourg"]},
-      {"p": "Koja zvijer (Panthera uncia) je nacionalni simbol Kirgistana?", "o": "Snježni leopard", "prihvati": ["snježni leopard", "snjezni leopard", "snežni leopard", "irbis", "leopard"]},
+      {"p": "Koja zvijer (Panthera uncia) je nacionalni simbol Kirgistana?", "o": "Snježni leopard", "prihvati": ["snježni leopard", "snjezni leopard", "snežni leopard", "irbis"], "pola": ["leopard"]},
       {"p": "Koji mađarski grad zovu „kalvinistički Rim“?", "o": "Debrecin", "objasnjenje": "Centar mađarskog protestantizma, sa Velikom reformatskom crkvom.", "prihvati": ["debrecin", "debrecen"]},
       {"p": "Koji glavni grad se nekad na njemačkom zvao Presburg?", "o": "Bratislava", "objasnjenje": "U njoj su od 1563. do 1830. krunisani ugarski kraljevi.", "prihvati": ["bratislava", "požun", "pozun"]},
       {"p": "Na kom ostrvu je, prema mitu, Reja sakrila malog Zevsa od Krona?", "o": "Krit", "objasnjenje": "Zevsa je sakrila u pećinu, a Kronu dala da proguta kamen umotan u pelene.", "prihvati": ["krit", "kreta", "crete"]},
@@ -30,14 +30,14 @@ export const RUNDE = [
       {"p": "Kako se zovu dvije najsjajnije zvijezde u sazviježđu Blizanci? (svaka nosi pola boda)", "o": "Kastor i Poluks", "dijelovi": [["kastor", "castor"], ["poluks", "pollux", "poluk"]]},
       {"p": "Koji je prvi otkriveni asteroid (Pjaci, 1801)?", "o": "Ceres", "objasnjenje": "Danas se vodi kao patuljasta planeta.", "prihvati": ["ceres", "cerera"]},
       {"p": "Po kom italijansko-američkom fizičaru je nazvan hemijski element s atomskim brojem 100?", "o": "Enriko Fermi", "objasnjenje": "Element se zove fermijum.", "prihvati": ["fermi", "enriko fermi", "enrico fermi"]},
-      {"p": "Koji sisar ubija najviše ljudi u Africi?", "o": "Nilski konj", "objasnjenje": "Na kopnu je brz i agresivan, ne samo u vodi.", "prihvati": ["nilski konj", "vodenkonj", "hipopotamus", "nilskog konja"]},
+      {"p": "Koja velika divlja životinja ubija najviše ljudi u Africi?", "o": "Nilski konj", "objasnjenje": "Na kopnu je brz i agresivan, ne samo u vodi.", "prihvati": ["nilski konj", "vodenkonj", "hipopotamus", "nilskog konja"]},
       {"p": "Koja ptica nese najmanja jaja u odnosu na veličinu svog tijela?", "o": "Noj", "objasnjenje": "Nojevo jaje je najveće, ali je u odnosu na nojevo tijelo najmanje.", "prihvati": ["noj", "nojevi"]}
     ]
   },
   {
     naziv: "Književnost",
     pitanja: [
-      {"p": "Kako glasi ime grofa Vronskog, ljubavnika Ane Karenjine?", "o": "Aleksej", "prihvati": ["aleksej", "aleksa", "alexei"]},
+      {"p": "Kako glasi ime grofa Vronskog, ljubavnika Ane Karenjine?", "o": "Aleksej", "prihvati": ["aleksej", "alexei", "aleksij"]},
       {"p": "Koji roman počinje rečenicom „Sve srećne porodice liče jedna na drugu“?", "o": "Ana Karenjina", "prihvati": ["ana karenjina", "anna karenjina", "karenjina"]},
       {"p": "Kako se preziva austrijska književnica, nobelovka 2004, autorka „Pijanistkinje“?", "o": "Jelinek", "prihvati": ["jelinek", "elfride jelinek"]},
       {"p": "Ko je napisao „Malog princa“?", "o": "Antoan de Sent Egziperi", "objasnjenje": "Bio je i pilot; nestao je u letu iznad Sredozemlja 1944.", "prihvati": ["egziperi", "sent egziperi", "saint exupery", "antoan de sent egziperi", "eksziperi"]},

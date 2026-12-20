@@ -15,7 +15,7 @@ export const RUNDE = [
       {"p": "Koji pisac je stvorio Šerloka Holmsa?", "o": "Artur Konan Dojl", "prihvati": ["konan dojl", "conan doyle", "artur konan dojl", "dojl", "doyle"]},
       {"p": "Koja afrička država ima najviše stanovnika?", "o": "Nigerija", "prihvati": ["nigerija", "nigeria"]},
       {"p": "Koliko stepeni iznosi zbir unutrašnjih uglova petougla?", "o": "540°", "prihvati": ["540"]},
-      {"p": "Koji hemijski element ima simbol K?", "o": "Kalijum", "prihvati": ["kalijum", "kalij", "potassium"]},
+      {"p": "Koji hemijski element ima simbol K?", "o": "Kalijum", "prihvati": ["kalijum", "kalij", "potassium"], "ne": ["kalcijum", "kalcij"]},
       {"p": "Koja je najmanja država Južne Amerike po površini?", "o": "Surinam", "prihvati": ["surinam", "suriname"]}
     ]
   },
