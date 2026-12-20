@@ -1,0 +1,91 @@
+# Kelt Pub kviz
+
+Digitalni pub kviz za Kelt Pub u Foči. Ekipe igraju na svojim telefonima, voditelj vodi kviz s telefona, a TV u pubu prikazuje pitanja, igre i poredak uživo. Sve je vanilla HTML/CSS/JS na Firebase Realtime Database (projekat `kelt-pub-menu-2df61`, isti kao KlikHub), hostovano na Vercelu zajedno s ostatkom `kelt_pub` repoa.
+
+## Adrese
+
+| Ko | Adresa |
+|---|---|
+| TV u pubu | https://kelt-pub.vercel.app/kviz/ekran.html |
+| Voditelj | https://kelt-pub.vercel.app/kviz/voditelj.html (PIN u `kviz-zajednicko.js`) |
+| Ekipe | https://kelt-pub.vercel.app/kviz/igra.html — do nje se dolazi QR kodom s TV-a |
+| Demo bez baze | https://kelt-pub.vercel.app/kviz/demo.html — TV, voditelj i tri ekipe na jednoj stranici |
+
+Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u tom pregledaču).
+
+## Kako teče veče
+
+1. TV otvori `ekran.html`, voditelj `voditelj.html` → **Pokreni novu igru**.
+2. Ekipe skeniraju QR i upišu ime (jedan telefon po ekipi; može i pojedinac).
+3. Voditelj ide velikim dugmetom: najavi rundu → pitanje → (vrijeme ističe samo) → prikaži odgovor → … → poredak → sljedeća runda.
+4. Na kraju **Proglasi pobjednika** — sažetak večeri ide u arhivu.
+
+## Fajlovi
+
+| Fajl | Šta je |
+|---|---|
+| `igra.html` | Telefon ekipe: prijava, džoker, odgovori, sve igre |
+| `voditelj.html` | Panel voditelja: vođenje kviza, ocjenjivanje, „sudija“ za asocijacije i sef, arhiva i čišćenje |
+| `ekran.html` | TV: QR za prijavu, pitanja, odbrojavanje, trke, poredak, podij |
+| `demo.html` | Demo svih ekrana u okvirima, bez baze |
+| `kviz-zajednicko.js` | Konfiguracija (PIN, Firebase, trajanje, čuvanje), adapter baze (Firebase + demo), provjera odgovora, bodovanje igara |
+| `pitanja.js` | Sve runde, pitanja, odgovori i igre |
+| `kviz.css` | Zajednički izgled (Green & Gold) |
+| `logo-kelt.png`, `logo-krigla.png`, `ikona.png` | Logo, krigla, ikona za tab i početni ekran |
+| `pravila-baze.json` | Pravila za Realtime Database (dio za kviz — spojiti s postojećim pravilima projekta) |
+
+## Pitanja i igre (`pitanja.js`)
+
+Runde su niz `RUNDE`; svaka ima `naziv`, po želji `opis` i `bezDzokera`, i niz `pitanja`.
+
+Obično pitanje:
+
+```js
+{ p: 'Koja rijeka teče kroz Foču?', o: 'Drina', prihvati: ['drina'] }
+```
+
+- `prihvati` — varijante koje se priznaju automatski (velika slova, kvačice i sitne greške se ne gledaju)
+- `pola` — varijante za pola boda · `dijelovi` — odgovor iz više dijelova · `raspon: [min, max]` — broj u rasponu · `bodovi` — ako nosi više od 1
+
+Igre (`tip`):
+
+| Tip | Polja | Bodovanje |
+|---|---|---|
+| `mojbroj` | `cilj`, `brojevi` (6), `rjesenje` | tačno 2; najbliži 1 ako niko ne pogodi |
+| `spojnice` | `naslov`, `parovi` [[lijevo, desno]…], `bodPoParu` | 0,5 po paru |
+| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 1 (0,5 ako 3–4 otvorena polja); konačno 2 / 1,5 / 1 po otvorenim poljima; pogrešan odgovor zaključa tablu 10 s |
+| `sef` | `sifra` (4 indeksa simbola 🍀🍺🎯🎻🐟⭐) | 1–3 pokušaja 3, 4–5 → 2, 6. → 1 |
+
+U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+2 / +1 / +0,5** (kolona asocijacije +1 / +0,5 / +0,25). `trajanje` (sekunde) se može zadati po igri.
+
+Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena).
+
+## Baza (Realtime Database)
+
+```
+kvizAktivna/kelt            → id aktivne igre
+kvizIndeks/kelt/{igra}      → vrijeme početka (za čišćenje)
+kvizArhiva/kelt/{igra}      → sažetak: datum, broj ekipa, poredak (trajno)
+kvizIgre/{igra}/
+  stanje                    → faza, trenutno pitanje/igra, kraj vremena (piše voditelj)
+  ekipe/{e}                 → ime
+  odgovori/{pitanje}/{e}    → odgovor ekipe (jednom, do isteka vremena)
+  ocjene/{pitanje}/{e}      → bodovi (voditelj)
+  dzokeri/{e}, izlasci, skrivene, poredak
+  zahtjevi, polja, pokusaji, presude, rijeseno, kazne   → asocijacija i sef
+```
+
+Šifra sefa i sadržaj polja asocijacije nikad nisu u `stanje` — zna ih samo panel voditelja, koji ekipama šalje polja i ocjenjuje pokušaje. **Zato panel voditelja mora biti otvoren dok traju asocijacija i sef.**
+
+**Arhiva i čišćenje:** pri „Proglasi pobjednika“ i pri novoj igri upisuje se sažetak; igre starije od `cuvajDana` (30) brišu se pri pokretanju nove igre ili ručno u panelu (odjeljak „Arhiva i čišćenje“).
+
+## Protiv varanja
+
+Kratko vrijeme za odgovor, jedan odgovor po pitanju (pravila baze), i oznaka ⚠ „izašli iz aplikacije“ u panelu kad ekipa prije odgovora pređe u drugu aplikaciju ili tab. Ne hvata drugi telefon ni podijeljeni ekran na Androidu.
+
+## Poznata ograničenja i ideje
+
+- Repo je javan: `pitanja.js` (odgovori) i PIN se vide na GitHubu → prebaciti repo na Private ili pitanja preseliti u bazu (editor pitanja u panelu).
+- PIN je zaštita na klijentu, ne prava prijava (isti dug kao ostatak KlikHuba).
+- Pravila baze imaju `kelt` upisano za aktivnu igru — ako se mijenja `kvizId`, promijeniti i tamo.
+- Demo igre izvan kviza (zasebni artifakti): **Rafting na Tari** (trka splavova, telefon kao veslo) i **Natoči Jelena** (točenje piva, nagrada: tura na račun kuće). Još nisu spojene s kvizom.
