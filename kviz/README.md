@@ -29,7 +29,7 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 | `ekran.html` | TV: QR za prijavu, pitanja, odbrojavanje, trke, poredak, podij |
 | `demo.html` | Demo svih ekrana u okvirima, bez baze |
 | `kviz-zajednicko.js` | Konfiguracija (PIN, Firebase, trajanje, čuvanje), adapter baze (Firebase + demo), provjera odgovora, bodovanje igara |
-| `pitanja.js` … `pitanja-5.js` | Setovi pitanja (Kviz 1, 2, 3): runde, odgovori i igre |
+| `pitanja.js` … `pitanja-5.js` | Setovi pitanja (Kviz 1–5): runde, odgovori i igre |
 | `natoci-pivo.html` | Igra „Natoči pivo za ekipu“ — telefon je otvara preko cijelog ekrana (`?kviz=1&seed=N`), rezultat šalje porukom |
 | `setovi.js` | Spisak setova — voditelj bira set u panelu (Podešavanja → Set pitanja) |
 | `kviz.css` | Zajednički izgled (Green & Gold) |
@@ -105,3 +105,14 @@ Svako obično pitanje može imati `objasnjenje: '…'` — kratku zanimljivost k
 ## Pravila i izjednačenje
 Pravila su u `kviz-zajednicko.js` (`PRAVILA_KRATKO`, `pravilaHtml()`, `PRAVILA_NAJAVA`): TV ih smjenjuje dok se ekipe prijavljuju, telefon ima dugme „📜 Pravila“, a panel podsjetnik šta reći na početku.
 Isti broj bodova: prednost ima ekipa koja je bolje natočila pivo, zatim bolji rezultat u finalu (zadnja runda), inače dijele mjesto (polje `izj` u poretku).
+
+## Popravke po pregledu koda (decembar 2026)
+- Ocjenjivanje: ćirilica, prijedlozi i padeži („Na Durmitoru“, „U Ženevi“), stroži uslovi za pun bod (višak riječi, više brojeva, kucanje tek od 6 slova), polje `ne: [...]` za zamke, decimale/litre u `raspon`.
+- Set pitanja se upisuje u `stanje.set`; panel se sam prebaci na set igre koja je u toku.
+- Kod ekipe (zadnja 4 znaka id-a) i „Vrati se u ekipu“ na drugom telefonu.
+- Traka „nema interneta“ na telefonu; čuvar za stare pregledače; autokorekcija isključena.
+- Otkucaj panela (`stanje.otkucaj`): ako panel stane, telefoni i TV pokažu „Čekamo voditelja“, a vrijeme se produži.
+- Izjednačenje: finale, pa pivo, pa dijele mjesto (`mjesto` u poretku). Asocijacija: konačno donosi i neriješene kolone po 1 bod.
+- Pivo se toči jednom: `odgovori/<k>/<e>/pocetak`; osvježavanje usred točenja = 0 %.
+- Skrivene ekipe ne utiču na bonus za brzinu; zaključana tabla važi i u panelu; džoker ne na već odigranu rundu.
+Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu.

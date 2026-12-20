@@ -28,7 +28,7 @@ export const RUNDE = [
       {"p": "Ko je komponovao „Marš na Drinu“?", "o": "Stanislav Binički", "prihvati": ["binički", "binicki", "stanislav binički"]},
       {"p": "Koje je jezero, računajući i vještačka, najveće po površini u BiH?", "o": "Buško jezero", "prihvati": ["buško", "busko", "buško jezero", "buskoblato", "buško blato"]},
       {"p": "Na kojoj rijeci je vodopad Kravica?", "o": "Trebižat", "prihvati": ["trebižat", "trebizat"]},
-      {"p": "Kod kog grada se nalazi nekropola stećaka Radimlja?", "o": "Stolac", "prihvati": ["stolac"]},
+      {"p": "Kod kog grada se nalazi nekropola stećaka Radimlja?", "o": "Stolac", "prihvati": ["stolac", "stocu", "stoca", "stocem"]},
       {"p": "Na kojoj planini su Orlovačko i Donje bare jezero?", "o": "Zelengora", "prihvati": ["zelengora"]},
       {"p": "Kako se zvalo područje na kom je nastalo Sarajevo, po kom je nazvana i katolička nadbiskupija?", "o": "Vrhbosna", "prihvati": ["vrhbosna"]},
       {"p": "Kako se zove zaliv u Crnoj Gori koji se često naziva jedinim fjordom na Mediteranu?", "o": "Boka Kotorska", "prihvati": ["boka kotorska", "boka", "kotorski zaliv"]}
@@ -38,7 +38,7 @@ export const RUNDE = [
     naziv: 'Sport',
     pitanja: [
       {"p": "Koja teniserka je 1988. osvojila sva četiri Grend slema i olimpijsko zlato?", "o": "Štefi Graf", "prihvati": ["graf", "štefi graf", "steffi graf"]},
-      {"p": "Koji brazilski fudbaler je nosio nadimak „Fenomen“?", "o": "Ronaldo (Nazario)", "prihvati": ["ronaldo", "ronaldo nazario", "nazario"]},
+      {"p": "Koji brazilski fudbaler je nosio nadimak „Fenomen“?", "o": "Ronaldo (Nazario)", "prihvati": ["ronaldo", "ronaldo nazario", "nazario"], "ne": ["kristijano", "cristiano"]},
       {"p": "Kako se zove tehnika skoka u vis koju je proslavio Dik Fosberi?", "o": "Fosberi flop", "prihvati": ["fosberi flop", "fosbury flop", "flop", "fosberi"]},
       {"p": "Koji finski vozač Formule 1 je nosio nadimak „Iceman“?", "o": "Kimi Raikonen", "prihvati": ["raikonen", "räikkönen", "raikkonen", "kimi", "kimi raikonen"]},
       {"p": "Koje su dvije discipline olimpijskog dizanja tegova? (svaka nosi pola boda)", "o": "Trzaj i izbačaj", "dijelovi": [["trzaj"], ["izbačaj", "izbacaj"]]},
@@ -73,7 +73,7 @@ export const RUNDE = [
   {
     naziv: 'Hrana, piće i pub',
     pitanja: [
-      {"p": "Od koje žitarice se pravi japanski sake?", "o": "Pirinač", "prihvati": ["pirinač", "riža", "riza", "rice"]},
+      {"p": "Od koje žitarice se pravi japanski sake?", "o": "Pirinač", "prihvati": ["pirinač", "pirinča", "riža", "riza", "rice"]},
       {"p": "Koja država je najveći proizvođač kafe na svijetu?", "o": "Brazil", "prihvati": ["brazil"]},
       {"p": "Iz koje francuske pokrajine mora doći pjenušavo vino da bi se smjelo zvati šampanjac?", "o": "Šampanja", "prihvati": ["šampanja", "sampanja", "champagne"]},
       {"p": "Koji koktel se pravi od ruma, limete, mente, šećera i soda vode?", "o": "Mohito", "prihvati": ["mohito", "mojito"]},
@@ -95,7 +95,7 @@ export const RUNDE = [
       },
       {
         tip: 'spojnice', naslov: 'Spoji izumitelja i izum', bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Tesla", "Naizmjenična struja"], ["Bel", "Telefon"], ["Gutenberg", "Štamparska presa"], ["Markoni", "Radio"], ["Braća Rajt", "Avion"], ["Benc", "Automobil"], ["Nobel", "Dinamit"], ["Edison", "Fonograf"]]
+        parovi: [["Tesla", "Naizmjenična struja"], ["Bel", "Telefon"], ["Gutenberg", "Štamparska presa"], ["Volta", "Baterija"], ["Braća Rajt", "Avion"], ["Benc", "Automobil"], ["Nobel", "Dinamit"], ["Edison", "Fonograf"]]
       },
       {
         tip: 'sef', sifra: [3, 1, 4, 2], trajanje: 90
