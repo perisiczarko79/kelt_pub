@@ -5,5 +5,6 @@
 // =====================================================================
 export const SETOVI = [
   { id: '1', naziv: 'Kviz 1', fajl: './pitanja.js' },
-  { id: '2', naziv: 'Kviz 2', fajl: './pitanja-2.js' }
+  { id: '2', naziv: 'Kviz 2', fajl: './pitanja-2.js' },
+  { id: '3', naziv: 'Kviz 3', fajl: './pitanja-3.js' }
 ];
