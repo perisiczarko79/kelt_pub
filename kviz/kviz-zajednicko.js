@@ -457,7 +457,7 @@ export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crve
 
 // ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
 export const PRAVILA_KRATKO = [
-  '📱 Jedan telefon po ekipi — ime ekipe se poslije ne može mijenjati',
+  '📱 Jedan telefon po ekipi, od početka do kraja — prijave se zatvaraju kad kviz počne',
   '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',
   '✅ Tačan odgovor 1 bod · djelimično tačan ½ · u finalu 2 boda',
   '🃏 Jedan džoker po kvizu — duplira bodove cijele runde (ne važi u finalu)',
@@ -466,11 +466,12 @@ export const PRAVILA_KRATKO = [
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
   '⚖️ Kod istog broja bodova odlučuje finale, pa bolje natočeno pivo'
 ];
-export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
+export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi, od početka do kraja — kad krenemo, prijave se zatvaraju. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
 export function pravilaHtml() {
   return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
   <h3>Osnovno</h3><ul>
-    <li>Jedan telefon po ekipi. Ime ekipe se ne može mijenjati.</li>
+    <li>Jedan telefon po ekipi, od početka do kraja kviza. Ne mijenjajte telefon ni pregledač.</li>
+    <li>Prijave se zatvaraju kad voditelj najavi prvu rundu. Ime ekipe se ne može mijenjati.</li>
     <li>Na pitanje imate 30 sekundi (igre traju duže). Odgovor se šalje samo jednom.</li>
     <li>Odgovor se kuca — sitne greške u kucanju i naša/strana slova se priznaju.</li></ul>
   <h3>Bodovanje</h3><ul>

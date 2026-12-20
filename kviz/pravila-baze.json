@@ -26,7 +26,7 @@
       },
       "ekipe": {
         "$e": {
-          ".write": "!data.exists()",
+          ".write": "!data.exists() && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'cekanje'",
           ".validate": "newData.child('ime').isString() && newData.child('ime').val().length >= 2 && newData.child('ime').val().length <= 24"
         }
       },

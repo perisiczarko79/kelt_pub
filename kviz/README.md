@@ -109,7 +109,7 @@ Isti broj bodova: prednost ima ekipa koja je bolje natočila pivo, zatim bolji r
 ## Popravke po pregledu koda (decembar 2026)
 - Ocjenjivanje: ćirilica, prijedlozi i padeži („Na Durmitoru“, „U Ženevi“), stroži uslovi za pun bod (višak riječi, više brojeva, kucanje tek od 6 slova), polje `ne: [...]` za zamke, decimale/litre u `raspon`.
 - Set pitanja se upisuje u `stanje.set`; panel se sam prebaci na set igre koja je u toku.
-- Kod ekipe (zadnja 4 znaka id-a) i „Vrati se u ekipu“ na drugom telefonu.
+- Jedan telefon po ekipi od početka do kraja: prijave se zatvaraju kad kviz počne (faza nije `cekanje`), i u aplikaciji i u `pravila-baze.json`.
 - Traka „nema interneta“ na telefonu; čuvar za stare pregledače; autokorekcija isključena.
 - Otkucaj panela (`stanje.otkucaj`): ako panel stane, telefoni i TV pokažu „Čekamo voditelja“, a vrijeme se produži.
 - Izjednačenje: finale, pa pivo, pa dijele mjesto (`mjesto` u poretku). Asocijacija: konačno donosi i neriješene kolone po 1 bod.

@@ -94,7 +94,7 @@
 <main>
   <header>
     <div class="marka"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div>
-    <div style="display:flex;align-items:center;gap:10px"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b><span id="hKod" style="font-size:.7rem;letter-spacing:.08em"></span></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
       <button id="btnPravila" type="button" style="padding:6px 10px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
   </header>
   <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;padding:16px">
@@ -257,7 +257,6 @@ function listaPoretka(max = 5) {
   return html + '</ul>';
 }
 const fmt = (n) => (Math.round((n || 0) * 100) / 100).toString().replace('.', ',');
-const kodEkipe = () => (ekipaId || '').slice(-4).toUpperCase();
 
 // ----- prikaz -----
 function postaviHtml(html) {
@@ -278,7 +277,7 @@ function prikazi() {
   const hE = document.getElementById('hEkipa');
   const moja = ekipaId && ekipe[ekipaId];
   hE.classList.toggle('skriveno', !moja);
-  if (moja) { document.getElementById('hIme').textContent = moja.ime; document.getElementById('hKod').textContent = 'kod ' + kodEkipe(); }
+  if (moja) document.getElementById('hIme').textContent = moja.ime;
 
   if (!igraId) return postaviHtml('<h2>Kviz još nije počeo</h2><p class="sivo">Stranica će se sama osvježiti kad voditelj pokrene igru.</p>');
   if (!moja) return prikaziPrijavu();
@@ -291,7 +290,7 @@ function prikazi() {
       return postaviHtml(`<h2>Dobro došli, <span class="zlatno">${esc(moja.ime)}</span>!</h2>
         <p>Prijavljeno ekipa: <b>${brojEkipa}</b></p>
         <p class="sivo">Kviz počinje uskoro. Držite ovu stranicu otvorenom.</p>
-        <p>Kod vaše ekipe: <b class="zlatno" style="font-size:1.3rem;letter-spacing:.12em">${kodEkipe()}</b><br><span class="sivo mali">Zapamtite ga — treba ako promijenite telefon.</span></p>
+        <p class="sivo mali">Igrate s ovog telefona od početka do kraja — ne mijenjajte telefon ni pregledač.</p>
         <p class="upozorenje">Tokom pitanja ne izlazite iz ove stranice — voditelj vidi ko je izašao.</p>`);
 
     case 'najava': {
@@ -648,32 +647,20 @@ function osvjeziVrijeme() {
 }
 
 function prikaziPrijavu() {
+  if (stanje && stanje.faza && stanje.faza !== 'cekanje') {
+    return postaviHtml(`<h2>Kviz je već počeo</h2><p>Prijave ekipa su zatvorene. Vidimo se na sljedećem kvizu u Kelt Pubu! 🍀</p>
+      <p class="sivo mali">Ako je vaša ekipa već u kvizu, igrajte s telefona na kom ste se prijavili.</p>`);
+  }
   if (zadnjiPrikaz.includes('id="prijava"')) return;
   postaviHtml(`<h2>Prijava ekipe</h2>
     <form id="prijava" autocomplete="off">
       <input type="text" id="imeEkipe" maxlength="24" placeholder="Ime ekipe" enterkeyhint="go">
       <button class="puno" type="submit">Uđi u kviz</button>
       <p class="sivo mali" style="margin:0">Jedan telefon po ekipi. Ime se poslije ne može mijenjati.</p>
-    </form>
-    <details style="margin-top:16px"><summary class="sivo">Već ste u kvizu, a promijenili ste telefon?</summary>
-      <form id="povratak" autocomplete="off" style="margin-top:10px">
-        <input type="text" id="povIme" maxlength="24" placeholder="Ime ekipe">
-        <input type="text" id="povKod" maxlength="4" placeholder="Kod ekipe (4 znaka)" style="text-transform:uppercase">
-        <button class="puno" type="submit">Vrati se u ekipu</button>
-        <p class="sivo mali" style="margin:0">Kod piše na vrhu telefona na kom je ekipa prijavljena (a zna ga i voditelj).</p>
-      </form></details>`);
-  document.getElementById('povratak').onsubmit = (e) => {
-    e.preventDefault();
-    const ime = document.getElementById('povIme').value.trim().toLowerCase();
-    const kod = document.getElementById('povKod').value.trim().toLowerCase();
-    const nadjena = Object.entries(ekipe).find(([id, x]) => x.ime.toLowerCase() === ime && id.slice(-4) === kod);
-    if (!nadjena) return obavijest('Ne postoji ekipa s tim imenom i kodom. Provjerite kod na drugom telefonu ili pitajte voditelja.');
-    ls.set(`kviz-ekipa-${igraId}`, nadjena[0]);
-    ekipaId = nadjena[0]; zadnjiPrikaz = '';
-    pratiDzoker(); pratiPitanje(); prikazi();
-  };
+    </form>`);
   document.getElementById('prijava').onsubmit = async (e) => {
     e.preventDefault();
+    if (stanje && stanje.faza !== 'cekanje') { zadnjiPrikaz = ''; return prikazi(); }
     const ime = document.getElementById('imeEkipe').value.trim().replace(/\s+/g, ' ');
     if (ime.length < 2) return obavijest('Upišite ime ekipe (bar 2 slova).');
     const zauzeto = Object.values(ekipe).some((x) => x.ime.toLowerCase() === ime.toLowerCase());
