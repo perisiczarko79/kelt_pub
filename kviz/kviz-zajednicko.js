@@ -1,0 +1,385 @@
+// =====================================================================
+// Kelt Pub kviz — zajednički kod (Firebase Realtime Database + demo režim)
+// =====================================================================
+// Firebase podaci su već upisani (projekat kelt-pub-menu-2df61, kao KlikHub).
+// PROMIJENI PIN voditelja ispod.
+// Za probu bez Firebasea dodaj ?demo na kraj adrese (npr. voditelj.html?demo).
+// =====================================================================
+
+export const CONFIG = {
+  kvizId: 'kelt',            // naziv kviza u bazi (kvizAktivna/kelt)
+  pinVoditelja: '1234',      // PROMIJENI
+  trajanjePitanja: 30,       // sekundi po pitanju (voditelj može mijenjati)
+  cuvajDana: 30,             // igre starije od ovoga se brišu (sažetak ostaje u arhivi)
+  firebase: {
+    // isti projekat kao KlikHub (preuzeto iz kelt_pub/index.html)
+    apiKey: 'AIzaSyALY3oKvPW_mDZiaBl0EdFCkTjd6fqwisQ',
+    authDomain: 'kelt-pub-menu-2df61.firebaseapp.com',
+    databaseURL: 'https://kelt-pub-menu-2df61-default-rtdb.europe-west1.firebasedatabase.app',
+    projectId: 'kelt-pub-menu-2df61',
+    storageBucket: 'kelt-pub-menu-2df61.firebasestorage.app'
+  }
+};
+
+const fb = CONFIG.firebase;
+export const DEMO =
+  new URLSearchParams(location.search).has('demo') ||
+  !fb.apiKey || fb.apiKey === 'UPISI' ||
+  !fb.databaseURL || fb.databaseURL === 'UPISI';
+
+// ---------- putanje u bazi ----------
+export const P = {
+  aktivna: () => `kvizAktivna/${CONFIG.kvizId}`,
+  igra: (g) => `kvizIgre/${g}`,
+  stanje: (g) => `kvizIgre/${g}/stanje`,
+  ekipe: (g) => `kvizIgre/${g}/ekipe`,
+  odgovori: (g) => `kvizIgre/${g}/odgovori`,
+  ocjene: (g) => `kvizIgre/${g}/ocjene`,
+  dzokeri: (g) => `kvizIgre/${g}/dzokeri`,
+  izlasci: (g) => `kvizIgre/${g}/izlasci`,
+  skrivene: (g) => `kvizIgre/${g}/skrivene`,
+  poredak: (g) => `kvizIgre/${g}/poredak`,
+  indeks: () => `kvizIndeks/${CONFIG.kvizId}`,       // spisak igara s vremenom početka (za čišćenje)
+  arhiva: () => `kvizArhiva/${CONFIG.kvizId}`,       // trajni sažeci večeri
+  // asocijacija (svaka ekipa svoja tabla)
+  zahtjevi: (g) => `kvizIgre/${g}/zahtjevi`,   // ekipa traži polje
+  polja: (g) => `kvizIgre/${g}/polja`,         // voditelj šalje sadržaj polja samo toj ekipi
+  pokusaji: (g) => `kvizIgre/${g}/pokusaji`,   // ekipa pogađa kolonu ili konačno
+  presude: (g) => `kvizIgre/${g}/presude`,     // voditelj označi obrađen pokušaj
+  rijeseno: (g) => `kvizIgre/${g}/rijeseno`,   // tačno riješene kolone / konačno
+  kazne: (g) => `kvizIgre/${g}/kazne`          // do kada je tabla zaključana
+};
+
+// ---------- pomoćne funkcije za objekte ----------
+function dijelovi(path) { return String(path).split('/').filter(Boolean); }
+function uzmi(obj, path) {
+  let o = obj;
+  for (const k of dijelovi(path)) { if (o == null || typeof o !== 'object') return null; o = o[k]; }
+  return o === undefined ? null : o;
+}
+function upisi(obj, path, val) {
+  const d = dijelovi(path);
+  let o = obj;
+  for (let i = 0; i < d.length - 1; i++) {
+    if (o[d[i]] == null || typeof o[d[i]] !== 'object') { if (val == null) return; o[d[i]] = {}; }
+    o = o[d[i]];
+  }
+  const zadnji = d[d.length - 1];
+  if (val == null) delete o[zadnji]; else o[zadnji] = val;
+}
+const klon = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
+
+// najviši prozor iste stranice (demo.html sa okvirima); preko tuđeg domena ne ide
+function najvisiProzor() {
+  let w = window;
+  try { while (w.parent !== w && w.parent.document) w = w.parent; } catch (e) {}
+  return w;
+}
+
+// ---------- demo baza ----------
+// Dijeli stanje između tabova (localStorage) i između okvira iste stranice (demo.html).
+function lokalnaBaza() {
+  const K = 'kviz-demo-baza';
+  const citaj = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
+  const vrh = najvisiProzor();
+  if (!vrh.__kvizDemo) {
+    const z = citaj();
+    vrh.__kvizDemo = { s: z.s || {}, t: z.t || 0, slusaci: new Set() };
+  }
+  const D = vrh.__kvizDemo;
+  const obavijesti = () => D.slusaci.forEach((l) => {
+    try { l.cb(klon(uzmi(D.s, l.path))); } catch (e) { console.error(e); }
+  });
+  const sacuvaj = () => {
+    D.t = Math.max(Date.now(), D.t + 1);
+    try { localStorage.setItem(K, JSON.stringify({ t: D.t, s: D.s })); } catch (e) {}
+    obavijesti();
+  };
+  // promjene iz drugih tabova; okviri iste stranice dijele D pa njihove (starije) poruke preskačemo
+  window.addEventListener('storage', (e) => {
+    if (e.key !== K) return;
+    let z; try { z = JSON.parse(e.newValue) || {}; } catch (er) { return; }
+    if (!z.t || z.t <= D.t) return;
+    D.s = z.s || {}; D.t = z.t;
+    obavijesti();
+  });
+  const moji = new Set();
+  window.addEventListener('pagehide', () => moji.forEach((l) => D.slusaci.delete(l)));
+  return {
+    slusaj(path, cb) {
+      const l = { path, cb }; D.slusaci.add(l); moji.add(l);
+      setTimeout(() => { if (D.slusaci.has(l)) cb(klon(uzmi(D.s, path))); }, 0);
+      return () => { D.slusaci.delete(l); moji.delete(l); };
+    },
+    async postavi(path, val) { upisi(D.s, path, klon(val)); sacuvaj(); },
+    async azuriraj(path, obj) { for (const k in obj) upisi(D.s, `${path}/${k}`, klon(obj[k])); sacuvaj(); },
+    async obrisi(path) { upisi(D.s, path, null); sacuvaj(); },
+    async procitaj(path) { return klon(uzmi(D.s, path)); },
+    sad: () => Date.now()
+  };
+}
+
+// ---------- Firebase baza ----------
+async function firebaseBaza() {
+  const V = '10.12.2';
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const f = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+  const app = initializeApp(CONFIG.firebase, 'kelt-kviz');
+  const d = f.getDatabase(app);
+  let pomak = 0;
+  f.onValue(f.ref(d, '.info/serverTimeOffset'), (s) => { pomak = s.val() || 0; });
+  return {
+    slusaj: (path, cb) => f.onValue(f.ref(d, path), (s) => cb(s.val())),
+    postavi: (path, val) => f.set(f.ref(d, path), val),
+    azuriraj: (path, obj) => f.update(f.ref(d, path), obj),
+    obrisi: (path) => f.remove(f.ref(d, path)),
+    procitaj: async (path) => (await f.get(f.ref(d, path))).val(),
+    sad: () => Date.now() + pomak
+  };
+}
+
+let _baza = null;
+export async function baza() {
+  if (!_baza) _baza = DEMO ? lokalnaBaza() : await firebaseBaza();
+  return _baza;
+}
+
+// ---------- razno ----------
+export function noviId(duzina = 8) {
+  const z = 'abcdefghijkmnpqrstuvwxyz23456789';
+  let s = '';
+  const a = new Uint32Array(duzina);
+  crypto.getRandomValues(a);
+  for (const n of a) s += z[n % z.length];
+  return s;
+}
+
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+// ---------- dijalozi u stranici (alert/confirm ne rade svuda) ----------
+function modal(tekst, dugmad) {
+  return new Promise((res) => {
+    const o = document.createElement('div');
+    o.className = 'modal';
+    o.innerHTML = `<div class="kartica"><p></p><div class="red"></div></div>`;
+    o.querySelector('p').textContent = tekst;
+    const red = o.querySelector('.red');
+    dugmad.forEach(([t, v, k]) => {
+      const b = document.createElement('button'); b.textContent = t; if (k) b.className = k;
+      b.onclick = () => { o.remove(); res(v); };
+      red.append(b);
+    });
+    document.body.append(o);
+    red.lastElementChild.focus();
+  });
+}
+export const potvrdi = (tekst, da = 'Da') => modal(tekst, [['Odustani', false, 'sporedno'], [da, true]]);
+export const obavijest = (tekst) => modal(tekst, [['U redu', true]]);
+
+export function demoTraka() {
+  if (najvisiProzor() !== window) return; // u demo.html traka je već na vrhu
+  if (!DEMO) return;
+  const t = document.createElement('div');
+  t.className = 'demo-traka';
+  t.textContent = 'DEMO režim — bez Firebasea, radi samo u ovom pregledaču (otvori igru, voditelja i ekran u tabovima)';
+  document.body.prepend(t);
+}
+
+// ---------- provjera odgovora ----------
+export function normalizuj(s) {
+  return String(s ?? '')
+    .toLowerCase()
+    .replace(/dž/g, 'dz').replace(/đ/g, 'd').replace(/dj/g, 'd')
+    .replace(/[čć]/g, 'c').replace(/š/g, 's').replace(/ž/g, 'z')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\b(the|a|an)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function lev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let pret = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const tek = [i];
+    for (let j = 1; j <= n; j++) {
+      tek[j] = Math.min(pret[j] + 1, tek[j - 1] + 1, pret[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    pret = tek;
+  }
+  return pret[n];
+}
+
+function odgovara(a, p) {
+  const b = normalizuj(p);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (/^\d+$/.test(b)) return a.split(' ').includes(b);       // brojevi: tačan broj
+  if (b.length >= 4 && ` ${a} `.includes(` ${b} `)) return true; // sadrži cijeli izraz
+  const tol = b.length <= 4 ? 0 : b.length <= 8 ? 1 : 2;      // sitne greške u kucanju
+  return tol > 0 && lev(a, b) <= tol;
+}
+
+// Vraća 1 (tačno), 0.5 (pola) ili 0. Za nesigurno voditelj ručno ispravlja.
+export function ocijeni(odgovor, pitanje) {
+  const a = normalizuj(odgovor);
+  if (!a) return 0;
+  if (/\b(ili|or)\b/.test(a)) return 0; // dva odgovora odjednom ne priznajemo automatski
+  if (pitanje.raspon) {
+    const m = a.match(/\d+(?:[ .]\d+)?/);
+    if (!m) return 0;
+    const n = parseFloat(m[0].replace(' ', '.'));
+    return n >= pitanje.raspon[0] && n <= pitanje.raspon[1] ? 1 : 0;
+  }
+  if (pitanje.dijelovi) {
+    const pogodak = pitanje.dijelovi.filter((grupa) => grupa.some((p) => a.split(' ').some((rijec) => odgovara(rijec, p)) || odgovara(a, p))).length;
+    if (pogodak === pitanje.dijelovi.length) return 1;
+    if (pogodak === pitanje.dijelovi.length - 1 && pogodak > 0) return 0.5;
+    return 0;
+  }
+  if ((pitanje.prihvati || []).some((p) => odgovara(a, p))) return 1;
+  if ((pitanje.pola || []).some((p) => odgovara(a, p))) return 0.5;
+  return 0;
+}
+
+// ---------- Moj broj: računanje izraza ----------
+// Dozvoljeno: + - × ÷ ( ) i zadani brojevi, svaki najviše jednom. Dijeljenje mora biti bez ostatka.
+export function izracunaj(izraz, dozvoljeni) {
+  const t = String(izraz || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/[\/:]/g, '÷').match(/\d+|[+\-×÷()]/g) || [];
+  let i = 0;
+  const brojevi = [];
+  const greska = (p) => { throw new Error(p); };
+  function faktor() {
+    const x = t[i];
+    if (x === '(') { i++; const v = zbir(); if (t[i] !== ')') greska('zagrada'); i++; return v; }
+    if (/^\d+$/.test(x || '')) { i++; brojevi.push(+x); return +x; }
+    return greska('izraz');
+  }
+  function proizvod() {
+    let v = faktor();
+    while (t[i] === '×' || t[i] === '÷') {
+      const op = t[i++]; const d = faktor();
+      if (op === '×') v *= d;
+      else { if (d === 0 || v % d !== 0) greska('dijeljenje'); v /= d; }
+    }
+    return v;
+  }
+  function zbir() {
+    let v = proizvod();
+    while (t[i] === '+' || t[i] === '-') { const op = t[i++]; const d = proizvod(); v = op === '+' ? v + d : v - d; }
+    return v;
+  }
+  try {
+    if (!t.length) return { ok: false, razlog: 'prazno' };
+    const v = zbir();
+    if (i !== t.length) return { ok: false, razlog: 'izraz' };
+    if (dozvoljeni) {
+      const ostalo = [...dozvoljeni];
+      for (const b of brojevi) { const k = ostalo.indexOf(b); if (k < 0) return { ok: false, razlog: 'broj' }; ostalo.splice(k, 1); }
+    }
+    return { ok: true, v, brojevi };
+  } catch (e) {
+    return { ok: false, razlog: e.message };
+  }
+}
+
+// ---------- Bonus za brzinu (sve igre) ----------
+// prvi +2, drugi +1, treći +0,5
+export const bonusBrzine = (mjesto) => [0, 2, 1, 0.5][mjesto] || 0;
+// mjesto ekipe među onima koje ispunjavaju uslov, po vremenu (1 = prvi), 0 ako ne ispunjava
+export function mjestoPoBrzini(svi, eid, uslov) {
+  const red = Object.entries(svi || {}).filter(([id, o]) => o && uslov(o, id)).sort((a, b) => a[1].vrijeme - b[1].vrijeme).map(([id]) => id);
+  return red.indexOf(eid) + 1;
+}
+
+// ---------- Asocijacije ----------
+export const SLOVA = ['A', 'B', 'C', 'D'];
+export const PAUZA_ASOC = 10000; // ms zaključane table nakon pogrešnog odgovora
+// Bodovanje (u koracima od 0,5):
+//   kolona:  1 bod ako su otvorena najviše 2 polja te kolone, inače 0,5;  prva ekipa +1, druga +0,5, treća +0,25
+//   konačno: 2 boda ako je otvoreno najviše 6 polja, 1,5 do 10 polja, inače 1;  prva ekipa +2, druga +1, treća +0,5
+export const PRAVILA_ASOC = 'Kolona 1 bod (0,5 ako su otvorena 3–4 polja), prvi +1, drugi +0,5, treći +0,25 · Konačno 2 boda do 6 otvorenih polja, 1,5 do 10, inače 1 · prvi +2, drugi +1, treći +0,5';
+
+function redoslijed(rijeseno, dio) {
+  return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
+    .sort((a, b) => a[1][dio].vrijeme - b[1][dio].vrijeme).map(([id]) => id);
+}
+export function bodoviAsocijacije(rijeseno, eid) {
+  const r = (rijeseno || {})[eid] || {};
+  let bodovi = 0, mjesto = 0;
+  const opis = [];
+  for (let k = 0; k < 4; k++) {
+    const x = r[`k${k}`]; if (!x) continue;
+    const m = redoslijed(rijeseno, `k${k}`).indexOf(eid) + 1;
+    bodovi += (x.otvKol <= 2 ? 1 : 0.5) + ([0, 1, 0.5, 0.25][m] || 0);
+    opis.push(`${SLOVA[k]} ✓${m <= 3 ? ` ${m}.` : ''}`);
+  }
+  if (r.konacno) {
+    mjesto = redoslijed(rijeseno, 'konacno').indexOf(eid) + 1;
+    const x = r.konacno;
+    bodovi += (x.otvUk <= 6 ? 2 : x.otvUk <= 10 ? 1.5 : 1) + bonusBrzine(mjesto);
+    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)`);
+  }
+  return { bodovi, opis: opis.join(' · ') || '—', mjesto };
+}
+// redovi za tabelu trke (TV i voditelj)
+export function trkaAsocijacije(ekipe, zahtjevi, rijeseno) {
+  return Object.entries(ekipe || {}).map(([id, e]) => {
+    const r = (rijeseno || {})[id] || {};
+    const kolone = [0, 1, 2, 3].map((k) => !!r[`k${k}`]);
+    return {
+      id, ime: e.ime, kolone,
+      otvoreno: Object.keys((zahtjevi || {})[id] || {}).length,
+      konacno: r.konacno ? r.konacno.vrijeme : null,
+      ...bodoviAsocijacije(rijeseno, id)
+    };
+  }).sort((a, b) => (a.konacno ?? Infinity) - (b.konacno ?? Infinity)
+    || b.kolone.filter(Boolean).length - a.kolone.filter(Boolean).length
+    || a.otvoreno - b.otvoreno);
+}
+
+// sekunde u prikaz: 45 → "45", 238 → "3:58"
+export const fmtSek = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s));
+
+// ---------- Sef (pogađanje šifre od simbola) ----------
+export const SIMBOLI = ['🍀', '🍺', '🎯', '🎻', '🐟', '⭐'];
+export const SEF_POKUSAJA = 6;
+export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1 · prvi +2, drugi +1, treći +0,5';
+// povratna informacija za pokušaj (niz indeksa simbola) prema šifri
+export function sefPovratno(pokusaj, sifra) {
+  let n = 0; const ostP = {}, ostS = {};
+  pokusaj.forEach((x, i) => { if (x === sifra[i]) n++; else { ostP[x] = (ostP[x] || 0) + 1; ostS[sifra[i]] = (ostS[sifra[i]] || 0) + 1; } });
+  let s = 0; for (const x in ostP) s += Math.min(ostP[x], ostS[x] || 0);
+  return { n, s };
+}
+export function bodoviSefa(rijeseno, eid) {
+  const r = ((rijeseno || {})[eid] || {}).sef;
+  if (!r) return { bodovi: 0, mjesto: 0, opis: 'nije otključao' };
+  const mjesto = redoslijed(rijeseno, 'sef').indexOf(eid) + 1;
+  const bodovi = (r.pokusaj <= 3 ? 3 : r.pokusaj <= 5 ? 2 : 1) + bonusBrzine(mjesto);
+  return { bodovi, mjesto, opis: `otključao u ${r.pokusaj}. pokušaju, ${mjesto}. po redu` };
+}
+// tabela trke: najbolji pokušaj (samo lampice), broj pokušaja, redoslijed otključavanja
+export function trkaSefa(ekipe, presude, rijeseno) {
+  return Object.entries(ekipe || {}).map(([id, e]) => {
+    const pr = Object.values((presude || {})[id] || {}).filter((x) => x && typeof x === 'object' && !x.odbijeno);
+    const naj = pr.reduce((m, x) => (x.n * 10 + x.s > m.n * 10 + m.s ? x : m), { n: 0, s: 0 });
+    const r = ((rijeseno || {})[id] || {}).sef;
+    return { id, ime: e.ime, pokusaja: pr.length, naj, otkljucan: r ? r.vrijeme : null, ...bodoviSefa(rijeseno, id) };
+  }).sort((a, b) => (a.otkljucan ?? Infinity) - (b.otkljucan ?? Infinity) || (b.naj.n * 10 + b.naj.s) - (a.naj.n * 10 + a.naj.s) || a.pokusaja - b.pokusaja);
+}
+export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
+
+export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne pogodi · od tačnih: prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_SPOJNICE = 'Pola boda po paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';

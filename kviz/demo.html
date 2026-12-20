@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelt Pub kviz — demo</title>
+<meta name="claude:search" content="Demo digitalnog pub kviza: na jednoj stranici su TV ekran s pitanjima i QR kodom, panel voditelja i telefoni tri ekipe. Voditelj pokreće pitanja s odbrojavanjem, ekipe odgovaraju, bodovi i poredak se računaju sami. Zeleno-zlatni izgled, kao trivia ili quiz night aplikacija.">
+<link rel="stylesheet" href="kviz.css">
+<link rel="icon" href="ikona.png">
+<link rel="apple-touch-icon" href="ikona.png">
+<style>
+  body { min-height: 100vh; }
+  header { padding: 14px 16px 6px; max-width: 1400px; margin: 0 auto; }
+  header h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--siva); font-size: .9rem; }
+  .koraci { margin: 8px 0 0; padding-left: 1.2em; color: var(--krem); font-size: .9rem; line-height: 1.5; }
+  .tabovi { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; max-width: 1400px; margin: 0 auto; position: sticky; top: 0; background: var(--zelena-tamna); z-index: 5; }
+  .tabovi button { flex: none; padding: 10px 14px; font-size: .9rem; background: rgba(0,0,0,.3); color: var(--krem); border: 1px solid rgba(245,239,224,.2); }
+  .tabovi button.on { background: var(--zlatna); color: var(--zelena-tamna); border-color: var(--zlatna); }
+  .tabovi .reset { margin-left: auto; }
+  .okviri { max-width: 1400px; margin: 0 auto; padding: 0 16px 30px; }
+  .okvir { display: none; }
+  .okvir.on { display: block; }
+  .okvir h2 { font-size: .8rem; color: var(--siva); font-weight: 600; margin: 0 0 6px; }
+  .tel iframe { width: 100%; max-width: 420px; height: 78vh; min-height: 560px; border: 2px solid rgba(217,169,59,.35); border-radius: 22px; display: block; margin: 0 auto; background: var(--zelena-tamna); }
+  .tv { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 2px solid rgba(217,169,59,.35); border-radius: 12px; overflow: hidden; background: #000; }
+  .tv iframe { position: absolute; top: 0; left: 0; width: 1600px; height: 900px; border: 0; transform-origin: 0 0; }
+  @media (min-width: 1100px) {
+    .tabovi .tab { display: none; }
+    .okviri { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+    .okvir { display: block; }
+    .grupa-tel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .tel iframe { height: 640px; }
+  }
+  @media (max-width: 1099px) { .grupa-tel { display: contents; } }
+</style>
+</head>
+<body>
+<div class="demo-traka">DEMO — sve radi u ovom pregledaču, bez Firebasea. Sa pravim Firebaseom svaki uređaj otvara svoju stranicu.</div>
+<header>
+  <h1><img src="logo-kelt.png" alt="Kelt Pub" style="height:44px;vertical-align:middle;margin-right:10px">kviz — probna vožnja</h1>
+  <ol class="koraci">
+    <li>Voditelj: PIN <b>1234</b>, pa „Pokreni novu igru“.</li>
+    <li>Ekipe: upišite imena (TV pokazuje ko je ušao).</li>
+    <li>Voditelj vodi kviz velikim dugmetom; ekipe odgovaraju na svojim „telefonima“.</li>
+  </ol>
+</header>
+
+<nav class="tabovi">
+  <button class="tab on" data-t="tvo">TV ekran</button>
+  <button class="tab" data-t="vod">Voditelj</button>
+  <button class="tab" data-t="e1">Ekipa 1</button>
+  <button class="tab" data-t="e2">Ekipa 2</button>
+  <button class="tab" data-t="e3">Ekipa 3</button>
+  <button class="reset sporedno" id="reset">Počni demo ispočetka</button>
+</nav>
+
+<div class="okviri">
+  <section class="okvir tvo on" id="tvo"><h2>TV ekran u pubu</h2><div class="tv" id="tv"><iframe src="ekran.html?demo" title="TV ekran"></iframe></div></section>
+  <section class="okvir tel" id="vod"><h2>Voditelj (tvoj telefon)</h2><iframe src="voditelj.html?demo" title="Voditelj"></iframe></section>
+  <div class="grupa-tel">
+    <section class="okvir tel" id="e1"><h2>Telefon ekipe 1</h2><iframe src="igra.html?demo&tim=1" title="Ekipa 1"></iframe></section>
+    <section class="okvir tel" id="e2"><h2>Telefon ekipe 2</h2><iframe src="igra.html?demo&tim=2" title="Ekipa 2"></iframe></section>
+    <section class="okvir tel" id="e3"><h2>Telefon ekipe 3</h2><iframe src="igra.html?demo&tim=3" title="Ekipa 3"></iframe></section>
+  </div>
+</div>
+
+<script>
+{
+  const tabovi = document.querySelectorAll('.tab');
+  tabovi.forEach((b) => b.onclick = () => {
+    tabovi.forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.okvir').forEach((o) => o.classList.toggle('on', o.id === b.dataset.t));
+    skaliraj();
+  });
+
+  const tv = document.getElementById('tv');
+  const tvFrame = tv.querySelector('iframe');
+  function skaliraj() { tvFrame.style.transform = `scale(${tv.clientWidth / 1600})`; }
+  const ro = new ResizeObserver(skaliraj); ro.observe(tv);
+  skaliraj();
+
+  document.getElementById('reset').onclick = () => {
+    try { localStorage.removeItem('kviz-demo-baza'); } catch (e) {}
+    try { Object.keys(sessionStorage).filter((k) => k.startsWith('kviz-')).forEach((k) => sessionStorage.removeItem(k)); } catch (e) {}
+    window.__kvizDemo = null;
+    document.querySelectorAll('iframe').forEach((f) => { f.src = f.src; });
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+{
+  "kvizAktivna": {
+    "$kviz": {
+      ".read": true,
+      ".write": true
+    }
+  },
+  "kvizIgre": {
+    "$g": {
+      ".read": true,
+      ".write": "!newData.exists() && root.child('kvizAktivna').child('kelt').val() !== $g",
+      "stanje": {
+        ".write": true
+      },
+      "poredak": {
+        ".write": true
+      },
+      "ocjene": {
+        ".write": true
+      },
+      "izlasci": {
+        ".write": true
+      },
+      "skrivene": {
+        ".write": true
+      },
+      "ekipe": {
+        "$e": {
+          ".write": "!data.exists()",
+          ".validate": "newData.child('ime').isString() && newData.child('ime').val().length >= 2 && newData.child('ime').val().length <= 24"
+        }
+      },
+      "dzokeri": {
+        "$e": {
+          ".write": "!data.exists() && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'najava' && root.child('kvizIgre').child($g).child('stanje/dzokerDozvoljen').val() === true",
+          ".validate": "newData.val() === root.child('kvizIgre').child($g).child('stanje/r').val()"
+        }
+      },
+      "odgovori": {
+        "$q": {
+          "$e": {
+            "$dio": {
+              ".write": "!data.exists() && root.child('kvizIgre').child($g).child('ekipe').child($e).exists() && root.child('kvizIgre').child($g).child('stanje/kljuc').val() === $q && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'pitanje' && now <= root.child('kvizIgre').child($g).child('stanje/kraj').val() + 2000",
+              ".validate": "!newData.isString() || newData.val().length <= 100"
+            }
+          }
+        }
+      },
+      "zahtjevi": {
+        "$q": {
+          "$e": {
+            "$p": {
+              ".write": "!data.exists() && root.child('kvizIgre').child($g).child('ekipe').child($e).exists() && root.child('kvizIgre').child($g).child('stanje/kljuc').val() === $q && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'pitanje' && now <= root.child('kvizIgre').child($g).child('stanje/kraj').val() + 2000",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      },
+      "pokusaji": {
+        "$q": {
+          "$e": {
+            "$id": {
+              ".write": "!data.exists() && root.child('kvizIgre').child($g).child('ekipe').child($e).exists() && root.child('kvizIgre').child($g).child('stanje/kljuc').val() === $q && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'pitanje' && now <= root.child('kvizIgre').child($g).child('stanje/kraj').val() + 2000",
+              ".validate": "newData.child('tekst').isString() && newData.child('tekst').val().length <= 60"
+            }
+          }
+        }
+      },
+      "polja": {
+        ".write": true
+      },
+      "presude": {
+        ".write": true
+      },
+      "rijeseno": {
+        ".write": true
+      },
+      "kazne": {
+        ".write": true
+      }
+    }
+  },
+  "kvizIndeks": {
+    "$kviz": {
+      ".read": true,
+      ".write": true
+    }
+  },
+  "kvizArhiva": {
+    "$kviz": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

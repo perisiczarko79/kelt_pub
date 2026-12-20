@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2318">
+<title>Kelt Pub kviz</title>
+<link rel="stylesheet" href="kviz.css">
+<link rel="icon" href="ikona.png">
+<link rel="apple-touch-icon" href="ikona.png">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  header .ekipa { font-size: .85rem; color: var(--siva); text-align: right; }
+  header .ekipa b { color: var(--zlatna); display: block; font-size: 1rem; }
+  .pitanje-tekst { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 14px 0 18px; }
+  .info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .poslano { background: rgba(76, 194, 122, .15); border: 1px solid var(--tacno); border-radius: 12px; padding: 14px; }
+  .poslano b { display: block; font-size: 1.2rem; margin-top: 4px; word-break: break-word; }
+  .veliko { font-size: 2.4rem; font-weight: 800; margin: 6px 0; }
+  .rezultat { font-size: 3rem; text-align: center; margin: 8px 0; }
+  .odg { font-size: 1.5rem; font-weight: 800; color: var(--zlatna-svijetla); margin: 6px 0 16px; }
+  .ponuda-dzoker { margin-top: 16px; border: 2px dashed var(--zlatna); border-radius: 12px; padding: 14px; }
+  .upozorenje { color: var(--zlatna-svijetla); font-size: .85rem; margin-top: 12px; }
+  form { display: grid; gap: 12px; }
+  .mb-cilj { font-size: 3rem; font-weight: 800; text-align: center; color: var(--zlatna); line-height: 1; }
+  .mb-izraz { min-height: 2.2em; font-size: 1.3rem; font-weight: 700; text-align: center; margin: 10px 0 2px; word-break: break-word; }
+  .mb-vr { text-align: center; margin-bottom: 12px; }
+  .mb-brojevi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .mb-brojevi button { font-size: 1.4rem; padding: 14px 0; }
+  .mb-op { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .mb-op button { font-size: 1.25rem; padding: 12px 0; }
+  .sp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+  .sp > div { display: grid; gap: 6px; align-content: start; }
+  .sp button { padding: 12px 6px; font-size: .9rem; font-weight: 600; background: rgba(0,0,0,.3); color: var(--krem); border: 2px solid rgba(245,239,224,.15); min-height: 52px; }
+  .sp button.sel { border-color: var(--zlatna); background: rgba(217,169,59,.2); }
+  .sp .p0 { border-color: #e0604f; } .sp .p1 { border-color: #4cc27a; } .sp .p2 { border-color: #5aa9e6; } .sp .p3 { border-color: #f0c95e; }
+  .sp .p4 { border-color: #c77dff; } .sp .p5 { border-color: #ff9f43; } .sp .p6 { border-color: #48dbca; } .sp .p7 { border-color: #f78fb3; }
+  .sp [class*=" p"] { background: rgba(255,255,255,.06); }
+  .parovi-rj { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; font-size: .95rem; }
+  .as { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .as-polja { display: grid; gap: 4px; margin-bottom: 6px; }
+  .as-polja span { background: rgba(0,0,0,.3); border-radius: 8px; padding: 8px 4px; text-align: center; font-size: .85rem; color: var(--siva); }
+  .as-polja span.otv { background: var(--zlatna); color: var(--zelena-tamna); font-weight: 700; }
+  .as-forma { display: flex; gap: 6px; }
+  .as-forma input { padding: 10px; font-size: 1rem; }
+  .as-forma button { padding: 10px 14px; }
+  .as-poslano { font-size: .85rem; color: var(--tacno); font-weight: 700; padding: 8px 0; word-break: break-word; }
+  .as-konacno { margin-top: 12px; }
+  .sef { display: grid; gap: 6px; margin: 6px 0 12px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, #2b3a33, #1a2420); border: 2px solid #4a5a52; }
+  .sef-red { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px; }
+  .sef-red.aktivan { background: rgba(217,169,59,.15); outline: 1px solid var(--zlatna); }
+  .sef-s { display: flex; gap: 6px; }
+  .sef-s span, .sef-slot { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-size: 1.5rem; background: rgba(0,0,0,.35); padding: 0; border: 0; }
+  .sef-s .prazno { opacity: .4; }
+  .sef-slot { border: 2px dashed rgba(217,169,59,.5); }
+  .sef-slot.pun { border-style: solid; background: rgba(217,169,59,.2); }
+  .sef-l { display: grid; grid-template-columns: repeat(2, 14px); gap: 4px; }
+  .sef-l i { width: 14px; height: 14px; border-radius: 50%; background: #0e1512; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .sef-l i.z { background: #4cc27a; box-shadow: 0 0 8px #4cc27a; }
+  .sef-l i.y { background: #f0c95e; box-shadow: 0 0 8px #f0c95e; }
+  .sef-l em { color: var(--zlatna); font-style: normal; }
+  .sef-paleta { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .sef-paleta button { font-size: 1.6rem; padding: 10px 0; background: rgba(0,0,0,.3); border: 1px solid rgba(245,239,224,.2); }
+  .sef-sifra { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
+  .sef-sifra span { font-size: 2rem; background: var(--zlatna); border-radius: 10px; padding: 4px 8px; }
+  .as-p { padding: 8px 4px; font-size: .85rem; background: rgba(0,0,0,.35); color: var(--krem); border: 1px solid rgba(245,239,224,.2); border-radius: 8px; }
+  .as-polja span.ceka { color: var(--zlatna); }
+  .as-k.rij .as-polja span.otv { background: var(--tacno); color: #062; }
+  .as-rj { background: var(--tacno); color: #062; font-weight: 800; text-align: center; border-radius: 8px; padding: 8px 4px; word-break: break-word; }
+  .as-lock { background: rgba(224,96,79,.2); border: 1px solid var(--crvena); border-radius: 10px; padding: 10px; margin-bottom: 10px; text-align: center; font-weight: 700; }
+  .as-info { color: var(--zlatna-svijetla); text-align: center; margin-bottom: 8px; font-weight: 600; }
+  .mreza-t { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; font-size: .75rem; }
+  .mreza-t > div { display: grid; gap: 3px; align-content: start; text-align: center; }
+  .mreza-t span { background: rgba(0,0,0,.3); border-radius: 6px; padding: 4px 2px; }
+  .mreza-t b { color: var(--zlatna-svijetla); font-size: .85rem; }
+  .mreza-t small { color: var(--siva); word-break: break-word; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="marka"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div>
+    <div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
+  </header>
+  <div id="sadrzaj" class="kartica"><p class="centar sivo">Učitavam…</p></div>
+</main>
+
+<script type="module">
+import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
+// U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
+// U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
+const tim = new URLSearchParams(location.search).get('tim') || '';
+const mem = {};
+const ls = DEMO ? {
+  get(k) { try { return sessionStorage.getItem(k + tim); } catch (e) { return mem[k + tim] ?? null; } },
+  set(k, v) { try { sessionStorage.setItem(k + tim, v); } catch (e) { mem[k + tim] = v; } }
+} : trajno;
+
+demoTraka();
+const db = await baza();
+const $s = document.getElementById('sadrzaj');
+
+let igraId = null, ekipaId = null, ekipe = {}, stanje = null, poredak = [];
+let mojDzoker = null, mojOdgovor = null, mojaOcjena = null;
+let odjave = [], odjavePitanja = [];
+let tajmer = null, zadnjiPrikaz = '';
+
+const odjaviSve = (niz) => { niz.forEach((f) => { try { f(); } catch (e) {} }); niz.length = 0; };
+
+db.slusaj(P.aktivna(), (g) => {
+  if (g === igraId) return;
+  odjaviSve(odjave); odjaviSve(odjavePitanja);
+  igraId = g; ekipaId = null; stanje = null; ekipe = {}; poredak = []; mojDzoker = null;
+  if (!igraId) { prikazi(); return; }
+  ekipaId = ls.get(`kviz-ekipa-${igraId}`);
+  odjave.push(db.slusaj(P.ekipe(igraId), (v) => { ekipe = v || {}; if (ekipaId && !ekipe[ekipaId]) { /* čeka upis */ } prikazi(); }));
+  odjave.push(db.slusaj(P.stanje(igraId), (v) => { stanje = v; pratiPitanje(); prikazi(); }));
+  odjave.push(db.slusaj(P.poredak(igraId), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); prikazi(); }));
+  if (ekipaId) pratiDzoker();
+});
+
+function pratiDzoker() {
+  odjave.push(db.slusaj(`${P.dzokeri(igraId)}/${ekipaId}`, (v) => { mojDzoker = v; prikazi(); }));
+}
+
+let pracenKljuc = null;
+let tabla = { polja: {}, rijeseno: {}, kazna: 0, trazeno: new Set(), cekam: null, presude: {}, pok: {} }; // asocijacija: moja tabla
+function pratiPitanje() {
+  const k = stanje && stanje.kljuc;
+  if (!ekipaId || k === pracenKljuc) return;
+  odjaviSve(odjavePitanja);
+  pracenKljuc = k; mojOdgovor = null; mojaOcjena = null;
+  tabla = { polja: {}, rijeseno: {}, kazna: 0, trazeno: new Set(), cekam: null, presude: {}, pok: {} };
+  if (!k) return;
+  for (const [dio, polje] of [['polja', 'polja'], ['rijeseno', 'rijeseno'], ['kazne', 'kazna'], ['presude', 'presude'], ['pokusaji', 'pok']]) {
+    odjavePitanja.push(db.slusaj(`${P[dio](igraId)}/${k}/${ekipaId}`, (v) => {
+      tabla[polje] = polje === 'kazna' ? (v || 0) : (v || {});
+      if (dio !== 'polja' && dio !== 'pokusaji') tabla.cekam = null;
+      prikazi();
+    }));
+  }
+  odjavePitanja.push(db.slusaj(`${P.odgovori(igraId)}/${k}/${ekipaId}`, (v) => { mojOdgovor = v; prikazi(); }));
+  odjavePitanja.push(db.slusaj(`${P.ocjene(igraId)}/${k}/${ekipaId}`, (v) => { mojaOcjena = v; prikazi(); }));
+}
+
+// ----- napuštanje ekrana za vrijeme pitanja (guglanje) -----
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stanje && stanje.faza === 'pitanje' && ekipaId && !zavrsio() && db.sad() < stanje.kraj) {
+    db.postavi(`${P.izlasci(igraId)}/${stanje.kljuc}/${ekipaId}`, true).catch(() => {});
+  }
+});
+
+function zavrsio() {
+  if (stanje && stanje.tip === 'asocijacija') return !!tabla.rijeseno.konacno;
+  if (stanje && stanje.tip === 'sef') return !!tabla.rijeseno.sef || sefRedovi().length >= SEF_POKUSAJA;
+  if (!mojOdgovor) return false;
+  return true;
+}
+const posalji = (podaci) => db.azuriraj(`${P.odgovori(igraId)}/${stanje.kljuc}/${ekipaId}`, podaci);
+
+function preostalo() { return stanje && stanje.kraj ? Math.max(0, Math.ceil((stanje.kraj - db.sad()) / 1000)) : 0; }
+
+function mojePoredak() {
+  const i = poredak.findIndex((x) => x.id === ekipaId);
+  return i < 0 ? null : { mjesto: i + 1, ...poredak[i] };
+}
+
+function listaPoretka(max = 5) {
+  const ja = mojePoredak();
+  const prikaz = poredak.slice(0, max);
+  let html = '<ul class="lista-poredak">' + prikaz.map((x, i) =>
+    `<li class="${x.id === ekipaId ? 'ja' : ''}"><span class="mjesto">${i + 1}.</span><span class="ime">${esc(x.ime)}</span><span class="bod">${fmt(x.bodovi)}</span></li>`).join('');
+  if (ja && ja.mjesto > max) html += `<li class="ja"><span class="mjesto">${ja.mjesto}.</span><span class="ime">${esc(ja.ime)}</span><span class="bod">${fmt(ja.bodovi)}</span></li>`;
+  return html + '</ul>';
+}
+const fmt = (n) => (Math.round((n || 0) * 100) / 100).toString().replace('.', ',');
+
+// ----- prikaz -----
+function postaviHtml(html) {
+  if (html === zadnjiPrikaz) return;
+  // ne prepisuj polja za unos dok ekipa kuca
+  const sacuvano = {};
+  $s.querySelectorAll('input[id]').forEach((i) => { sacuvano[i.id] = i.value; });
+  const fokus = document.activeElement && document.activeElement.id;
+  $s.innerHTML = html; zadnjiPrikaz = html;
+  for (const [id, v] of Object.entries(sacuvano)) { const i = document.getElementById(id); if (i) i.value = v; }
+  if (fokus) { const f = document.getElementById(fokus); if (f && f.tagName === 'INPUT') f.focus(); }
+}
+
+function prikazi() {
+  clearInterval(tajmer); tajmer = null;
+  const hE = document.getElementById('hEkipa');
+  const moja = ekipaId && ekipe[ekipaId];
+  hE.classList.toggle('skriveno', !moja);
+  if (moja) document.getElementById('hIme').textContent = moja.ime;
+
+  if (!igraId) return postaviHtml('<h2>Kviz još nije počeo</h2><p class="sivo">Stranica će se sama osvježiti kad voditelj pokrene igru.</p>');
+  if (!moja) return prikaziPrijavu();
+  if (!stanje) return postaviHtml('<p class="centar sivo">Učitavam…</p>');
+
+  const s = stanje;
+  const brojEkipa = Object.keys(ekipe).length;
+  switch (s.faza) {
+    case 'cekanje':
+      return postaviHtml(`<h2>Dobro došli, <span class="zlatno">${esc(moja.ime)}</span>!</h2>
+        <p>Prijavljeno ekipa: <b>${brojEkipa}</b></p>
+        <p class="sivo">Kviz počinje uskoro. Držite ovu stranicu otvorenom.</p>
+        <p class="upozorenje">Tokom pitanja ne izlazite iz ove stranice — voditelj vidi ko je izašao.</p>`);
+
+    case 'najava': {
+      let dz = '';
+      if (s.dzokerDozvoljen) {
+        if (mojDzoker === s.r) dz = '<div class="ponuda-dzoker"><b class="zlatno">🃏 Džoker je aktivan</b><br><span class="sivo">Bodovi ove runde se dupliraju.</span></div>';
+        else if (mojDzoker != null) dz = `<p class="sivo mali">Džoker ste već iskoristili (runda ${mojDzoker + 1}).</p>`;
+        else dz = `<div class="ponuda-dzoker"><p style="margin-top:0">Imate jedan džoker za cijeli kviz. Igrate li ga na ovu rundu? Bodovi se dupliraju.</p>
+          <button class="puno" id="btnDzoker">🃏 Igraj džoker na ovu rundu</button></div>`;
+      } else dz = '<p class="sivo mali">Džoker ne važi u ovoj rundi.</p>';
+      postaviHtml(`<span class="znacka">Runda ${s.r + 1}</span>
+        <div class="veliko">${esc(s.rundaNaziv)}</div>
+        ${s.opis ? `<p>${esc(s.opis)}</p>` : ''}
+        <p class="sivo">${s.brojPitanja} pitanja. Spremite se!</p>${dz}`);
+      const b = document.getElementById('btnDzoker');
+      if (b) b.onclick = async () => {
+        if (!(await potvrdi(`Igrati džoker na rundu „${s.rundaNaziv}“? Ne može se poništiti.`, 'Igraj džoker'))) return;
+        b.disabled = true;
+        try { await db.postavi(`${P.dzokeri(igraId)}/${ekipaId}`, s.r); } catch (e) { obavijest('Džoker nije prihvaćen. Pokušajte ponovo.'); b.disabled = false; }
+      };
+      return;
+    }
+
+    case 'pitanje': {
+      const ostalo = preostalo();
+      const glava = `<div class="info"><span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${mojDzoker === s.r ? ' · 🃏' : ''}</span>
+        <span class="sekunde" id="sek">${fmtSek(ostalo)}</span></div>
+        <div class="traka-vremena" id="traka"><div></div></div>
+        <div class="pitanje-tekst">${esc(s.tekst)}</div>`;
+      const tip = s.tip || 'tekst';
+      if (tip === 'asocijacija') prikaziAsocijaciju(glava, ostalo);
+      else if (tip === 'sef') prikaziSef(glava, ostalo);
+      else if (mojOdgovor) postaviHtml(glava + poslanoHtml(s, mojOdgovor) + '<p class="sivo mali">Čekamo ostale ekipe.</p>');
+      else if (ostalo <= 0) postaviHtml(glava + '<p class="centar"><b>Vrijeme je isteklo.</b></p>');
+      else if (tip === 'mojbroj') prikaziMojBroj(glava);
+      else if (tip === 'spojnice') prikaziSpojnice(glava);
+      else prikaziTekst(glava);
+      osvjeziVrijeme();
+      tajmer = setInterval(osvjeziVrijeme, 250);
+      return;
+    }
+
+    case 'zatvoreno':
+      return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
+        <div class="pitanje-tekst">${esc(s.tekst)}</div>
+        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : mojOdgovor ? poslanoHtml(s, mojOdgovor) : '<p class="sivo">Niste poslali odgovor.</p>'}
+        <p class="sivo">Vrijeme je isteklo. Voditelj pregleda odgovore…</p>`);
+
+    case 'odgovor': {
+      const b = typeof mojaOcjena === 'number' ? mojaOcjena : 0;
+      const igrao = s.tip === 'asocijacija' ? Object.keys(tabla.rijeseno).length > 0 || b > 0 : !!mojOdgovor;
+      const ikona = s.tip === 'sef' ? (tabla.rijeseno.sef ? '🔓' : '🔒') : s.tip === 'asocijacija' ? (b > 0 ? '✅' : '❌') : !igrao ? '⏱️' : b >= (s.bodovi || 1) ? '✅' : b > 0 ? '🌗' : '❌';
+      return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
+        <div class="pitanje-tekst">${esc(s.tekst)}</div>
+        ${rjesenjeHtml(s)}
+        <div class="rezultat">${ikona}</div>
+        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
+        <span class="zlatno"><b>+${fmt(b)}</b> ${b === 1 ? 'bod' : 'bodova'}${mojDzoker === s.r && b > 0 ? ' (×2 džoker)' : ''}</span></p>`);
+    }
+
+    case 'poredak': {
+      const ja = mojePoredak();
+      return postaviHtml(`<h2>Poredak poslije runde ${s.r + 1}</h2>
+        ${ja ? `<p>Vi ste <b class="zlatno">${ja.mjesto}.</b> od ${poredak.length} s <b>${fmt(ja.bodovi)}</b> bodova.</p>` : ''}
+        ${listaPoretka(5)}`);
+    }
+
+    case 'kraj': {
+      const ja = mojePoredak();
+      const pob = poredak[0];
+      return postaviHtml(`<div class="centar"><div class="rezultat">${ja && ja.mjesto === 1 ? '🏆' : '🍀'}</div>
+        <h2>${ja && ja.mjesto === 1 ? 'Pobijedili ste!' : 'Kraj kviza'}</h2>
+        ${pob ? `<p>Pobjednik: <b class="zlatno">${esc(pob.ime)}</b> (${fmt(pob.bodovi)})</p>` : ''}
+        ${ja ? `<p>Vaše mjesto: <b>${ja.mjesto}.</b> · ${fmt(ja.bodovi)} bodova</p>` : ''}</div>
+        ${listaPoretka(10)}<p class="centar sivo mali">Hvala što ste igrali u Kelt Pubu!</p>`);
+    }
+    default:
+      return postaviHtml('<p class="centar sivo">Čekamo voditelja…</p>');
+  }
+}
+
+
+// ======================= vrste pitanja =======================
+function poslanoHtml(s, o) {
+  if (s.tip === 'mojbroj') {
+    const r = izracunaj(o.tekst, s.brojevi);
+    return `<div class="poslano">✓ Poslano<b>${esc(o.tekst)} = ${r.ok ? r.v : '?'}</b></div>`;
+  }
+  if (s.tip === 'spojnice') return `<div class="poslano">✓ Spojnice poslane<b>${Object.keys(o.parovi || {}).length} od ${s.lijevo.length} parova</b></div>`;
+  return `<div class="poslano">✓ Odgovor poslan<b>${esc(o.tekst)}</b></div>`;
+}
+
+function rjesenjeHtml(s) {
+  if (s.tip === 'spojnice') {
+    const moji = (mojOdgovor && mojOdgovor.parovi) || {};
+    return `<div class="sivo mali">Tačni parovi</div><ul class="parovi-rj">${(s.parovi || []).map(([l, d], i) => {
+      const m = moji[`l${i}`];
+      return `<li>${m ? (m === d ? '✅' : '❌') : '▫️'} <b>${esc(l)}</b> – ${esc(d)}</li>`;
+    }).join('')}</ul>`;
+  }
+  if (s.tip === 'asocijacija') {
+    const r = tabla.rijeseno;
+    return `<div class="mreza-t">${(s.kolone || []).map((K, k) => `<div><div class="sivo mali">${SLOVA[k]}</div>
+      ${K.polja.map((p) => `<span>${esc(p)}</span>`).join('')}<b>${esc(K.rjesenje)}</b>${r[`k${k}`] ? '<small>✓ vi</small>' : ''}</div>`).join('')}</div>
+      <div class="sivo mali">Konačno rješenje</div><div class="odg">${esc(s.odgovor)}</div>
+      ${s.prvi ? `<p class="centar mali">Prvi pogodio: <b class="zlatno">${esc(s.prvi)}</b></p>` : ''}${asocSazetak()}`;
+  }
+  if (s.tip === 'sef') {
+    return `<div class="sivo mali">Šifra sefa</div><div class="sef-sifra">${(s.sifra || []).map((i) => `<span>${SIMBOLI[i]}</span>`).join('')}</div>
+      ${s.prvi ? `<p class="centar mali">Prvi otključao: <b class="zlatno">${esc(s.prvi)}</b></p>` : ''}${sefTabla(false)}`;
+  }
+  if (s.tip === 'mojbroj') {
+    let moje = '';
+    if (mojOdgovor) { const r = izracunaj(mojOdgovor.tekst, s.brojevi); moje = `<p class="centar">Vi: <b>${esc(mojOdgovor.tekst)} = ${r.ok ? r.v : '?'}</b></p>`; }
+    return `<div class="sivo mali">Jedno rješenje</div><div class="odg">${esc(s.odgovor)}</div>${moje}`;
+  }
+  return `<div class="sivo mali">Tačan odgovor</div><div class="odg">${esc(s.odgovor)}</div>`;
+}
+
+function prikaziTekst(glava) {
+  const s = stanje;
+  postaviHtml(glava + `<form id="forma" data-aktivno autocomplete="off">
+    <input type="text" id="unos" maxlength="100" placeholder="Vaš odgovor" enterkeyhint="send">
+    <button class="puno" type="submit">Pošalji odgovor</button>
+    <p class="sivo mali" style="margin:0">Šalje se samo jednom — provjerite prije slanja.</p></form>`);
+  const f = document.getElementById('forma');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const t = document.getElementById('unos').value.trim();
+    if (!t) return;
+    f.querySelector('button').disabled = true;
+    try { await posalji({ tekst: t, vrijeme: db.sad() }); }
+    catch (err) { obavijest('Odgovor nije primljen (vrijeme je možda isteklo).'); f.querySelector('button').disabled = false; }
+  };
+}
+
+// ----- Moj broj -----
+let mb = { kljuc: null, tokeni: [] };
+function prikaziMojBroj(glava) {
+  const s = stanje;
+  if (mb.kljuc !== s.kljuc) mb = { kljuc: s.kljuc, tokeni: [] };
+  const izraz = mb.tokeni.map((t) => t.b != null ? s.brojevi[t.b] : t.o).join(' ');
+  const r = izracunaj(izraz, s.brojevi);
+  const iskoristeni = new Set(mb.tokeni.filter((t) => t.b != null).map((t) => t.b));
+  const zadnji = mb.tokeni[mb.tokeni.length - 1];
+  const brojDozvoljen = !zadnji || (zadnji.o && zadnji.o !== ')');
+  postaviHtml(glava + `<div data-aktivno class="mb">
+    <div class="mb-cilj">${s.cilj}</div>
+    <div class="mb-izraz">${esc(izraz) || '<span class="sivo">Složite izraz…</span>'}</div>
+    <div class="mb-vr">${!izraz ? '&nbsp;' : r.ok ? `= <b>${r.v}</b>${r.v === s.cilj ? ' 🎯' : ` <span class="sivo">(${Math.abs(r.v - s.cilj)} od cilja)</span>`}` : '<span class="sivo">…</span>'}</div>
+    <div class="mb-brojevi">${s.brojevi.map((n, i) => `<button data-b="${i}" ${iskoristeni.has(i) || !brojDozvoljen ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    <div class="mb-op">${['+', '-', '×', '÷', '(', ')'].map((o) => `<button class="sporedno" data-o="${o}">${o === '-' ? '−' : o}</button>`).join('')}
+      <button class="sporedno" data-x="nazad">⌫</button><button class="sporedno" data-x="obrisi">C</button></div>
+    <button class="puno" id="mbSalji" ${r.ok ? '' : 'disabled'}>Pošalji${r.ok ? ` (${r.v})` : ''}</button>
+  </div>`);
+  $s.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => { mb.tokeni.push({ b: +b.dataset.b }); zadnjiPrikaz = ''; prikazi(); }; });
+  $s.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { mb.tokeni.push({ o: b.dataset.o }); zadnjiPrikaz = ''; prikazi(); }; });
+  $s.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { if (b.dataset.x === 'nazad') mb.tokeni.pop(); else mb.tokeni = []; zadnjiPrikaz = ''; prikazi(); }; });
+  document.getElementById('mbSalji').onclick = async (e) => {
+    if (!(await potvrdi(`Poslati ${izraz} = ${r.v}?`, 'Pošalji'))) return;
+    e.target.disabled = true;
+    try { await posalji({ tekst: izraz, vrijeme: db.sad() }); }
+    catch (err) { obavijest('Nije primljeno (vrijeme je možda isteklo).'); e.target.disabled = false; }
+  };
+}
+
+// ----- Spojnice -----
+let sp = { kljuc: null, parovi: {}, sel: null };
+function prikaziSpojnice(glava) {
+  const s = stanje;
+  if (sp.kljuc !== s.kljuc) sp = { kljuc: s.kljuc, parovi: {}, sel: null };
+  const boja = (li) => `p${li % 8}`;
+  const desnoUzeto = {}; Object.entries(sp.parovi).forEach(([l, d]) => { desnoUzeto[d] = +l.slice(1); });
+  const broj = Object.keys(sp.parovi).length;
+  postaviHtml(glava + `<div data-aktivno>
+    <p class="sivo mali" style="margin-top:0">Dodirnite pojam lijevo, pa njegov par desno. Ponovni dodir lijevo poništava par.</p>
+    <div class="sp">
+      <div>${s.lijevo.map((l, i) => `<button class="sp-l ${sp.parovi['l' + i] != null ? boja(i) : ''} ${sp.sel === i ? 'sel' : ''}" data-l="${i}">${esc(l)}</button>`).join('')}</div>
+      <div>${s.desno.map((d, j) => `<button class="sp-d ${desnoUzeto[d] != null ? boja(desnoUzeto[d]) : ''}" data-d="${j}">${esc(d)}</button>`).join('')}</div>
+    </div>
+    <button class="puno" id="spSalji" ${broj ? '' : 'disabled'}>Pošalji spojnice (${broj}/${s.lijevo.length})</button></div>`);
+  $s.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => {
+    const i = +b.dataset.l;
+    if (sp.parovi['l' + i] != null) { delete sp.parovi['l' + i]; sp.sel = null; }
+    else sp.sel = sp.sel === i ? null : i;
+    zadnjiPrikaz = ''; prikazi();
+  }; });
+  $s.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => {
+    if (sp.sel == null) return;
+    const d = s.desno[+b.dataset.d];
+    for (const [l, v] of Object.entries(sp.parovi)) if (v === d) delete sp.parovi[l];
+    sp.parovi['l' + sp.sel] = d; sp.sel = null;
+    zadnjiPrikaz = ''; prikazi();
+  }; });
+  document.getElementById('spSalji').onclick = async (e) => {
+    if (broj < s.lijevo.length && !(await potvrdi(`Spojili ste ${broj} od ${s.lijevo.length}. Poslati ovako?`, 'Pošalji'))) return;
+    e.target.disabled = true;
+    try { await posalji({ parovi: { ...sp.parovi }, vrijeme: db.sad() }); }
+    catch (err) { obavijest('Nije primljeno (vrijeme je možda isteklo).'); e.target.disabled = false; }
+  };
+}
+
+// ----- Asocijacija (svaka ekipa svoja tabla) -----
+function asocSazetak() {
+  const r = tabla.rijeseno;
+  const d = SLOVA.filter((L, k) => r[`k${k}`]).map((L) => `${L} ✓`);
+  if (r.konacno) d.push(`Konačno ✓ (${r.konacno.otvUk} polja)`);
+  return `<p class="centar mali">${d.length ? 'Riješili ste: ' + d.join(' · ') : 'Niste riješili ništa.'} · otvorili ste ${tabla.trazeno.size || Object.keys(tabla.polja).length} polja</p>`;
+}
+const zakljucano = () => tabla.kazna && db.sad() < tabla.kazna;
+
+function prikaziAsocijaciju(glava, ostalo) {
+  const s = stanje, r = tabla.rijeseno, polja = tabla.polja;
+  const kraj = r.konacno;
+  const aktivno = ostalo > 0 && !kraj;
+  const lock = aktivno && zakljucano();
+  const kolona = (k) => {
+    const rijesena = r[`k${k}`];
+    return `<div class="as-k ${rijesena ? 'rij' : ''}">
+      <div class="as-polja">${[0, 1, 2, 3].map((red) => {
+        const kp = `${k}-${red}`, t = polja[kp];
+        if (t) return `<span class="otv">${esc(t)}</span>`;
+        if (tabla.trazeno.has(kp)) return '<span class="ceka">…</span>';
+        return `<button class="as-p" data-p="${kp}" ${aktivno && !lock ? '' : 'disabled'}>${SLOVA[k]}${red + 1}</button>`;
+      }).join('')}</div>
+      ${rijesena ? `<div class="as-rj">${esc(rijesena.tekst)}</div>`
+        : aktivno ? `<form class="as-forma" data-k="k${k}"><input type="text" id="as${k}" maxlength="60" placeholder="${SLOVA[k]} = ?" autocomplete="off" ${lock ? 'disabled' : ''}><button ${lock ? 'disabled' : ''}>➜</button></form>` : ''}
+    </div>`;
+  };
+  const traka = lock ? `<div class="as-lock">❌ Pogrešno! Tabla je zaključana još <b id="lockSek">${Math.ceil((tabla.kazna - db.sad()) / 1000)}</b> s</div>`
+    : tabla.cekam ? '<div class="as-info">Provjeravam…</div>' : '';
+  postaviHtml(glava + `<div ${aktivno ? 'data-aktivno' : ''}>
+    ${kraj ? `<div class="poslano">🏆 Konačno rješenje: <b>${esc(kraj.tekst)}</b></div><p class="sivo mali">Čekamo ostale ekipe.</p>`
+      : '<p class="sivo mali" style="margin-top:0">Dodirnite polje da ga otvorite. Pokušaja ima koliko hoćete, ali pogrešan odgovor zaključa tablu na 10 s. Što manje otvorenih polja i što brže — više bodova.</p>'}
+    ${traka}
+    <div class="as">${[0, 1, 2, 3].map(kolona).join('')}</div>
+    ${aktivno ? `<form class="as-forma as-konacno" data-k="konacno"><input type="text" id="asK" maxlength="60" placeholder="Konačno rješenje" autocomplete="off" ${lock ? 'disabled' : ''}><button ${lock ? 'disabled' : ''}>➜</button></form>` : ''}
+  </div>`);
+  $s.querySelectorAll('.as-p').forEach((b) => {
+    b.onclick = async () => {
+      const kp = b.dataset.p;
+      if (zakljucano() || tabla.trazeno.has(kp)) return;
+      tabla.trazeno.add(kp); zadnjiPrikaz = ''; prikazi();
+      try { await db.postavi(`${P.zahtjevi(igraId)}/${s.kljuc}/${ekipaId}/${kp}`, db.sad()); }
+      catch (e) { tabla.trazeno.delete(kp); zadnjiPrikaz = ''; prikazi(); }
+    };
+  });
+  $s.querySelectorAll('.as-forma').forEach((f) => {
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (zakljucano()) return;
+      const inp = f.querySelector('input'); const t = inp.value.trim();
+      if (!t) return;
+      inp.value = ''; tabla.cekam = f.dataset.k; zadnjiPrikaz = ''; prikazi();
+      try { await db.postavi(`${P.pokusaji(igraId)}/${s.kljuc}/${ekipaId}/${noviId(6)}`, { dio: f.dataset.k, tekst: t, vrijeme: db.sad() }); }
+      catch (err) { tabla.cekam = null; obavijest('Nije primljeno (vrijeme je možda isteklo).'); }
+      setTimeout(() => { if (tabla.cekam) { tabla.cekam = null; zadnjiPrikaz = ''; prikazi(); } }, 4000);
+    };
+  });
+}
+
+// ----- Sef -----
+let sef = { kljuc: null, unos: [] };
+function sefRedovi() {
+  // moji poslani pokušaji s povratnom informacijom, redom
+  return Object.entries(tabla.pok || {}).sort((a, b) => a[1].vrijeme - b[1].vrijeme)
+    .map(([pid, p]) => ({ kod: String(p.tekst).split('').map(Number), f: (tabla.presude || {})[pid] }))
+    .filter((x) => !(x.f && x.f.odbijeno));
+}
+function sefTabla(saUnosom) {
+  const redovi = sefRedovi();
+  const html = [];
+  for (let i = 0; i < SEF_POKUSAJA; i++) {
+    const r = redovi[i];
+    let simb, lamp;
+    if (r) {
+      simb = r.kod.map((x) => `<span>${SIMBOLI[x]}</span>`).join('');
+      lamp = r.f ? '<i class="z"></i>'.repeat(r.f.n) + '<i class="y"></i>'.repeat(r.f.s) + '<i></i>'.repeat(4 - r.f.n - r.f.s) : '<em>…</em>';
+    } else if (saUnosom && i === redovi.length) {
+      simb = [0, 1, 2, 3].map((j) => sef.unos[j] != null ? `<button class="sef-slot pun" data-slot="${j}">${SIMBOLI[sef.unos[j]]}</button>` : `<button class="sef-slot" data-slot="${j}"></button>`).join('');
+      lamp = '';
+    } else { simb = '<span class="prazno"></span>'.repeat(4); lamp = '<i></i>'.repeat(4); }
+    html.push(`<div class="sef-red ${saUnosom && i === redovi.length ? 'aktivan' : ''}"><div class="sef-s">${simb}</div><div class="sef-l">${lamp}</div></div>`);
+  }
+  return `<div class="sef">${html.join('')}</div>`;
+}
+function prikaziSef(glava, ostalo) {
+  const s = stanje;
+  if (sef.kljuc !== s.kljuc) sef = { kljuc: s.kljuc, unos: [] };
+  const redovi = sefRedovi();
+  const otkljucan = tabla.rijeseno.sef;
+  const gotovo = otkljucan || redovi.length >= SEF_POKUSAJA;
+  const ceka = redovi.some((r) => !r.f);
+  const aktivno = ostalo > 0 && !gotovo;
+  const poruka = otkljucan ? `<div class="poslano">🔓 Sef otključan u ${otkljucan.pokusaj}. pokušaju!</div>`
+    : gotovo ? '<div class="as-lock">🔒 Potrošili ste svih 6 pokušaja.</div>'
+    : `<p class="sivo mali" style="margin-top:0">Složite šifru od 4 simbola (mogu se ponavljati). 🟢 tačno mjesto · 🟡 simbol postoji, ali drugdje. Imate ${SEF_POKUSAJA - redovi.length} pokušaja.</p>`;
+  postaviHtml(glava + `<div ${aktivno ? 'data-aktivno' : ''}>${poruka}${sefTabla(aktivno && !ceka)}
+    ${aktivno ? `<div class="sef-paleta">${SIMBOLI.map((x, i) => `<button data-s="${i}" ${ceka ? 'disabled' : ''}>${x}</button>`).join('')}</div>
+      <button class="puno" id="sefProbaj" ${sef.unos.filter((x) => x != null).length === 4 && !ceka ? '' : 'disabled'}>${ceka ? 'Sef provjerava…' : 'Probaj šifru'}</button>` : ''}</div>`);
+  $s.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => {
+    const j = [0, 1, 2, 3].find((x) => sef.unos[x] == null);
+    if (j == null) return;
+    sef.unos[j] = +b.dataset.s; zadnjiPrikaz = ''; prikazi();
+  }; });
+  $s.querySelectorAll('[data-slot]').forEach((b) => { b.onclick = () => { sef.unos[+b.dataset.slot] = null; zadnjiPrikaz = ''; prikazi(); }; });
+  const pr = document.getElementById('sefProbaj');
+  if (pr) pr.onclick = async () => {
+    const kod = sef.unos.slice(0, 4);
+    if (kod.length !== 4 || kod.some((x) => x == null)) return;
+    sef.unos = []; pr.disabled = true;
+    try { await db.postavi(`${P.pokusaji(igraId)}/${s.kljuc}/${ekipaId}/${noviId(6)}`, { dio: 'sef', tekst: kod.join(''), vrijeme: db.sad() }); }
+    catch (e) { sef.unos = kod; obavijest('Nije primljeno (vrijeme je možda isteklo).'); zadnjiPrikaz = ''; prikazi(); }
+  };
+}
+
+function osvjeziVrijeme() {
+  if (!stanje || stanje.faza !== 'pitanje') return;
+  const ostaloMs = Math.max(0, stanje.kraj - db.sad());
+  const sek = Math.ceil(ostaloMs / 1000);
+  const el = document.getElementById('sek'); if (el) el.textContent = fmtSek(sek);
+  const tr = document.getElementById('traka');
+  if (tr) {
+    tr.firstElementChild.style.width = (100 * ostaloMs / ((stanje.trajanje || 30) * 1000)) + '%';
+    tr.classList.toggle('malo', sek <= 5);
+  }
+  if (ostaloMs <= 0 && $s.querySelector('[data-aktivno]')) { zadnjiPrikaz = ''; prikazi(); return; }
+  if (stanje.tip === 'asocijacija') {
+    const ls = document.getElementById('lockSek');
+    if (ls) { if (zakljucano()) ls.textContent = Math.ceil((tabla.kazna - db.sad()) / 1000); else { zadnjiPrikaz = ''; prikazi(); } }
+  }
+}
+
+function prikaziPrijavu() {
+  if (zadnjiPrikaz.includes('id="prijava"')) return;
+  postaviHtml(`<h2>Prijava ekipe</h2>
+    <form id="prijava" autocomplete="off">
+      <input type="text" id="imeEkipe" maxlength="24" placeholder="Ime ekipe" enterkeyhint="go">
+      <button class="puno" type="submit">Uđi u kviz</button>
+      <p class="sivo mali" style="margin:0">Jedan telefon po ekipi. Ime se poslije ne može mijenjati.</p>
+    </form>`);
+  document.getElementById('prijava').onsubmit = async (e) => {
+    e.preventDefault();
+    const ime = document.getElementById('imeEkipe').value.trim().replace(/\s+/g, ' ');
+    if (ime.length < 2) return obavijest('Upišite ime ekipe (bar 2 slova).');
+    const zauzeto = Object.values(ekipe).some((x) => x.ime.toLowerCase() === ime.toLowerCase());
+    if (zauzeto) return obavijest('To ime je zauzeto — izaberite drugo.');
+    const id = noviId();
+    const btn = e.target.querySelector('button'); btn.disabled = true;
+    try {
+      await db.postavi(`${P.ekipe(igraId)}/${id}`, { ime, vrijeme: db.sad() });
+      ls.set(`kviz-ekipa-${igraId}`, id);
+      ekipaId = id; zadnjiPrikaz = '';
+      pratiDzoker(); pratiPitanje(); prikazi();
+    } catch (err) { obavijest('Prijava nije uspjela. Pokušajte ponovo.'); btn.disabled = false; }
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* Kelt Pub kviz — Green & Gold */
+:root {
+  --zelena-tamna: #0b2318;
+  --zelena: #123826;
+  --zelena-svijetla: #1d5a3c;
+  --zlatna: #d9a93b;
+  --zlatna-svijetla: #f0c95e;
+  --krem: #f5efe0;
+  --siva: #9fb3a7;
+  --crvena: #e0604f;
+  --tacno: #4cc27a;
+  --radius: 14px;
+  --sjena: 0 6px 24px rgba(0, 0, 0, .35);
+}
+* { box-sizing: border-box; }
+html { background: var(--zelena-tamna); }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(circle at 50% -20%, var(--zelena-svijetla), var(--zelena-tamna) 70%) fixed;
+  color: var(--krem);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { margin: 0 0 .5em; line-height: 1.2; }
+.zlatno { color: var(--zlatna); }
+.sivo { color: var(--siva); }
+.mali { font-size: .85rem; }
+.centar { text-align: center; }
+.skriveno { display: none !important; }
+
+.demo-traka {
+  background: var(--zlatna); color: var(--zelena-tamna);
+  font-size: .8rem; font-weight: 600; padding: 6px 12px; text-align: center;
+}
+
+.marka { display: flex; align-items: center; gap: 10px; }
+.marka img { height: 30px; width: auto; display: block; }
+.marka span { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--zlatna); font-size: .8rem; }
+.marka-tv img { height: 2.2em; }
+.marka-tv span { font-size: 1em; }
+.logo { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.logo span { color: var(--zlatna); }
+
+.kartica {
+  background: rgba(18, 56, 38, .85);
+  border: 1px solid rgba(217, 169, 59, .25);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--sjena);
+}
+
+button, .dugme {
+  font: inherit; cursor: pointer; border: 0; border-radius: 12px;
+  padding: 14px 18px; font-weight: 700; font-size: 1rem;
+  background: var(--zlatna); color: var(--zelena-tamna);
+  transition: transform .08s, opacity .15s;
+}
+button:active { transform: scale(.97); }
+button:disabled { opacity: .45; cursor: default; }
+button.sporedno { background: transparent; color: var(--krem); border: 1px solid rgba(245, 239, 224, .3); }
+button.opasno { background: var(--crvena); color: #fff; }
+button.puno { width: 100%; }
+
+input[type=text], input[type=number], input[type=password] {
+  font: inherit; width: 100%; padding: 14px; font-size: 1.1rem;
+  border-radius: 12px; border: 2px solid rgba(217, 169, 59, .4);
+  background: rgba(0, 0, 0, .25); color: var(--krem); outline: none;
+}
+input:focus { border-color: var(--zlatna); }
+
+.traka-vremena { height: 10px; background: rgba(0, 0, 0, .35); border-radius: 99px; overflow: hidden; }
+.traka-vremena > div { height: 100%; background: var(--zlatna); width: 100%; transition: width .25s linear; }
+.traka-vremena.malo > div { background: var(--crvena); }
+
+.znacka {
+  display: inline-block; padding: 4px 10px; border-radius: 99px;
+  background: rgba(217, 169, 59, .18); color: var(--zlatna-svijetla);
+  font-size: .8rem; font-weight: 700;
+}
+
+.lista-poredak { list-style: none; margin: 0; padding: 0; }
+.lista-poredak li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; margin-bottom: 6px;
+  background: rgba(0, 0, 0, .2);
+}
+.lista-poredak li.ja { outline: 2px solid var(--zlatna); }
+.lista-poredak .mjesto { width: 2em; font-weight: 800; color: var(--zlatna); text-align: right; }
+.lista-poredak .ime { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista-poredak .bod { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 20px; z-index: 50; }
+.modal .kartica { width: min(380px, 100%); }
+.modal p { margin: 0 0 16px; font-size: 1.05rem; line-height: 1.4; }
+.modal .red { display: flex; gap: 10px; justify-content: flex-end; }
+.modal .red button { flex: 1; }
