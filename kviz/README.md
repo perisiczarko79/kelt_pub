@@ -57,8 +57,8 @@ Igre (`tip`):
 |---|---|---|
 | `mojbroj` | `cilj`, `brojevi` (6), `rjesenje` | tačno 2; najbliži 1 ako niko ne pogodi |
 | `spojnice` | `naslov`, `parovi` [[lijevo, desno]…], `bodPoParu` | 0,5 po paru |
-| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 1 (0,5 ako 3–4 otvorena polja); konačno 2 / 1,5 / 1 po otvorenim poljima; pogrešan odgovor zaključa tablu 10 s |
-| `sef` | `sifra` (4 indeksa simbola 🍀🍺🎯🎻🐟⭐) | 1–3 pokušaja 3, 4–5 → 2, 6. → 1 |
+| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 1 (0,5 ako 3–4 otvorena polja); konačno 2 / 1,5 / 1 po otvorenim poljima; pogrešan odgovor zaključa tablu 5 s |
+| `sef` | `sifra` (4 indeksa simbola: 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda — kao u Skočku) | 1–3 pokušaja 3, 4–5 → 2, 6. → 1 |
 
 U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+2 / +1 / +0,5** (kolona asocijacije +1 / +0,5 / +0,25). `trajanje` (sekunde) se može zadati po igri.
 
@@ -116,3 +116,9 @@ Isti broj bodova: prednost ima ekipa koja je bolje natočila pivo, zatim bolji r
 - Pivo se toči jednom: `odgovori/<k>/<e>/pocetak`; osvježavanje usred točenja = 0 %.
 - Skrivene ekipe ne utiču na bonus za brzinu; zaključana tabla važi i u panelu; džoker ne na već odigranu rundu.
 Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu.
+
+## Izgled igara (Slagalica, Kelt boje)
+- Zajednički stilovi polja su u `kviz.css` (`.sl-p` i stanja `ok`, `ne`, `sel`/`zlato`, `ceka`, `iskor`, `otv`, `upit`); font Roboto Condensed.
+- Asocijacija na telefonu: A i B gore, KONAČNO u sredini, C i D dolje; ekipa dodirne `A ?`…`D ?` ili KONAČNO pa upiše rješenje u jedno polje. Na TV-u: A i B lijevo, konačno u sredini, C i D desno.
+- Sef: simboli kao u Skočku (`SIMBOLI` su SVG, `SIMBOLI_IME` imena); crveni krug = pravo mjesto, žuti = simbol postoji drugdje.
+- Pogrešna spojnica pocrveni samo lijevi pojam; desni ostaje slobodan.

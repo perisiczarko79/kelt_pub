@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2318">
 <title>Kviz — voditelj</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="kviz.css">
 <link rel="icon" href="ikona.png">
 <link rel="apple-touch-icon" href="ikona.png">
@@ -123,7 +125,7 @@
 </script>
 <script type="module">
 document.body.setAttribute('data-ok', '1');
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { SETOVI } from './setovi.js';
@@ -493,7 +495,7 @@ async function start() {
     if (Q.tip === 'spojnice') { upd.odgovor = Q.naslov; upd.parovi = Q.parovi; }
     if (Q.tip === 'sef') {
       const t = trkaSefa(ekipe, asoc.presude, asoc.rijeseno).filter((x) => x.otkljucan);
-      Object.assign(upd, { odgovor: Q.sifra.map((i) => SIMBOLI[i]).join(' '), sifra: Q.sifra, tacnih: t.length, prvi: t[0] ? t[0].ime : null });
+      Object.assign(upd, { odgovor: Q.sifra.map((i) => SIMBOLI_IME[i]).join(' – '), sifra: Q.sifra, tacnih: t.length, prvi: t[0] ? t[0].ime : null });
     }
     if (Q.tip === 'asocijacija') {
       upd.odgovor = Q.konacno;
@@ -646,7 +648,7 @@ async function start() {
   function odgovorVoditelju(Q) {
     if (Q.tip === 'mojbroj') return `Cilj ${Q.cilj} · rješenje: ${esc(Q.rjesenje)}`;
     if (Q.tip === 'spojnice') return Q.parovi.map((p) => `${esc(p[0])} – ${esc(p[1])}`).join(' · ');
-    if (Q.tip === 'sef') return `Šifra: ${Q.sifra.map((i) => SIMBOLI[i]).join(' ')}`;
+    if (Q.tip === 'sef') return `Šifra: <span class="simb-red">${Q.sifra.map((i) => SIMBOLI[i]).join('')}</span> (${Q.sifra.map((i) => SIMBOLI_IME[i]).join(', ')})`;
     if (Q.tip === 'pivo') return 'Svaka ekipa toči jednom. Najbolje natočeno pivo dobija turu na račun kuće (bez bodova u kvizu). Igra se zatvara sama kad sve ekipe natoče.';
     if (Q.tip === 'asocijacija') return `Konačno: ${esc(Q.konacno)} · ` + Q.kolone.map((K, k) => `${SLOVA[k]}: ${esc(K.rjesenje)}`).join(' · ');
     return `Odgovor: ${esc(Q.o)}`;

@@ -373,7 +373,7 @@ export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedn
 
 // ---------- Asocijacije ----------
 export const SLOVA = ['A', 'B', 'C', 'D'];
-export const PAUZA_ASOC = 10000; // ms zaključane table nakon pogrešnog odgovora
+export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
 // Bodovanje (u koracima od 0,5):
 //   kolona:  1 bod ako su otvorena najviše 2 polja te kolone, inače 0,5;  prva ekipa +1, druga +0,5, treća +0,25
 //   konačno: 2 boda ako je otvoreno najviše 6 polja, 1,5 do 10 polja, inače 1;  prva ekipa +2, druga +1, treća +0,5
@@ -424,9 +424,18 @@ export function trkaAsocijacije(ekipe, zahtjevi, rijeseno) {
 export const fmtSek = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s));
 
 // ---------- Sef (pogađanje šifre od simbola) ----------
-export const SIMBOLI = ['🍀', '🍺', '🎯', '🎻', '🐟', '⭐'];
+// simboli sefa kao u Skočku (SVG, veličina = font-size roditelja)
+export const SIMBOLI_IME = ['smajli', 'tref', 'pik', 'srce', 'karo', 'zvijezda'];
+export const SIMBOLI = [
+  '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="smajli"><circle cx="12" cy="12" r="9.5" fill="#ffd84a" stroke="#a87400" stroke-width="1.5"/><circle cx="8.7" cy="10" r="1.4" fill="#1a1300"/><circle cx="15.3" cy="10" r="1.4" fill="#1a1300"/><path d="M7.5 14c1.2 2.2 2.7 3.2 4.5 3.2s3.3-1 4.5-3.2" fill="none" stroke="#1a1300" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="tref"><g fill="#111"><circle cx="12" cy="7" r="4.2"/><circle cx="7" cy="13" r="4.2"/><circle cx="17" cy="13" r="4.2"/><path d="M10.6 12h2.8c.2 3.8 1.2 6.8 3 8.9H7.6c1.8-2.1 2.8-5.1 3-8.9z"/></g></svg>',
+  '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="pik"><path fill="#111" d="M12 2C9 6 3 9.5 3 13.5 3 16 5 18 7.4 18c1.6 0 2.9-.8 3.6-2-.3 2.4-1.2 4.2-2.6 5.5h7.2c-1.4-1.3-2.3-3.1-2.6-5.5.7 1.2 2 2 3.6 2C19 18 21 16 21 13.5 21 9.5 15 6 12 2z"/></svg>',
+  '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="srce"><path fill="#e0242b" d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.6 5c2 0 3.4 1.1 5.4 3.2C14 6.1 15.4 5 17.4 5c3.3 0 5.4 3.4 4.1 6.7C19.5 16.4 12 21 12 21z"/></svg>',
+  '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="karo"><path fill="#e0242b" d="M12 2l8 10-8 10-8-10z"/></svg>',
+  '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="zvijezda"><path fill="#f7c315" stroke="#a87400" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8L2.2 9.5l6.9-.7z"/></svg>'
+];
 export const SEF_POKUSAJA = 6;
-export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1 · prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_SEF = '🔴 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1 · prvi +2, drugi +1, treći +0,5';
 // povratna informacija za pokušaj (niz indeksa simbola) prema šifri
 export function sefPovratno(pokusaj, sifra) {
   let n = 0; const ostP = {}, ostS = {};
@@ -450,7 +459,7 @@ export function trkaSefa(ekipe, presude, rijeseno) {
     return { id, ime: e.ime, pokusaja: pr.length, naj, otkljucan: r ? r.vrijeme : null, ...bodoviSefa(rijeseno, id) };
   }).sort((a, b) => (a.otkljucan ?? Infinity) - (b.otkljucan ?? Infinity) || (b.naj.n * 10 + b.naj.s) - (a.naj.n * 10 + a.naj.s) || a.pokusaja - b.pokusaja);
 }
-export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
+export const lampice = (p) => '🔴'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
 
 export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne pogodi · od tačnih: prvi +2, drugi +1, treći +0,5';
 export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · pola boda po tačnom paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';
@@ -484,7 +493,7 @@ export function pravilaHtml() {
     <li><b>Moj broj:</b> ${esc(PRAVILA_MOJBROJ)}</li>
     <li><b>Spojnice:</b> ${esc(PRAVILA_SPOJNICE)}</li>
     <li><b>Otključaj sef:</b> ${esc(PRAVILA_SEF)}</li>
-    <li><b>Asocijacija:</b> svaka ekipa otvara polja na svom telefonu; pogrešan pokušaj zaključava tablu 10 s. ${esc(PRAVILA_ASOC)}</li></ul>
+    <li><b>Asocijacija:</b> svaka ekipa otvara polja na svom telefonu; pogrešan pokušaj zaključava tablu ${PAUZA_ASOC / 1000} s. ${esc(PRAVILA_ASOC)}</li></ul>
   <h3>🍺 Natoči pivo za ekipu</h3><ul>
     <li>${esc(PRAVILA_PIVO)}. Toči se samo jednom — osvježavanje stranice ne daje novo točenje. Ne donosi bodove u kvizu.</li></ul>
   <h3>⚖️ Isti broj bodova</h3><ul>
