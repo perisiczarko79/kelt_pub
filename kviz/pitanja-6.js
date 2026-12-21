@@ -1,0 +1,184 @@
+// =====================================================================
+// KVIZ 6 — u izradi (prazna mjesta '' čekaju pitanja; panel ga ne pokreće dok nije kompletan).
+// Napravljen iz sablon-kviza.js; uputstvo ispod važi isto.
+//
+// 1. Na GitHubu otvori ovaj fajl → Copy raw → Add file → Create new file
+//    u folderu kviz, ime: pitanja-6.js (sljedeći je pitanja-7.js …), zalijepi.
+// 2. Popuni prazna mjesta '' (naziv rundi slobodno promijeni). Commit.
+// 3. U panelu se kviz sam pojavi kao „Kviz 6“ i sam se provjeri: ako nešto
+//    fali ili ne valja, panel napiše tačno koja runda i koje pitanje.
+//
+// OBIČNO PITANJE — dovoljno je p (pitanje) i o (odgovor):
+//   { p: 'U kom gradu je Kelt Pub?', o: 'Foča' }
+//   Sistem sam priznaje odgovor bez obzira na velika slova, kvačice (č/c),
+//   ćirilicu, padeže i sitne greške u kucanju. Iz „Aspiriniks (Panoramiks)“
+//   priznaje oba imena. Po želji još:
+//   prihvati: ['varijanta', …]   — sve što se priznaje (onda samo to)
+//   pola: ['…']                  — za pola boda
+//   ne: ['…']                    — česti pogrešni odgovori koji liče na tačan
+//   raspon: [od, do]             — broj koji se priznaje ako je između
+//   dijelovi: [['a'], ['b']]     — odgovor iz više dijelova (sve = 1, jedan manje = 0,5)
+//   bodovi: 2                    — koliko nosi (inače 1)
+//   objasnjenje: '…'             — kratko objašnjenje ispod tačnog odgovora
+//
+// IGRE:
+//   Moj broj:   cilj (npr. 524), brojevi: 6 brojeva (4 jednocifrena, 10/15/20, 25/50/75/100),
+//               rjesenje: kako se dobija (za prikaz) — panel provjeri da se cilj zaista može dobiti
+//   Spojnice:   naslov („Spoji pisca i junaka“), 8 parova ['lijevo', 'desno']
+//   Sef:        sifra: 4 broja od 0 do 5 — 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda (mogu se ponavljati)
+//   Asocijacija: 4 kolone × 4 polja + rješenje kolone, i konačno rješenje
+//               (po želji prihvati: […] za kolonu i prihvatiKonacno: […])
+//   trajanje = sekundi za igru (može se izostaviti)
+//
+// Runda s bezDzokera: true ne može se igrati s džokerom (pivo i finale).
+// Redoslijed: dvije oblasti → Igre 1 → oblast → pivo → dvije oblasti → Igre 2 → runda veza → finale.
+// =====================================================================
+export const NAZIV = 'Kviz 6';
+
+export const RUNDE = [
+  {
+    naziv: 'Opšte znanje',
+    pitanja: [
+      { p: 'Koji je treći stepen evolucije Pokemona Čarmandera?', o: 'Čarizard', prihvati: ['carizard', 'charizard', 'čarizard'] },
+      { p: 'Koje uho je sebi odsjekao Vinsent van Gog?', o: 'Lijevo', prihvati: ['lijevo', 'levo', 'lijevo uho', 'levo uvo'], ne: ['desno'] },
+      { p: 'Koje povrće je glavni sastojak grčke musake?', o: 'Patlidžan', prihvati: ['patlidzan', 'plavi patlidzan', 'melancan'], ne: ['krompir'] },
+      { p: 'Kako se zove podzemni svijet u mitologiji Maja?', o: 'Šibalba', prihvati: ['sibalba', 'xibalba', 'šibalba'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+    ]
+  },
+  {
+    naziv: 'Geografija',
+    pitanja: [
+      { p: 'Kako se zove najveće jezero finske Laponije?', o: 'Inari', prihvati: ['inari', 'inarijarvi'] },
+      { p: 'Uz Andamanska, koja ostrva čine indijsku teritoriju u Bengalskom zalivu?', o: 'Nikobarska ostrva', prihvati: ['nikobarska', 'nikobari', 'nicobar', 'nikobarska ostrva'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+    ]
+  },
+  {
+    naziv: 'Igre 1',
+    opis: 'Prvi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.',
+    pitanja: [
+      { tip: 'mojbroj', cilj: 990, brojevi: [6, 3, 4, 9, 10, 25], rjesenje: '10 × (6 + 3) + 25 × 4 × 9', bodovi: 2, trajanje: 90 },
+      { tip: 'spojnice', naslov: 'Spoji naučnika i otkriće', bodPoParu: 0.5, trajanje: 60, parovi: [
+        ['Njutn', 'Gravitacija'], ['Ajnštajn', 'Teorija relativnosti'], ['Mendeljejev', 'Periodni sistem'], ['Kopernik', 'Heliocentrični sistem'],
+        ['Paster', 'Vakcina protiv bjesnila'], ['Marija Kiri', 'Radijum'], ['Fleming', 'Penicilin'], ['Darvin', 'Teorija evolucije']
+      ] },
+      { tip: 'sef', sifra: [3, 0, 2, 4], trajanje: 90 },
+      { tip: 'asocijacija', trajanje: 150, konacno: 'Marlon Brando', prihvatiKonacno: ['marlon brando', 'brando', 'marlon'], kolone: [
+        { polja: ['Krštenje', 'Burma', 'Svadba', 'Mafija'], rjesenje: 'Kum', prihvati: ['kum', 'kumovi', 'kuma', 'the godfather'] },
+        { polja: ['Hilton', 'Troja', 'Reli', 'Moda'], rjesenje: 'Pariz', prihvati: ['pariz', 'paris'] },
+        { polja: ['2012', '666', 'Zombi', 'Jahač'], rjesenje: 'Apokalipsa', prihvati: ['apokalipsa', 'apokalipse', 'smak svijeta', 'smak sveta'] },
+        { polja: ['Pjacola', 'Argentina', 'Za dvoje', 'Posljednji'], rjesenje: 'Tango', prihvati: ['tango'] }
+      ] }
+    ]
+  },
+  {
+    naziv: 'Istorija i književnost',
+    pitanja: [
+      { p: 'Ko je predstavljao Britaniju, a ko SAD na kraju Potsdamske konferencije 1945? (svako ime nosi pola boda)', o: 'Klement Atli i Hari Truman', dijelovi: [['atli', 'attlee'], ['truman']] },
+      { p: 'Kako se preziva mađarski pisac, nobelovac 2002, autor romana „Čovjek bez sudbine“?', o: 'Kertes', prihvati: ['kertes', 'kertesz', 'imre kertes'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+    ]
+  },
+  {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
+  },
+  {
+    naziv: 'Film i muzika',
+    pitanja: [
+      { p: 'Život kog muzičara prikazuje film „Rocketman“ (2019)?', o: 'Elton Džon', prihvati: ['elton dzon', 'elton john', 'elton'] },
+      { p: 'Kako je kod nas preveden naslov filma s Kevinom Kostnerom iz 1995. o svijetu prekrivenom vodom?', o: 'Vodeni svijet', prihvati: ['vodeni svijet', 'vodeni svet', 'waterworld'] },
+      { p: 'Ko je pjevao „Zvona moga grada“?', o: 'Vice Vukov', prihvati: ['vukov', 'vice vukov'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+    ]
+  },
+  {
+    naziv: 'Nauka i priroda',
+    pitanja: [
+      { p: 'Kako se zove Appleova funkcija za bežično slanje fajlova između iPhonea i Maca?', o: 'AirDrop', prihvati: ['airdrop', 'air drop', 'erdrop'] },
+      { p: 'U kom sazviježđu je Sirijus, najsjajnija zvijezda noćnog neba?', o: 'Veliki pas', prihvati: ['veliki pas', 'canis major'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+    ]
+  },
+  {
+    naziv: 'Igre 2',
+    opis: 'Drugi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.',
+    pitanja: [
+      { tip: 'mojbroj', cilj: 188, brojevi: [9, 2, 3, 5, 10, 50], rjesenje: '50 − 5 + (9 + 2) × (3 + 10)', bodovi: 2, trajanje: 90 },
+      { tip: 'spojnice', naslov: 'Spoji državu i glavni grad', bodPoParu: 0.5, trajanje: 60, parovi: [
+        ['Australija', 'Kanbera'], ['Kanada', 'Otava'], ['Turska', 'Ankara'], ['Švajcarska', 'Bern'],
+        ['Novi Zeland', 'Velington'], ['Maroko', 'Rabat'], ['Kazahstan', 'Astana'], ['Nigerija', 'Abudža']
+      ] },
+      { tip: 'sef', sifra: [5, 1, 4, 0], trajanje: 90 },
+      { tip: 'asocijacija', trajanje: 150, konacno: 'Panama', prihvatiKonacno: ['panama'], kolone: [
+        { polja: ['Sueski', 'La Manš', 'Televizija', 'Odvodni'], rjesenje: 'Kanal', prihvati: ['kanal', 'kanali'] },
+        { polja: ['Dama', 'Kauboj', 'Mađioničar', 'Ludi'], rjesenje: 'Šešir', prihvati: ['sesir', 'šešir', 'šeširi'] },
+        { polja: ['Hrabri', 'Igla', 'Metar', 'Makaze'], rjesenje: 'Krojač', prihvati: ['krojac', 'krojač', 'krojaci'] },
+        { polja: ['Honduras', 'Kostarika', 'Maje', 'Karibi'], rjesenje: 'Srednja Amerika', prihvati: ['srednja amerika', 'centralna amerika', 'latinska amerika', 'amerika'] }
+      ] }
+    ]
+  },
+  {
+    naziv: 'Runda veza',
+    opis: 'Odgovori 1–9 imaju nešto zajedničko; deseto pitanje traži tu vezu.',
+    pitanja: [
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' },
+      { p: '', o: '' }
+    ]
+  },
+  {
+    naziv: 'Finale',
+    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    bezDzokera: true,
+    pitanja: [
+      { p: '', o: '', bodovi: 2 },
+      { p: '', o: '', bodovi: 2 },
+      { p: '', o: '', bodovi: 2 },
+      { p: '', o: '', bodovi: 2 },
+      { p: '', o: '', bodovi: 2 }
+    ]
+  }
+];
