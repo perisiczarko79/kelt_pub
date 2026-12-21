@@ -11,6 +11,9 @@
 <link rel="icon" href="ikona.png">
 <link rel="apple-touch-icon" href="ikona.png">
 <style>
+  .pauza-tel { background: var(--zlatna); color: var(--zelena-tamna); font-weight: 800; text-align: center; padding: 12px; border-radius: 14px; margin-bottom: 14px; font-size: 1.15rem; }
+  .pauza-tel b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .pauza-tel small { font-weight: 600; }
   main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   header .ekipa { font-size: .85rem; color: var(--siva); text-align: right; }
@@ -363,7 +366,7 @@ function prikazi() {
 
     case 'poredak': {
       const ja = mojePoredak();
-      return postaviHtml(`<h2>Poredak poslije runde ${s.r + 1}</h2>
+      return postaviHtml(`${s.pauzaDo ? `<div class="pauza-tel">☕ Pauza — nastavljamo za <b id="pauzaSat">${fmtSek(Math.max(0, Math.ceil((s.pauzaDo - db.sad()) / 1000)))}</b><br><small>Telefon ostaje na stolu 😉</small></div>` : ''}<h2>Poredak poslije runde ${s.r + 1}</h2>
         ${ja ? `<p>Vi ste <b class="zlatno">${ja.mjesto}.</b> od ${poredak.length} s <b>${fmt(ja.bodovi)}</b> bodova.</p>` : ''}
         ${listaPoretka(5)}`);
     }
@@ -648,6 +651,11 @@ function cekaVoditelja() {
   if (!stao && t) t.remove();
 }
 setInterval(cekaVoditelja, 1000);
+// pauza poslije runde: odbrojavanje na ekranu telefona
+setInterval(() => {
+  const el = document.getElementById('pauzaSat');
+  if (el && stanje && stanje.pauzaDo) { const o = Math.max(0, Math.ceil((stanje.pauzaDo - db.sad()) / 1000)); el.textContent = o > 0 ? fmtSek(o) : 'samo što nije'; }
+}, 500);
 
 function osvjeziVrijeme() {
   if (!stanje || stanje.faza !== 'pitanje') return;
