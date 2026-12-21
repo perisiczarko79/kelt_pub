@@ -151,3 +151,9 @@ Poslije svake runde (osim zadnje), na ekranu poretka voditelj ima dugme **☕ Pa
 - Panel: **+5 min** produžava, **Prekini pauzu** vraća TV na poredak; najava sljedeće runde sama završava pauzu.
 - Kad odbrojavanje dođe do nule, TV piše „Vraćajte se za stolove — nastavljamo!“ i čeka voditelja.
 - Trajanje: `PAUZA_MIN` u `kviz-zajednicko.js`. Upisuje se samo `stanje/pauzaDo` (pravila baze se ne mijenjaju).
+
+## Upozorenje kad ekipa izađe iz aplikacije
+Kad ekipa tokom pitanja (prije slanja odgovora) napusti stranicu, iskoči crvena poruka:
+- u panelu: „⚠ Ekipa X je izašla iz aplikacije · runda · pitanje N“ (9 s), plus oznaka u tabeli odgovora (i kod Asocijacije i Sefa);
+- na TV-u: „👀 Ekipa X je izašla iz aplikacije!“ (8 s).
+Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne funkcije: `iskoci` i `pratiIzlaske` u `kviz-zajednicko.js`.

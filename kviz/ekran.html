@@ -113,7 +113,7 @@
 <script type="module">
 document.body.setAttribute('data-ok', '1');
 import { pokreniPromo, zaustaviPromo, pokreniPauzu } from './promo.js';
-import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
+import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA, iskoci, pratiIzlaske } from './kviz-zajednicko.js';
 
 demoTraka();
 
@@ -160,6 +160,12 @@ db.slusaj(P.aktivna(), (g) => {
   odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.skrivene(g), (v) => { skrivene = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.poredak(g), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); crtaj(); }));
+  // ekipa izašla iz aplikacije tokom pitanja → kratko iskoči na TV-u
+  const noviIzlazak = pratiIzlaske();
+  odjave.push(db.slusaj(P.izlasci(g), (v) => noviIzlazak(v, (eid) => {
+    const e = ekipe[eid]; if (!e || skrivene[eid]) return;
+    iskoci(`👀 Ekipa <b>${esc(e.ime)}</b> je izašla iz aplikacije!<br><span style="font-weight:600;font-size:.7em">Telefon na sto — voditelj sve vidi 😉</span>`, { trajanje: 8000, velicina: '1.9em' });
+  })));
 });
 
 let pracen = null, asocZ = {}, asocR = {}, asocP = {};
