@@ -157,16 +157,16 @@ export const RUNDE = [
     naziv: 'Runda veza',
     opis: 'Odgovori 1–9 imaju nešto zajedničko; deseto pitanje traži tu vezu.',
     pitanja: [
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' }
+      { p: 'Koja muza je u grčkoj mitologiji zaštitnica istorije?', o: 'Klio', prihvati: ['klio', 'klia', 'clio'] },
+      { p: 'Kako se zove divlji konj sjevernoameričkih prerija?', o: 'Mustang', prihvati: ['mustang', 'mustanzi'] },
+      { p: 'Koji španski grad, nekadašnja prijestonica, je vijekovima poznat po čeliku i mačevima?', o: 'Toledo', prihvati: ['toledo'] },
+      { p: 'Kako se završava latinska izreka „Per aspera ad …“ (kroz trnje do zvijezda)?', o: 'Astra', prihvati: ['astra', 'ad astra'] },
+      { p: 'Koji sport je Tajger Vuds učinio svjetski popularnim?', o: 'Golf', prihvati: ['golf'] },
+      { p: 'Koja je najveća divlja mačka Amerike?', o: 'Jaguar', prihvati: ['jaguar'] },
+      { p: 'Koje ostrvo Balearskog arhipelaga je poznato po noćnom životu i DJ-evima?', o: 'Ibica', prihvati: ['ibica', 'ibiza', 'ibisa'] },
+      { p: 'Kako se na španskom kaže zabava ili proslava?', o: 'Fiesta', prihvati: ['fiesta', 'fijesta'] },
+      { p: 'Koji sport igraju jahači na konjima, udarajući lopticu dugim palicama?', o: 'Polo', prihvati: ['polo'] },
+      { p: 'Šta povezuje svih devet odgovora?', o: 'Modeli automobila', objasnjenje: 'Renault Clio, Ford Mustang, Seat Toledo, Opel Astra, VW Golf, Jaguar, Seat Ibiza, Ford Fiesta, VW Polo.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto'], pola: ['marke automobila', 'marke auta'] }
     ]
   },
   {
