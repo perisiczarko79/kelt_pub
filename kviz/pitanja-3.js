@@ -35,6 +35,16 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: "Igre 1",
+    opis: "Prvi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.",
+    pitanja: [
+      {"tip": "mojbroj", "cilj": 729, "brojevi": [3, 8, 6, 2, 15, 75], "rjesenje": "(6 + 75) × ((3 + 8) − 2)", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji izumitelja i izum", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Tesla", "Naizmjenična struja"], ["Bel", "Telefon"], ["Gutenberg", "Štamparska presa"], ["Volta", "Baterija"], ["Braća Rajt", "Avion"], ["Benc", "Automobil"], ["Nobel", "Dinamit"], ["Edison", "Fonograf"]]},
+      {"tip": "sef", "sifra": [3, 1, 4, 2], "trajanje": 90},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Penjačica", "Šišarka", "Gorčina", "Žatec"], "rjesenje": "Hmelj", "prihvati": ["hmelj"]}, {"polja": ["Hrast", "Barut", "Bačvar", "Diogen"], "rjesenje": "Bure", "prihvati": ["bure", "bačva", "burad"]}, {"polja": ["More", "Brijanje", "Kupka", "Kapućino"], "rjesenje": "Pjena", "prihvati": ["pjena", "pena"]}, {"polja": ["Stolnjak", "Pjevaljka", "Konobar", "Račun"], "rjesenje": "Kafana", "prihvati": ["kafana", "birtija", "krčma", "gostionica"]}], "konacno": "Pivo", "prihvatiKonacno": ["pivo", "piva", "beer"]}
+    ]
+  },
+  {
     naziv: 'Sport',
     pitanja: [
       {"p": "Koja teniserka je 1988. osvojila sva četiri Grend slema i olimpijsko zlato?", "o": "Štefi Graf", "prihvati": ["graf", "štefi graf", "steffi graf"]},
@@ -48,6 +58,12 @@ export const RUNDE = [
       {"p": "Na kom Grend slem turniru igrači moraju nositi bijelu opremu?", "o": "Vimbldon", "prihvati": ["vimbldon", "wimbledon"]},
       {"p": "Koliko rupa ima standardni golf teren?", "o": "18", "prihvati": ["18", "osamnaest"]}
     ]
+  },
+  {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
   },
   {
     naziv: 'Muzika i film',
@@ -65,12 +81,6 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Natoči pivo za ekipu',
-    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
-    bezDzokera: true,
-    pitanja: [{ tip: 'pivo', trajanje: 75 }]
-  },
-  {
     naziv: 'Hrana, piće i pub',
     pitanja: [
       {"p": "Od koje žitarice se pravi japanski sake?", "o": "Pirinač", "prihvati": ["pirinač", "pirinča", "riža", "riza", "rice"]},
@@ -86,51 +96,13 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Igre',
-    opis: 'Moj broj, Spojnice, Sef i Asocijacije — igraju se na telefonu, bodovi se računaju sami.',
+    naziv: "Igre 2",
+    opis: "Drugi set igara iz Slagalice: Moj broj, Spojnice, Asocijacija i Sef — igraju se na telefonu, bodovi se računaju sami.",
     pitanja: [
-      {
-        tip: 'mojbroj', cilj: 729, brojevi: [3, 8, 6, 2, 15, 75],
-        rjesenje: '(6 + 75) × ((3 + 8) − 2)', bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: 'Spoji izumitelja i izum', bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Tesla", "Naizmjenična struja"], ["Bel", "Telefon"], ["Gutenberg", "Štamparska presa"], ["Volta", "Baterija"], ["Braća Rajt", "Avion"], ["Benc", "Automobil"], ["Nobel", "Dinamit"], ["Edison", "Fonograf"]]
-      },
-      {
-        tip: 'sef', sifra: [3, 1, 4, 2], trajanje: 90
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ['Penjačica', 'Šišarka', 'Gorčina', 'Žatec'], rjesenje: 'Hmelj', prihvati: ['hmelj'] },
-          { polja: ['Hrast', 'Barut', 'Bačvar', 'Diogen'], rjesenje: 'Bure', prihvati: ['bure', 'bačva', 'burad'] },
-          { polja: ['More', 'Brijanje', 'Kupka', 'Kapućino'], rjesenje: 'Pjena', prihvati: ['pjena', 'pena'] },
-          { polja: ['Stolnjak', 'Pjevaljka', 'Konobar', 'Račun'], rjesenje: 'Kafana', prihvati: ['kafana', 'birtija', 'krčma', 'gostionica'] }
-        ],
-        konacno: 'Pivo', prihvatiKonacno: ['pivo', 'piva', 'beer']
-      },
-      {
-        tip: 'mojbroj', cilj: 461, brojevi: [5, 9, 1, 7, 10, 100],
-        rjesenje: '(100 × (5 − 1)) + ((7 × 10) − 9)', bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: 'Spoji rijeku i vodu u koju se ulijeva', bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Neretva", "Jadransko more"], ["Dunav", "Crno more"], ["Volga", "Kaspijsko jezero"], ["Nil", "Sredozemno more"], ["Temza", "Sjeverno more"], ["Amazon", "Atlantski okean"], ["Gang", "Bengalski zaliv"], ["Jordan", "Mrtvo more"]]
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["Život", "Prijatelj", "Izložba", "Kost"], rjesenje: "Pas", prihvati: ["pas", "psi", "kuče"] },
-          { polja: ["Svjedok", "Ljekar", "Vojnik", "Predsjednik"], rjesenje: "Zakletva", prihvati: ["zakletva", "zakletve", "zakleti"] },
-          { polja: ["Tajni", "Matičar", "Vjenčanje", "Razvod"], rjesenje: "Brak", prihvati: ["brak", "brakovi"] },
-          { polja: ["Sveti", "Spomenik", "Cvijeće", "Mjesto"], rjesenje: "Grob", prihvati: ["grob", "groblje", "grobovi"] }
-        ],
-        konacno: "Vjernost", prihvatiKonacno: ["vjernost", "vernost", "odanost", "vjeran"]
-      },
-      {
-        tip: 'sef', sifra: [0, 2, 2, 5], trajanje: 90
-      }
+      {"tip": "mojbroj", "cilj": 461, "brojevi": [5, 9, 1, 7, 10, 100], "rjesenje": "(100 × (5 − 1)) + ((7 × 10) − 9)", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji rijeku i vodu u koju se ulijeva", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Neretva", "Jadransko more"], ["Dunav", "Crno more"], ["Volga", "Kaspijsko jezero"], ["Nil", "Sredozemno more"], ["Temza", "Sjeverno more"], ["Amazon", "Atlantski okean"], ["Gang", "Bengalski zaliv"], ["Jordan", "Mrtvo more"]]},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Život", "Prijatelj", "Izložba", "Kost"], "rjesenje": "Pas", "prihvati": ["pas", "psi", "kuče"]}, {"polja": ["Svjedok", "Ljekar", "Vojnik", "Predsjednik"], "rjesenje": "Zakletva", "prihvati": ["zakletva", "zakletve", "zakleti"]}, {"polja": ["Tajni", "Matičar", "Vjenčanje", "Razvod"], "rjesenje": "Brak", "prihvati": ["brak", "brakovi"]}, {"polja": ["Sveti", "Spomenik", "Cvijeće", "Mjesto"], "rjesenje": "Grob", "prihvati": ["grob", "groblje", "grobovi"]}], "konacno": "Vjernost", "prihvatiKonacno": ["vjernost", "vernost", "odanost", "vjeran"]},
+      {"tip": "sef", "sifra": [0, 2, 2, 5], "trajanje": 90}
     ]
   },
   {

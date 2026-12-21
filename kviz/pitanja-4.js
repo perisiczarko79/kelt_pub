@@ -35,6 +35,16 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: "Igre 1",
+    opis: "Prvi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.",
+    pitanja: [
+      {"tip": "mojbroj", "cilj": 577, "brojevi": [4, 7, 3, 8, 15, 50], "rjesenje": "15 × (50 − (4 + 7)) − 8", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji pjevača i bend", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Bono", "U2"], ["Mik Džeger", "Rolingstonsi"], ["Fredi Merkjuri", "Kvin"], ["Kurt Kobejn", "Nirvana"], ["Džim Morison", "Dorsi"], ["Bora Đorđević", "Riblja čorba"], ["Davorin Popović", "Indexi"], ["Momčilo Bajagić", "Bajaga i instruktori"]]},
+      {"tip": "sef", "sifra": [2, 5, 1, 3], "trajanje": 90},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Trend", "Visoka", "Manekeni", "Kolekcija"], "rjesenje": "Moda", "prihvati": ["moda", "modna"]}, {"polja": ["Karlov most", "Pruga", "Češka", "Sparta"], "rjesenje": "Prag", "prihvati": ["prag", "praha"]}, {"polja": ["Crijep", "Dimnjak", "Prozor", "Greda"], "rjesenje": "Krov", "prihvati": ["krov", "krovovi"]}, {"polja": ["Drvo", "Ulaz", "Kvaka", "Brava"], "rjesenje": "Vrata", "prihvati": ["vrata", "kapija"]}], "konacno": "Kuća", "prihvatiKonacno": ["kuća", "kuca", "kuće", "dom"]}
+    ]
+  },
+  {
     naziv: "Istorija i tehnika",
     pitanja: [
       {"p": "Koje nacionalnosti su bili članovi „Crnog septembra“, koji je napao Olimpijadu u Minhenu 1972?", "o": "Palestinci", "objasnjenje": "U napadu na Olimpijadi u Minhenu ubijeno je 11 izraelskih sportista i trenera.", "prihvati": ["palestinci", "palestinac", "palestina"]},
@@ -48,6 +58,12 @@ export const RUNDE = [
       {"p": "Koje piće je u Drugom svjetskom ratu smislila njemačka podružnica Koka-Kole?", "o": "Fanta", "objasnjenje": "Ime dolazi od njemačke riječi Fantasie — mašta.", "prihvati": ["fanta"]},
       {"p": "Koji program za dopisivanje, sa zelenim cvijetom i zvukom „uh-oh“, je ugašen 2024?", "o": "ICQ", "objasnjenje": "Ime se čita kao engleski „I seek you“ — tražim te.", "prihvati": ["icq", "aj si kju"]}
     ]
+  },
+  {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
   },
   {
     naziv: "Muzika i umjetnost",
@@ -65,12 +81,6 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Natoči pivo za ekipu',
-    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
-    bezDzokera: true,
-    pitanja: [{ tip: 'pivo', trajanje: 75 }]
-  },
-  {
     naziv: "Nauka i priroda",
     pitanja: [
       {"p": "Koji stimulans iz kafe, čaja i guarane ima formulu C₈H₁₀N₄O₂?", "o": "Kofein", "objasnjenje": "Isti spoj je i „tein“ u čaju i „guaranin“ u guarani.", "prihvati": ["kofein", "kafein", "caffeine"]},
@@ -86,51 +96,13 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Igre',
-    opis: 'Moj broj, Spojnice, Sef i Asocijacije — igraju se na telefonu, bodovi se računaju sami.',
+    naziv: "Igre 2",
+    opis: "Drugi set igara iz Slagalice: Moj broj, Spojnice, Asocijacija i Sef — igraju se na telefonu, bodovi se računaju sami.",
     pitanja: [
-      {
-        tip: 'mojbroj', cilj: 577, brojevi: [4, 7, 3, 8, 15, 50],
-        rjesenje: "15 × (50 − (4 + 7)) − 8", bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: "Spoji pjevača i bend", bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Bono", "U2"], ["Mik Džeger", "Rolingstonsi"], ["Fredi Merkjuri", "Kvin"], ["Kurt Kobejn", "Nirvana"], ["Džim Morison", "Dorsi"], ["Bora Đorđević", "Riblja čorba"], ["Davorin Popović", "Indexi"], ["Momčilo Bajagić", "Bajaga i instruktori"]]
-      },
-      {
-        tip: 'sef', sifra: [2, 5, 1, 3], trajanje: 90
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["Trend", "Visoka", "Manekeni", "Kolekcija"], rjesenje: "Moda", prihvati: ["moda", "modna"] },
-          { polja: ["Karlov most", "Pruga", "Češka", "Sparta"], rjesenje: "Prag", prihvati: ["prag", "praha"] },
-          { polja: ["Crijep", "Dimnjak", "Prozor", "Greda"], rjesenje: "Krov", prihvati: ["krov", "krovovi"] },
-          { polja: ["Drvo", "Ulaz", "Kvaka", "Brava"], rjesenje: "Vrata", prihvati: ["vrata", "kapija"] }
-        ],
-        konacno: "Kuća", prihvatiKonacno: ["kuća", "kuca", "kuće", "dom"]
-      },
-      {
-        tip: 'mojbroj', cilj: 912, brojevi: [6, 2, 9, 5, 20, 75],
-        rjesenje: "6 × 2 + 20 × 9 × 5", bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: "Spoji grad i rijeku", bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Pariz", "Sena"], ["London", "Temza"], ["Rim", "Tibar"], ["Prag", "Vltava"], ["Firenca", "Arno"], ["Lisabon", "Taho"], ["Varšava", "Visla"], ["Keln", "Rajna"]]
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["Zeleno", "Svjetlo", "Stadion", "Raskrsnica"], rjesenje: "Semafor", prihvati: ["semafor", "semafori"] },
-          { polja: ["Tabela", "Šalter", "Broj", "Zakon"], rjesenje: "Red", prihvati: ["red", "redovi", "u redu"] },
-          { polja: ["Ljekovi", "Top", "Crna", "Kurs"], rjesenje: "Lista", prihvati: ["lista", "liste", "spisak"] },
-          { polja: ["Žurka", "Čestitka", "Vatromet", "Jelka"], rjesenje: "Nova godina", prihvati: ["nova godina", "novu godinu", "doček", "docek"] }
-        ],
-        konacno: "Čekanje", prihvatiKonacno: ["čekanje", "cekanje", "čekati", "čekaonica"]
-      },
-      {
-        tip: 'sef', sifra: [4, 0, 4, 1], trajanje: 90
-      }
+      {"tip": "mojbroj", "cilj": 912, "brojevi": [6, 2, 9, 5, 20, 75], "rjesenje": "6 × 2 + 20 × 9 × 5", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji grad i rijeku", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Pariz", "Sena"], ["London", "Temza"], ["Rim", "Tibar"], ["Prag", "Vltava"], ["Firenca", "Arno"], ["Lisabon", "Taho"], ["Varšava", "Visla"], ["Keln", "Rajna"]]},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Zeleno", "Svjetlo", "Stadion", "Raskrsnica"], "rjesenje": "Semafor", "prihvati": ["semafor", "semafori"]}, {"polja": ["Tabela", "Šalter", "Broj", "Zakon"], "rjesenje": "Red", "prihvati": ["red", "redovi", "u redu"]}, {"polja": ["Ljekovi", "Top", "Crna", "Kurs"], "rjesenje": "Lista", "prihvati": ["lista", "liste", "spisak"]}, {"polja": ["Žurka", "Čestitka", "Vatromet", "Jelka"], "rjesenje": "Nova godina", "prihvati": ["nova godina", "novu godinu", "doček", "docek"]}], "konacno": "Čekanje", "prihvatiKonacno": ["čekanje", "cekanje", "čekati", "čekaonica"]},
+      {"tip": "sef", "sifra": [4, 0, 4, 1], "trajanje": 90}
     ]
   },
   {

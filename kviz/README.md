@@ -132,3 +132,4 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Moj broj: telefon više ne pokazuje rezultat izraza ni koliko fali do cilja — samo „Izraz je ispravan / nije završen“; rezultat se vidi tek uz odgovor.
 - Sef: zeleni krug = pravo mjesto, žuti = simbol postoji na drugom mjestu.
 - Asocijacija: kad ekipa pogodi konačno, panel joj pošalje sva polja i rješenja neriješenih kolona (`polja/{pitanje}/{ekipa}/r0…r3`, samo prikaz, ne boduje se kao riješena kolona).
+- Redoslijed rundi u svim kvizovima: dvije oblasti → **Igre 1** (Moj broj, Spojnice, Sef, Asocijacija) → oblast → Natoči pivo → dvije oblasti → **Igre 2** → Runda veza → Finale (10 rundi).

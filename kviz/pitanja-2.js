@@ -35,6 +35,16 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: "Igre 1",
+    opis: "Prvi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.",
+    pitanja: [
+      {"tip": "mojbroj", "cilj": 834, "brojevi": [4, 4, 9, 1, 20, 50], "rjesenje": "50 + 4 × (20 × (9 + 1) − 4)", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji hemijski element i simbol", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Zlato", "Au"], ["Srebro", "Ag"], ["Olovo", "Pb"], ["Kalaj", "Sn"], ["Živa", "Hg"], ["Volfram", "W"], ["Gvožđe", "Fe"], ["Antimon", "Sb"]]},
+      {"tip": "sef", "sifra": [1, 3, 0, 4], "trajanje": 90},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Postolje", "Lenta", "Odlikovanje", "Olimpijada"], "rjesenje": "Medalja", "prihvati": ["medalja", "medalje"]}, {"polja": ["Subota", "Temperatura", "Kalifornija", "Drhtavica"], "rjesenje": "Groznica", "prihvati": ["groznica", "zlatna groznica"]}, {"polja": ["Frigija", "Dionis", "Uši", "Dodir"], "rjesenje": "Midas", "prihvati": ["midas", "kralj midas"]}, {"polja": ["Pedeset", "Kum", "Šator", "Muzika"], "rjesenje": "Svadba", "prihvati": ["svadba", "pir", "vjenčanje", "venčanje", "zlatna svadba"]}], "konacno": "Zlato", "prihvatiKonacno": ["zlato", "zlatno", "zlatna", "zlatan"]}
+    ]
+  },
+  {
     naziv: 'Sport',
     pitanja: [
       {"p": "Koja država je osvojila prvo Svjetsko prvenstvo u fudbalu 1930?", "o": "Urugvaj", "prihvati": ["urugvaj", "uruguay"]},
@@ -48,6 +58,12 @@ export const RUNDE = [
       {"p": "Kako se u odbojci zove igrač u dresu druge boje koji igra samo u odbrani?", "o": "Libero", "prihvati": ["libero"]},
       {"p": "U kom sportu je Mikaela Šifrin rekorderka po broju pobjeda u Svjetskom kupu?", "o": "Alpsko skijanje", "prihvati": ["skijanje", "alpsko skijanje", "ski"]}
     ]
+  },
+  {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
   },
   {
     naziv: 'Muzika i film',
@@ -65,12 +81,6 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Natoči pivo za ekipu',
-    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
-    bezDzokera: true,
-    pitanja: [{ tip: 'pivo', trajanje: 75 }]
-  },
-  {
     naziv: 'Hrana, piće i pub',
     pitanja: [
       {"p": "Koji začin je najskuplji na svijetu po kilogramu?", "o": "Šafran", "prihvati": ["šafran", "safran", "saffron"]},
@@ -86,53 +96,13 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Igre',
-    opis: 'Moj broj, Spojnice, Sef i Asocijacije — igraju se na telefonu, bodovi se računaju sami.',
+    naziv: "Igre 2",
+    opis: "Drugi set igara iz Slagalice: Moj broj, Spojnice, Asocijacija i Sef — igraju se na telefonu, bodovi se računaju sami.",
     pitanja: [
-      {
-        tip: 'mojbroj', cilj: 834, brojevi: [4, 4, 9, 1, 20, 50],
-        rjesenje: '50 + 4 × (20 × (9 + 1) − 4)', bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: 'Spoji hemijski element i simbol', bodPoParu: 0.5, trajanje: 60,
-        parovi: [['Zlato', 'Au'], ['Srebro', 'Ag'], ['Olovo', 'Pb'], ['Kalaj', 'Sn'],
-          ['Živa', 'Hg'], ['Volfram', 'W'], ['Gvožđe', 'Fe'], ['Antimon', 'Sb']]
-      },
-      {
-        tip: 'sef', sifra: [1, 3, 0, 4], trajanje: 90
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ['Postolje', 'Lenta', 'Odlikovanje', 'Olimpijada'], rjesenje: 'Medalja', prihvati: ['medalja', 'medalje'] },
-          { polja: ['Subota', 'Temperatura', 'Kalifornija', 'Drhtavica'], rjesenje: 'Groznica', prihvati: ['groznica', 'zlatna groznica'] },
-          { polja: ['Frigija', 'Dionis', 'Uši', 'Dodir'], rjesenje: 'Midas', prihvati: ['midas', 'kralj midas'] },
-          { polja: ['Pedeset', 'Kum', 'Šator', 'Muzika'], rjesenje: 'Svadba', prihvati: ['svadba', 'pir', 'vjenčanje', 'venčanje', 'zlatna svadba'] }
-        ],
-        konacno: 'Zlato', prihvatiKonacno: ['zlato', 'zlatno', 'zlatna', 'zlatan']
-      },
-      {
-        tip: 'mojbroj', cilj: 196, brojevi: [2, 9, 2, 7, 10, 25],
-        rjesenje: '(2 × 7) × (25 − (2 + 9))', bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: 'Spoji sliku i slikara', bodPoParu: 0.5, trajanje: 60,
-        parovi: [['Krik', 'Munk'], ['Postojanost pamćenja', 'Dali'], ['Gernika', 'Pikaso'], ['Rođenje Venere', 'Botičeli'],
-          ['Noćna straža', 'Rembrant'], ['Djevojka s bisernom minđušom', 'Vermer'], ['Poljubac', 'Klimt'], ['Lokvanji', 'Mone']]
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ['Strune', 'Gudalo', 'Paganini', 'Vrat'], rjesenje: 'Violina', prihvati: ['violina', 'violinski', 'violine'] },
-          { polja: ['Revolucija', 'Poljubac', 'Krompirići', 'Legija'], rjesenje: 'Francuska', prihvati: ['francuska', 'francuski', 'francuz'] },
-          { polja: ['Zidine', 'Kapija', 'Trg', 'Opština'], rjesenje: 'Grad', prihvati: ['grad', 'gradski'] },
-          { polja: ['Rame', 'Prelom', 'Skelet', 'Pas'], rjesenje: 'Kost', prihvati: ['kost', 'kosti', 'ključna kost'] }
-        ],
-        konacno: 'Ključ', prihvatiKonacno: ['ključ', 'kljuc', 'ključevi']
-      },
-      {
-        tip: 'sef', sifra: [5, 5, 2, 1], trajanje: 90
-      }
+      {"tip": "mojbroj", "cilj": 196, "brojevi": [2, 9, 2, 7, 10, 25], "rjesenje": "(2 × 7) × (25 − (2 + 9))", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji sliku i slikara", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Krik", "Munk"], ["Postojanost pamćenja", "Dali"], ["Gernika", "Pikaso"], ["Rođenje Venere", "Botičeli"], ["Noćna straža", "Rembrant"], ["Djevojka s bisernom minđušom", "Vermer"], ["Poljubac", "Klimt"], ["Lokvanji", "Mone"]]},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Strune", "Gudalo", "Paganini", "Vrat"], "rjesenje": "Violina", "prihvati": ["violina", "violinski", "violine"]}, {"polja": ["Revolucija", "Poljubac", "Krompirići", "Legija"], "rjesenje": "Francuska", "prihvati": ["francuska", "francuski", "francuz"]}, {"polja": ["Zidine", "Kapija", "Trg", "Opština"], "rjesenje": "Grad", "prihvati": ["grad", "gradski"]}, {"polja": ["Rame", "Prelom", "Skelet", "Pas"], "rjesenje": "Kost", "prihvati": ["kost", "kosti", "ključna kost"]}], "konacno": "Ključ", "prihvatiKonacno": ["ključ", "kljuc", "ključevi"]},
+      {"tip": "sef", "sifra": [5, 5, 2, 1], "trajanje": 90}
     ]
   },
   {
