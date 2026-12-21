@@ -107,7 +107,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Runda veza',
-    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 2 boda.',
+    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
       { p: 'Kakav nadimak je imao engleski kralj Ričard I?', o: 'Lavlje Srce', prihvati: ['lavlje srce', 'lavljeg srca', 'lionheart'] },
       { p: 'Kako se zove film Mela Gibsona iz 1995. o Vilijamu Volasu?', o: 'Hrabro srce', prihvati: ['hrabro srce', 'braveheart'] },
@@ -123,7 +123,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Finale',
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       { p: 'Koja je jedina država čija zastava nije pravougaonog oblika?', o: 'Nepal', prihvati: ['nepal'], bodovi: 2 },

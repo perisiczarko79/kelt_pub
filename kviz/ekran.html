@@ -230,7 +230,7 @@ function crtaj() {
         <div class="podnaslov">${s.dzokerDozvoljen ? '🃏 Sad je trenutak da igrate džoker na telefonu' : 'Džoker ne važi u ovoj rundi'}</div>`);
     case 'pitanje': {
       const n = Object.keys(odgovoriTek).length;
-      const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${s.bodovi > 1 && !s.tip ? ` · ${s.bodovi} boda` : ''}</span>
+      const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${s.bodovi > 2 && !s.tip ? ` · ${s.bodovi} boda` : ''}${s.bonusBrzine ? ' · ⚡ bonus za brzinu' : ''}</span>
         <span class="sat" id="sat"></span></div>`;
       const traka = '<div class="traka-vremena" id="traka"><div></div></div>';
       let tijelo;
@@ -273,7 +273,8 @@ function crtaj() {
         <div class="podnaslov">Bodove osvojilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
       return postavi(meta + `<div class="pitanje" style="font-size:2.2em">${esc(s.tekst)}</div>
         <div class="odgovor">${esc(s.odgovor)}</div>${s.objasnjenje ? `<div class="objasnjenje">ℹ️ ${esc(s.objasnjenje)}</div>` : ''}
-        <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
+        <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>
+        ${(s.brzi || []).length ? `<div class="podnaslov" style="color:var(--krem)">⚡ Najbrži: ${s.brzi.map((x) => `<b class="zlatno">${esc(x.ime)}</b> +${fmt(x.bonus)} <span class="sivo">(${String(x.sek).replace('.', ',')} s)</span>`).join(' · ')}</div>` : ''}`);
     }
     case 'poredak': {
       const max = Math.max(1, ...poredak.map((x) => x.bodovi));

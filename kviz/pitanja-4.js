@@ -107,7 +107,7 @@ export const RUNDE = [
   },
   {
     naziv: "Runda veza",
-    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 2 boda.',
+    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
       {"p": "Kako se zove trg u Moskvi pored Kremlja?", "o": "Crveni trg", "prihvati": ["crveni trg", "krasnaja ploščad"]},
       {"p": "Koju djevojčicu u bajci prevari vuk?", "o": "Crvenkapa", "prihvati": ["crvenkapa", "crvenkapica"]},
@@ -123,7 +123,7 @@ export const RUNDE = [
   },
   {
     naziv: "Finale",
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       {"p": "U kojoj državi je Ramsar, grad po kom je nazvana konvencija o zaštiti močvara?", "o": "Iran", "objasnjenje": "Konvencija je potpisana 1971. na obali Kaspijskog jezera.", "prihvati": ["iran", "persija"], "bodovi": 2},

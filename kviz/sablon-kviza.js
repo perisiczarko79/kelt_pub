@@ -17,7 +17,7 @@
 //   ne: ['…']                    — česti pogrešni odgovori koji liče na tačan
 //   raspon: [od, do]             — broj koji se priznaje ako je između
 //   dijelovi: [['a'], ['b']]     — odgovor iz više dijelova (sve = 1, jedan manje = 0,5)
-//   bodovi: 2                    — koliko nosi (inače 1)
+//   bodovi: 2                    — dvostruko pitanje (inače 1); sistem sve množi sa 2 (MNOZILAC), pa ekipe vide 4 odnosno 2 boda
 //   objasnjenje: '…'             — kratko objašnjenje ispod tačnog odgovora
 //
 // IGRE:
@@ -168,7 +168,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Finale',
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       { p: '', o: '', bodovi: 2 },

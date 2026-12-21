@@ -204,6 +204,12 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// bonus za brzinu na pitanju iz oblasti (stanje.brzi upisuje panel kad prikaže odgovor)
+function brziMoj(s) {
+  const i = (s.brzi || []).findIndex((x) => x.id === ekipaId);
+  if (i < 0) return '';
+  return `<br><b class="zlatno">⚡ +${fmt(s.brzi[i].bonus)} za brzinu</b> <span class="sivo mali">(${i + 1}. tačan, ${String(s.brzi[i].sek).replace('.', ',')} s)</span>`;
+}
 function zavrsio() {
   if (stanje && stanje.tip === 'asocijacija') return !!tabla.rijeseno.konacno;
   if (stanje && stanje.tip === 'sef') return !!tabla.rijeseno.sef || sefRedovi().length >= SEF_POKUSAJA;
@@ -361,7 +367,7 @@ function prikazi() {
         ${rjesenjeHtml(s)}
         <div class="rezultat">${ikona}</div>
         <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
-        <span class="zlatno"><b>+${fmt(b)}</b> ${b === 1 ? 'bod' : 'bodova'}${mojDzoker === s.r && b > 0 ? ' (×2 džoker)' : ''}</span></p>`);
+        <span class="zlatno"><b>+${fmt(b)}</b> ${b === 1 ? 'bod' : b > 1 && b < 5 ? 'boda' : 'bodova'}${mojDzoker === s.r && b > 0 ? ' (×2 džoker)' : ''}</span>${brziMoj(s)}</p>`);
     }
 
     case 'poredak': {
@@ -433,7 +439,7 @@ function prikaziTekst(glava) {
   postaviHtml(glava + `<form id="forma" data-aktivno autocomplete="off">
     <input type="text" id="unos" maxlength="100" placeholder="Vaš odgovor" enterkeyhint="send">
     <button class="puno" type="submit">Pošalji odgovor</button>
-    <p class="sivo mali" style="margin:0">Šalje se samo jednom — provjerite prije slanja.</p></form>`);
+    <p class="sivo mali" style="margin:0">Šalje se samo jednom — provjerite prije slanja.${stanje && stanje.bonusBrzine ? '<br>⚡ Prva tri tačna odgovora dobijaju bonus +1,5 · +1 · +0,5' : ''}</p></form>`);
   const f = document.getElementById('forma');
   f.onsubmit = async (e) => {
     e.preventDefault();

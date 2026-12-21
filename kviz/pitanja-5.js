@@ -107,7 +107,7 @@ export const RUNDE = [
   },
   {
     naziv: "Runda veza",
-    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 2 boda.',
+    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
       {"p": "Kako se zove rezidencija američkog predsjednika?", "o": "Bijela kuća", "prihvati": ["bijela kuća", "bela kuća", "bijela kuca", "white house"]},
       {"p": "Koje povrće raste u glavicama sa čenovima?", "o": "Bijeli luk", "prihvati": ["bijeli luk", "beli luk", "bijeli", "češnjak", "luk"]},
@@ -123,7 +123,7 @@ export const RUNDE = [
   },
   {
     naziv: "Finale",
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       {"p": "U kojoj državi je Liepaja, evropska prijestonica kulture 2027?", "o": "Letonija", "objasnjenje": "Liepaja je prijestonica kulture zajedno s portugalskom Evorom.", "prihvati": ["letonija", "latvija", "latvia"], "bodovi": 2},
