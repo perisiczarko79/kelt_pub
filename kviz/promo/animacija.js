@@ -71,6 +71,7 @@ const HTML = `<div class="pz" id="pz">
       <img id="pLogo" src="logo-kelt.png" alt="Kelt Pub" style="width:820px">
       <div class="big" id="pKviz" style="font-size:300px;margin-top:20px">KVIZ</div>
       <div class="big zl" id="pVece" style="font-size:140px">VEČE</div>
+      <div id="pDatum" style="margin-top:30px;font-size:60px;font-weight:800;background:#e2b54a;color:#0b2318;padding:16px 44px;border-radius:99px">Subota, 26. decembar · 20h</div>
     </div>
   </div>
   ${TEL.map((_, i) => telHtml(i)).join('')}
@@ -123,7 +124,7 @@ const HTML = `<div class="pz" id="pz">
     <div style="display:flex;flex-direction:column;align-items:flex-start;text-align:left">
       <div id="pC0" style="font-size:60px;font-weight:800;color:#e2b54a;margin-bottom:30px">Ovakav kviz još niste igrali — dođite!</div>
       <div class="big" id="pC1" style="font-size:190px">Skupi<br><span class="zl">ekipu!</span></div>
-      <div id="pC5" style="margin-top:70px;font-size:56px;font-weight:800;color:#0b2318;background:#e2b54a;padding:26px 54px;border-radius:99px">Kviz uskoro počinje</div>
+      <div id="pC5" style="margin-top:70px;font-size:56px;font-weight:800;color:#0b2318;background:#e2b54a;padding:26px 54px;border-radius:99px">Subota, 26. decembar · 20h</div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center">
       <img id="pC2" src="logo-krigla.png" alt="" style="height:380px">
@@ -165,6 +166,7 @@ function napravi() {
     $('pKrigla').style.transform = `scale(${.4 + .6 * back(lin(t, .05, .7))})`;
     $('pLogo').style.opacity = lin(t, .4, .9);
     const k = lin(t, 1.0, 1.35); $('pKviz').style.opacity = k; $('pKviz').style.transform = `scale(${2.2 - 1.2 * eo(k)})`;
+    const d1 = lin(t, 1.9, 2.3); $('pDatum').style.opacity = d1; $('pDatum').style.transform = `scale(${.5 + .5 * back(d1)})`;
     const v = lin(t, 1.4, 1.8); $('pVece').style.opacity = v; $('pVece').style.transform = `translateY(${60 * (1 - eo(v))}px)`;
     // scene s telefonom: pravi ekrani aplikacije, smjenjuju se kao kad ekipa igra
     TEL.forEach(([a, b], i) => {
