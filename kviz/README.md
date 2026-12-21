@@ -125,7 +125,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 
 ## Početak igre i TV prije početka
 - Panel: kad nema aktivne igre (i na kraju igre) voditelj bira kviz sa spiska — uz svaki piše koje teme ima i kad je zadnji put igran (iz arhive); predložen je onaj koji se najduže nije igrao. „Pokreni Kviz N“ pravi novu igru s tim setom i panel se sam prebaci na njega.
-- TV: dok nema aktivne igre, vrti se reklama — gotov video `promo/promo.mp4` (1920×1080, 73 s, u krug, bez zvuka; `promo.js`). Video ide glatko i na slabijim TV pregledačima. Izvor videa je animacija `promo/animacija.js` (stranica `promo-snimi.html?kadar=N` + snimanje kadar po kadar); ekrani telefona u njoj su pravi snimci aplikacije (`promo/*.jpg`) odigrani na izmišljenom setu `promo/pitanja-promo.js`. `promo/qr.svg` je ukrasni uzorak, ne pravi QR — pravi QR se pokazuje samo na TV-u tokom igre.
+- TV: dok nema aktivne igre, vrti se reklama — gotov video `promo/promo.mp4` (1920×1080, oko 80 s, u krug, bez zvuka; `promo.js`). Video ide glatko i na slabijim TV pregledačima. Izvor videa je animacija `promo/animacija.js` (stranica `promo-snimi.html?kadar=N` + snimanje kadar po kadar); ekrani telefona u njoj su pravi snimci aplikacije (`promo/*.jpg`) odigrani na izmišljenom setu `promo/pitanja-promo.js`. `promo/qr.svg` je ukrasni uzorak, ne pravi QR — pravi QR se pokazuje samo na TV-u tokom igre.
 - Panel: „Završi igru — TV vrti reklamu“ (na kraju igre, i u Podešavanjima) arhivira igru i ugasi aktivnu igru, pa TV prelazi na reklamu. „Ili odmah sljedeća igra“ pokreće novu igru i TV odmah pokaže QR.
 
 ## Primjedbe testnih igrača (21.12.)
