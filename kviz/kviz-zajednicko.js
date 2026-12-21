@@ -477,6 +477,21 @@ export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne po
 export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · pola boda po tačnom paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';
 
 // ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
+// pauza između rundi: koliko traje i šta ide u traci na TV-u
+export const PAUZA_MIN = 5;
+export const PAUZA_SALE = [
+  'Pauza za pivo — šank je otvoren, konobari na pozicije!',
+  'Ko nije naručio, sad je trenutak. Ko jeste — vrijeme je za još jedno.',
+  'Prijave novih ekipa su zatvorene, ali prijave novih tura su otvorene.',
+  'Telefon ostaje na stolu. Guglanje u toaletu se ne računa kao pauza. 😉',
+  'Džoker duplira bodove, ne i pivo. Za to postoji šank.',
+  'Ako vas je neko zvao — ovo je vaših pet minuta da smislite gdje ste.',
+  'Poredak se u pauzi ne mijenja. Žeđ se mijenja.',
+  'Naučno dokazano: svako pivo diže znanje za pola boda. Niko nije provjeravao.',
+  'Zadnja ekipa na tabeli tradicionalno časti. Mi samo kažemo…',
+  'Pet minuta za pivo, cigaretu ili svađu oko prošlog odgovora.'
+];
+
 export const PRAVILA_KRATKO = [
   '📱 Jedan telefon po ekipi, od početka do kraja — prijave se zatvaraju kad kviz počne',
   '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',

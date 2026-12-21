@@ -143,3 +143,11 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 
 ## Stranica za goste: upoznaj.html
 - https://kelt-pub.vercel.app/kviz/upoznaj.html — link za reklamu (story): kako izgleda veče, 10 rundi, bodovanje, česta pitanja i proba svih igara (pitanje, Moj broj, spojnice, asocijacija, sef, točenje piva). Radi bez Firebasea, ništa ne čuva. Koristi pitanja iz Kviza 1 (probni, javni) i `pravilaHtml()`, pa su pravila uvijek ista kao u igri. Nigdje nema pravog QR koda.
+
+## Pauza između rundi
+Poslije svake runde (osim zadnje), na ekranu poretka voditelj ima dugme **☕ Pauza 5 min**.
+- TV vrti promotivni video, a ispod je traka „PAUZA · nastavljamo za m:ss“ i šale koje klize (`PAUZA_SALE` u `kviz-zajednicko.js`).
+- Telefoni pokazuju odbrojavanje iznad poretka.
+- Panel: **+5 min** produžava, **Prekini pauzu** vraća TV na poredak; najava sljedeće runde sama završava pauzu.
+- Kad odbrojavanje dođe do nule, TV piše „Vraćajte se za stolove — nastavljamo!“ i čeka voditelja.
+- Trajanje: `PAUZA_MIN` u `kviz-zajednicko.js`. Upisuje se samo `stanje/pauzaDo` (pravila baze se ne mijenjaju).

@@ -136,7 +136,7 @@
 </script>
 <script type="module">
 document.body.setAttribute('data-ok', '1');
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet, PAUZA_MIN } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { nadjiSetove } from './setovi.js';
@@ -552,6 +552,7 @@ async function start() {
   // automatsko zatvaranje kad istekne vrijeme
   setInterval(() => {
     if (document.hidden) return;
+    if (stanje && stanje.pauzaDo) { const el = $('pauzaSat'); if (el) el.textContent = fmtSek(Math.max(0, Math.ceil((stanje.pauzaDo - db.sad()) / 1000))); }
     if (stanje && stanje.faza === 'pitanje') {
       const ost = stanje.kraj - db.sad();
       const el = $('sat'); if (el) el.textContent = fmtSek(Math.max(0, Math.ceil(ost / 1000)));
@@ -702,9 +703,20 @@ async function start() {
       if (s.q < RUNDE[s.r].pitanja.length - 1) glavno(`Sljedeće pitanje (${s.q + 2}/${s.brojPitanja})`, () => pokreni(s.r, s.q + 1));
       else glavno(`Prikaži poredak poslije runde ${s.r + 1}`, () => poredak(s.r));
     } else if (s.faza === 'poredak') {
-      el.innerHTML = `<h3>Poredak poslije runde ${s.r + 1}</h3><p class="sivo">Pauza je dobar trenutak za šank.</p>`;
+      if (s.pauzaDo) {
+        el.innerHTML = `<h3>☕ Pauza poslije runde ${s.r + 1}</h3>
+          <p>TV vrti reklamu i odbrojava: <b class="zlatno" id="pauzaSat">${fmtSek(Math.max(0, Math.ceil((s.pauzaDo - db.sad()) / 1000)))}</b></p>
+          <p class="sivo mali">Kad najaviš sljedeću rundu, pauza se sama završi.</p>`;
+      } else {
+        el.innerHTML = `<h3>Poredak poslije runde ${s.r + 1}</h3><p class="sivo">Pauza je dobar trenutak za šank.</p>`;
+      }
       if (s.r < zadnjaRunda) glavno(`Najavi rundu ${s.r + 2}: ${RUNDE[s.r + 1].naziv}`, () => najavi(s.r + 1));
       else glavno('Proglasi pobjednika', kraj);
+      if (s.r < zadnjaRunda && !s.pauzaDo) sporedno(`☕ Pauza ${PAUZA_MIN} min`, () => db.azuriraj(P.stanje(igraId), { pauzaDo: db.sad() + PAUZA_MIN * 60000 }));
+      if (s.pauzaDo) {
+        sporedno('+5 min', () => db.azuriraj(P.stanje(igraId), { pauzaDo: Math.max(s.pauzaDo, db.sad()) + 5 * 60000 }));
+        sporedno('Prekini pauzu (TV na poredak)', () => db.azuriraj(P.stanje(igraId), { pauzaDo: null }));
+      }
     } else if (s.faza === 'kraj') {
       el.innerHTML = '<h3>Kraj</h3><p>Pobjednik je na ekranu. Rezultat je sačuvan u arhivi.</p>';
       glavno('Završi igru — TV vrti reklamu', zavrsiIgru);
