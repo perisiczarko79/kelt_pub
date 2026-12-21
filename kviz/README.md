@@ -133,3 +133,9 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Sef: zeleni krug = pravo mjesto, žuti = simbol postoji na drugom mjestu.
 - Asocijacija: kad ekipa pogodi konačno, panel joj pošalje sva polja i rješenja neriješenih kolona (`polja/{pitanje}/{ekipa}/r0…r3`, samo prikaz, ne boduje se kao riješena kolona).
 - Redoslijed rundi u svim kvizovima: dvije oblasti → **Igre 1** (Moj broj, Spojnice, Sef, Asocijacija) → oblast → Natoči pivo → dvije oblasti → **Igre 2** → Runda veza → Finale (10 rundi).
+
+## Novi kviz (prazna ljuštura)
+- Logika je odvojena od pitanja. Novi kviz = kopija `sablon-kviza.js` sačuvana kao `pitanja-6.js` (pa `pitanja-7.js` …), popunjena pitanjima. `setovi.js` se ne mijenja: panel sam traži `pitanja.js`, `pitanja-2.js`, … dok ne nedostanu dva zaredom.
+- Dovoljno je `p` i `o`: bez spiska `prihvati` sistem priznaje sam odgovor (i dio u zagradi i bez nje, i dijelove razdvojene sa /), uz uobičajenu toleranciju (velika slova, kvačice, ćirilica, padeži, sitne greške).
+- Panel svaki kviz sam provjeri (`provjeriSet` u `kviz-zajednicko.js`): prazna pitanja i odgovori, Moj broj (6 brojeva, da li se cilj zaista može dobiti, da li prikazano rješenje daje cilj), spojnice (parovi, ponavljanja), asocijacija (4×4, rješenja), sef (4 broja 0–5), ponovljena pitanja, odgovor koji se ne bi priznao sam sebi, greška u pisanju fajla. Kviz s greškom se vidi u izboru sa „⚠“ i spiskom grešaka i ne može se pokrenuti; napomene ne blokiraju.
+- Reklama: za nove snimke ekrana privremeno kopiraj `promo/pitanja-promo.js` kao sljedeći `pitanja-N.js`, pa ga obriši.
