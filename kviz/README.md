@@ -125,7 +125,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 
 ## Početak igre i TV prije početka
 - Panel: kad nema aktivne igre (i na kraju igre) voditelj bira kviz sa spiska — uz svaki piše koje teme ima i kad je zadnji put igran (iz arhive); predložen je onaj koji se najduže nije igrao. „Pokreni Kviz N“ pravi novu igru s tim setom i panel se sam prebaci na njega.
-- TV: dok nema aktivne igre, vrti se reklama — gotov video `promo/promo.mp4` (1920×1080, 73 s, u krug, bez zvuka; `promo.js`). Video ide glatko i na slabijim TV pregledačima. Izvor videa je animacija `promo/animacija.js` (stranica `promo-snimi.html?kadar=N` + snimanje kadar po kadar); ekrani telefona u njoj su pravi snimci aplikacije (`promo/*.jpg`) odigrani na izmišljenom setu `promo/pitanja-promo.js`. QR u videu (`promo/qr.svg`) vodi na igra.html.
+- TV: dok nema aktivne igre, vrti se reklama — gotov video `promo/promo.mp4` (1920×1080, 73 s, u krug, bez zvuka; `promo.js`). Video ide glatko i na slabijim TV pregledačima. Izvor videa je animacija `promo/animacija.js` (stranica `promo-snimi.html?kadar=N` + snimanje kadar po kadar); ekrani telefona u njoj su pravi snimci aplikacije (`promo/*.jpg`) odigrani na izmišljenom setu `promo/pitanja-promo.js`. `promo/qr.svg` je ukrasni uzorak, ne pravi QR — pravi QR se pokazuje samo na TV-u tokom igre.
 - Panel: „Završi igru — TV vrti reklamu“ (na kraju igre, i u Podešavanjima) arhivira igru i ugasi aktivnu igru, pa TV prelazi na reklamu. „Ili odmah sljedeća igra“ pokreće novu igru i TV odmah pokaže QR.
 
 ## Primjedbe testnih igrača (21.12.)
@@ -139,3 +139,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Dovoljno je `p` i `o`: bez spiska `prihvati` sistem priznaje sam odgovor (i dio u zagradi i bez nje, i dijelove razdvojene sa /), uz uobičajenu toleranciju (velika slova, kvačice, ćirilica, padeži, sitne greške).
 - Panel svaki kviz sam provjeri (`provjeriSet` u `kviz-zajednicko.js`): prazna pitanja i odgovori, Moj broj (6 brojeva, da li se cilj zaista može dobiti, da li prikazano rješenje daje cilj), spojnice (parovi, ponavljanja), asocijacija (4×4, rješenja), sef (4 broja 0–5), ponovljena pitanja, odgovor koji se ne bi priznao sam sebi, greška u pisanju fajla. Kviz s greškom se vidi u izboru sa „⚠“ i spiskom grešaka i ne može se pokrenuti; napomene ne blokiraju.
 - Reklama: za nove snimke ekrana privremeno kopiraj `promo/pitanja-promo.js` kao sljedeći `pitanja-N.js`, pa ga obriši.
+
+
+## Stranica za goste: upoznaj.html
+- https://kelt-pub.vercel.app/kviz/upoznaj.html — link za reklamu (story): kako izgleda veče, 10 rundi, bodovanje, česta pitanja i proba svih igara (pitanje, Moj broj, spojnice, asocijacija, sef, točenje piva). Radi bez Firebasea, ništa ne čuva. Koristi pitanja iz Kviza 1 (probni, javni) i `pravilaHtml()`, pa su pravila uvijek ista kao u igri. Nigdje nema pravog QR koda.
