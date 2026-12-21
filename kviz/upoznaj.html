@@ -194,7 +194,7 @@
     <div class="koraci">
       <div class="korak"><div class="ik">👥</div><div><b>Skupi ekipu</b><p>Društvo za jedan sto, jedno ime ekipe i jedan telefon — on je vaša tabla za cijelo veče.</p></div></div>
       <div class="korak"><div class="ik">📱</div><div><b>Skeniraj kod sa TV-a i prijavi se</b><p>Kad kviz krene, kod je na velikom ekranu u pubu. Upišete ime ekipe i to je to — ekran telefona se sam neće gasiti.</p></div></div>
-      <div class="korak"><div class="ik">⏱️</div><div><b>Odgovaraj brže od drugih</b><p>Pitanje stigne na telefon i na TV, imate 30 sekundi. Kucate odgovor — sitne greške u kucanju se priznaju. U igrama brzina donosi bonus bodove.</p></div></div>
+      <div class="korak"><div class="ik">⏱️</div><div><b>Odgovaraj brže od drugih</b><p>Pitanje stigne na telefon i na TV, imate 30 sekundi. Kucate odgovor — sitne greške u kucanju se priznaju. Prve tri ekipe koje tačno odgovore dobijaju bonus za brzinu.</p></div></div>
       <div class="korak"><div class="ik">🏆</div><div><b>Gledaj poredak uživo</b><p>Bodovi se računaju sami i stižu na TV poslije svake runde. Na kraju — pobjednik večeri i slava za stolom.</p></div></div>
     </div>
   </section>
@@ -212,7 +212,7 @@
       <li><i>7</i><div>Oblast pitanja</div></li>
       <li class="igre"><i>8</i><div><b>Igre iz Slagalice</b><small>Drugi set — revanš</small></div></li>
       <li><i>9</i><div>Runda veza<small>Devet odgovora krije jednu vezu — ko je prvi vidi?</small></div></li>
-      <li><i>10</i><div>Finale<small>Svako pitanje 2 boda — tu se okreću poreci</small></div></li>
+      <li><i>10</i><div>Finale<small>Svako pitanje 4 boda — tu se okreću poreci</small></div></li>
     </ol>
   </section>
 
@@ -243,21 +243,22 @@
     <h2 class="nas">Kako se <span>boduje</span></h2>
     <p class="uvod">Ne morate ništa računati — aplikacija sama sabira bodove, a poredak se vidi na TV-u poslije svake runde.</p>
     <div class="bod-mreza">
-      <div class="bod"><b>1</b><span>bod za svaki tačan odgovor</span></div>
-      <div class="bod"><b>½</b><span>boda kad pitanje traži dvije stvari, a vi pogodite jednu</span></div>
-      <div class="bod"><b>2</b><span>boda nosi svako pitanje u finalu i zadnje pitanje runde veze</span></div>
+      <div class="bod"><b>2</b><span>boda za svaki tačan odgovor</span></div>
+      <div class="bod"><b>1</b><span>bod kad pitanje traži dvije stvari, a vi pogodite jednu</span></div>
+      <div class="bod"><b>4</b><span>boda nosi svako pitanje u finalu i zadnje pitanje runde veze</span></div>
       <div class="bod"><b>0</b><span>za netačan odgovor — ništa se ne oduzima</span></div>
+      <div class="bod" style="grid-column:1/-1"><b>⚡ +1,5 · +1 · +0,5</b><span>bonus za brzinu: dobijaju ga prve tri ekipe koje tačno odgovore, mjereno do desetinke sekunde (ne važi u rundi veza i finalu)</span></div>
     </div>
 
-    <div class="istaknuto" style="margin-top:12px"><b>🃏 Džoker — duplirajte rundu</b><br><span class="sivo">Svaka ekipa ima <b>jedan</b> džoker za cijelo veče. Kad voditelj najavi rundu, a vi mislite da vam ta tema leži — pritisnete „Igraj džoker“ i svi bodovi iz te runde se <b>dupliraju</b>. Mora se odlučiti prije prvog pitanja runde. Ne važi u finalu i na točenju piva.</span></div>
+    <div class="istaknuto" style="margin-top:12px"><b>🃏 Džoker — duplirajte rundu</b><br><span class="sivo">Svaka ekipa ima <b>jedan</b> džoker za cijelo veče. Kad voditelj najavi rundu, a vi mislite da vam ta tema leži — pritisnete „Igraj džoker“ i bodovi iz te runde se <b>dupliraju</b> (bonus za brzinu ostaje isti). Mora se odlučiti prije prvog pitanja runde. Ne važi u finalu i na točenju piva.</span></div>
 
     <h3 class="podnas">Bodovi u igrama iz Slagalice</h3>
-    <p class="sivo mali" style="margin-top:0">U igrama se nagrađuje i <b>brzina</b>: od ekipa koje urade tačno, najbrža dobija <b>+2</b>, druga <b>+1</b>, treća <b>+½</b> boda.</p>
+    <p class="sivo mali" style="margin-top:0">U igrama se nagrađuje i <b>brzina</b>: od ekipa koje urade tačno, najbrža dobija <b>+4</b>, druga <b>+2</b>, treća <b>+1</b> bod.</p>
     <div class="igre-bod">
-      <div><b>🔢 Moj broj</b><p>Tačan traženi broj — <b>2 boda</b>. Ako ga niko ne pogodi, ekipa koja je bila <b>najbliža</b> dobija <b>1 bod</b>.</p></div>
-      <div><b>🔗 Spojnice</b><p>Svaki tačno spojen par — <b>½ boda</b> (8 parova = do 4 boda). Svaki pojam ima <b>jedan pokušaj</b>: zeleno je tačno, crveno nije.</p></div>
-      <div><b>🧩 Asocijacija</b><p>Riješena kolona — <b>1 bod</b> (½ ako ste otvorili 3 ili 4 polja te kolone). Konačno rješenje — <b>2 boda</b> ako ste otvorili do 6 polja, <b>1½</b> do 10, inače <b>1</b>, plus <b>1 bod za svaku kolonu koju niste riješili</b>. Pogrešan odgovor zaključa tablu na 5 sekundi.</p></div>
-      <div><b>🔐 Otključaj sef</b><p>Otključate u 1.–3. pokušaju — <b>3 boda</b>, u 4. ili 5. — <b>2</b>, u šestom — <b>1</b>. Zeleni krug: simbol na pravom mjestu, žuti: simbol postoji, ali je na drugom mjestu.</p></div>
+      <div><b>🔢 Moj broj</b><p>Tačan traženi broj — <b>4 boda</b>. Ako ga niko ne pogodi, ekipa koja je bila <b>najbliža</b> dobija <b>2 boda</b>.</p></div>
+      <div><b>🔗 Spojnice</b><p>Svaki tačno spojen par — <b>1 bod</b> (8 parova = do 8 bodova). Svaki pojam ima <b>jedan pokušaj</b>: zeleno je tačno, crveno nije.</p></div>
+      <div><b>🧩 Asocijacija</b><p>Riješena kolona — <b>2 boda</b> (1 ako ste otvorili 3 ili 4 polja te kolone). Konačno rješenje — <b>4 boda</b> ako ste otvorili do 6 polja, <b>3</b> do 10, inače <b>2</b>, plus <b>2 boda za svaku kolonu koju niste riješili</b>. Pogrešan odgovor zaključa tablu na 5 sekundi.</p></div>
+      <div><b>🔐 Otključaj sef</b><p>Otključate u 1.–3. pokušaju — <b>6 bodova</b>, u 4. ili 5. — <b>4</b>, u šestom — <b>2</b>. Zeleni krug: simbol na pravom mjestu, žuti: simbol postoji, ali je na drugom mjestu.</p></div>
       <div><b>🍺 Natoči pivo</b><p>Ne donosi bodove u kvizu, ali najbolje natočeno pivo donosi <b>turu za cijeli sto na račun kuće</b>. Toči se samo jednom.</p></div>
     </div>
 
@@ -334,7 +335,7 @@ function pokreniPitanje() {
     clearInterval(sat);
     const b = tekst ? ocijeni(tekst, q) : 0;
     $i.innerHTML = `<div class="pitanje-tekst">${esc(q.p)}</div>
-      <div class="rez ${b ? 'dobro' : 'lose'}">${b === 1 ? '✅ Tačno! +1 bod' : b ? '✳️ Djelimično tačno: +½ boda' : tekst ? '❌ Netačno' : '⏰ Isteklo vrijeme'}
+      <div class="rez ${b ? 'dobro' : 'lose'}">${b === 1 ? '✅ Tačno! +2 boda (najbrži dobijaju i bonus za brzinu)' : b ? '✳️ Djelimično tačno: +1 bod' : tekst ? '❌ Netačno' : '⏰ Isteklo vrijeme'}
       ${tekst ? `<br><span class="sivo">Vaš odgovor: ${esc(tekst)}</span>` : ''}<b class="v">Tačan odgovor: ${esc(q.o)}</b>
       ${q.objasnjenje ? `<span class="sivo mali">${esc(q.objasnjenje)}</span>` : ''}</div>`;
     ponovo(() => { pIdx++; pokreniPitanje(); }, 'Sljedeće pitanje →');
@@ -361,7 +362,7 @@ function pokreniMojBroj() {
     const r = izracunaj(izraz, Q.brojevi);
     const isk = new Set(mb.tok.filter((t) => t.b != null).map((t) => t.b));
     const zadnjiBroj = mb.tok.length && mb.tok[mb.tok.length - 1].b != null;
-    $i.innerHTML = `<p class="opis-igre">Od ponuđenih brojeva i računskih znakova složite traženi broj (svaki broj najviše jednom). Tačan broj: 2 boda, a najbrži dobijaju bonus.</p>
+    $i.innerHTML = `<p class="opis-igre">Od ponuđenih brojeva i računskih znakova složite traženi broj (svaki broj najviše jednom). Tačan broj: 4 boda, a najbrži dobijaju bonus.</p>
       <div class="mb sl"><div class="mb-cilj-k"><small>TRAŽENI BROJ</small><div class="mb-cilj">${Q.cilj}</div></div>
       <div class="mb-brojevi">${Q.brojevi.map((n, i) => `<button class="sl-p ${isk.has(i) ? 'iskor' : ''}" data-b="${i}" ${isk.has(i) || zadnjiBroj ? 'disabled' : ''}>${n}</button>`).join('')}</div>
       <div class="mb-op">${['+', '-', '×', '÷', '(', ')'].map((o) => `<button data-o="${o}">${o === '-' ? '−' : o}</button>`).join('')}<button data-x="n" aria-label="Obriši zadnje">⌫</button><button data-x="c" aria-label="Obriši sve">C</button></div>
@@ -373,7 +374,7 @@ function pokreniMojBroj() {
     $('mbS').onclick = () => {
       const raz = Math.abs(r.v - Q.cilj);
       $i.innerHTML = `<div class="mb sl"><div class="mb-cilj-k"><small>TRAŽENI BROJ</small><div class="mb-cilj">${Q.cilj}</div></div></div>
-        <div class="rez ${raz === 0 ? 'dobro' : 'lose'}">${raz === 0 ? '🎯 Pogođeno! 2 boda' : `Vaš rezultat: <b>${r.v}</b> — ${raz} od cilja. Ako niko ne pogodi, najbliži dobija 1 bod.`}
+        <div class="rez ${raz === 0 ? 'dobro' : 'lose'}">${raz === 0 ? '🎯 Pogođeno! 4 boda' : `Vaš rezultat: <b>${r.v}</b> — ${raz} od cilja. Ako niko ne pogodi, najbliži dobija 2 boda.`}
         <br><span class="sivo">Vaš izraz: ${esc(izraz)}</span><b class="v">Jedno rješenje: ${esc(Q.rjesenje)}</b></div>`;
       ponovo(pokreniMojBroj);
     };
@@ -391,7 +392,7 @@ function pokreniSpojnice() {
   const crtaj = () => {
     const zauzeto = new Set(Object.values(st.pok).filter((x) => x.ok).map((x) => x.d));
     const tacnih = Object.values(st.pok).filter((x) => x.ok).length, pokusano = Object.keys(st.pok).length;
-    $i.innerHTML = `<p class="opis-igre"><b>${esc(Q.naslov)}.</b> Dodirnite pojam lijevo, pa njegov par desno. Jedan pokušaj po pojmu — pola boda po tačnom paru.</p>
+    $i.innerHTML = `<p class="opis-igre"><b>${esc(Q.naslov)}.</b> Dodirnite pojam lijevo, pa njegov par desno. Jedan pokušaj po pojmu — 1 bod po tačnom paru.</p>
       <div class="sp sl"><div>${lijevo.map((l, i) => { const p = st.pok[i]; return `<button class="sp-l sl-p ${p ? (p.ok ? 'ok' : 'ne') : ''} ${st.sel === i ? 'sel' : ''}" data-l="${i}" ${p ? 'disabled' : ''}>${esc(l)}${p ? `<small>${p.ok ? '✓' : '✗'} ${esc(p.d)}</small>` : ''}</button>`; }).join('')}</div>
       <div>${desno.map((d) => `<button class="sp-d sl-p ${zauzeto.has(d) ? 'ok' : ''}" data-d="${esc(d)}" ${zauzeto.has(d) || st.sel == null ? 'disabled' : ''}>${esc(d)}</button>`).join('')}</div></div>
       <p class="centar"><b class="zlatno">${tacnih}</b> tačnih · pokušano ${pokusano}/${lijevo.length}</p>`;
@@ -402,7 +403,7 @@ function pokreniSpojnice() {
       if (Object.keys(st.pok).length === lijevo.length) {
         const r = document.createElement('div'); r.className = 'rez ' + (tacnih === lijevo.length ? 'dobro' : 'lose');
         const t = Object.values(st.pok).filter((x) => x.ok).length;
-        r.innerHTML = `${t === lijevo.length ? '🎉 Sve tačno!' : 'Gotovo!'} <b class="v">${t} od ${lijevo.length} = ${String(t * Q.bodPoParu).replace('.', ',')} bod${t * Q.bodPoParu === 1 ? '' : 'a'}</b>
+        r.innerHTML = `${t === lijevo.length ? '🎉 Sve tačno!' : 'Gotovo!'} <b class="v">${t} od ${lijevo.length} = ${t} ${t === 1 ? 'bod' : t > 1 && t < 5 ? 'boda' : 'bodova'}</b>
           <span class="sivo mali">Na kviz veče oni koji spoje sve tačno dobijaju i bonus za brzinu.</span>`;
         $i.append(r); ponovo(pokreniSpojnice);
       }
@@ -445,9 +446,9 @@ function pokreniAsoc() {
         st.rij[st.cilj] = true;
         if (st.cilj === 'konacno') {
           const nerij = [0, 1, 2, 3].filter((k) => !st.rij[`k${k}`]).length, n = st.otv.size;
-          const kol = [0, 1, 2, 3].filter((k) => st.rij[`k${k}`]).reduce((s, k) => s + ([0, 1, 2, 3].filter((r) => st.otv.has(`${k}-${r}`)).length <= 2 ? 1 : 0.5), 0);
-          const b = kol + (n <= 6 ? 2 : n <= 10 ? 1.5 : 1) + nerij;
-          st.poruka = `<div class="rez dobro">🏆 Konačno rješenje: <b class="v">${esc(Q.konacno)}</b>Otvorili ste ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'polje' : 'polja'} — ${String(b).replace('.', ',')} bodova (bez bonusa za brzinu). Neriješene kolone donose po 1 bod.</div>`;
+          const kol = [0, 1, 2, 3].filter((k) => st.rij[`k${k}`]).reduce((s, k) => s + ([0, 1, 2, 3].filter((r) => st.otv.has(`${k}-${r}`)).length <= 2 ? 2 : 1), 0);
+          const b = kol + (n <= 6 ? 4 : n <= 10 ? 3 : 2) + nerij * 2;
+          st.poruka = `<div class="rez dobro">🏆 Konačno rješenje: <b class="v">${esc(Q.konacno)}</b>Otvorili ste ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'polje' : 'polja'} — ${String(b).replace('.', ',')} bodova (bez bonusa za brzinu). Neriješene kolone donose po 2 boda.</div>`;
         } else { st.cilj = 'konacno'; st.poruka = '<div class="rez dobro">✅ Tačno! Kolona je otvorena.</div>'; }
       } else {
         st.kazna = Date.now() + PAUZA_ASOC;
@@ -478,7 +479,7 @@ function pokreniSef() {
     }
     $i.innerHTML = `<p class="opis-igre">Pogodite šifru od 4 simbola (mogu se ponavljati). 🟢 simbol na pravom mjestu · 🟡 simbol postoji, ali na drugom mjestu. Imate ${SEF_POKUSAJA} pokušaja.</p>
       <div class="sef">${redovi.join('')}</div>
-      ${gotovo ? `<div class="rez ${otkljucan ? 'dobro' : 'lose'}">${otkljucan ? `🔓 Sef otključan u ${st.redovi.length}. pokušaju! <b class="v">${st.redovi.length <= 3 ? 3 : st.redovi.length <= 5 ? 2 : 1} boda</b>` : '🔒 Sef je ostao zaključan.'}
+      ${gotovo ? `<div class="rez ${otkljucan ? 'dobro' : 'lose'}">${otkljucan ? `🔓 Sef otključan u ${st.redovi.length}. pokušaju! <b class="v">${st.redovi.length <= 3 ? '6 bodova' : st.redovi.length <= 5 ? '4 boda' : '2 boda'}</b>` : '🔒 Sef je ostao zaključan.'}
         <div class="sef-sifra" style="justify-content:flex-start;margin:8px 0 0">${Q.sifra.map((i) => `<span class="sl-simb">${SIMBOLI[i]}</span>`).join('')}</div></div>`
       : `<div class="sef-paleta">${SIMBOLI.map((x, i) => `<button class="sl-simb" data-s="${i}" aria-label="${SIMBOLI_IME[i]}">${x}</button>`).join('')}</div>
         <button class="puno" id="sp" ${st.unos.filter((x) => x != null).length === 4 ? '' : 'disabled'}>Probaj šifru</button>`}`;

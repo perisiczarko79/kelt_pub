@@ -107,7 +107,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Runda veza',
-    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 2 boda.',
+    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
       {"p": "Kako se zove Šekspirova drama o ostarjelom vladaru i njegove tri kćeri?", "o": "Kralj Lir", "prihvati": ["kralj lir", "king lear", "lir"]},
       {"p": "Kako se zove Diznijev crtani film o lavu Simbi?", "o": "Kralj lavova", "prihvati": ["kralj lavova", "lion king", "the lion king"]},
@@ -123,7 +123,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Finale',
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       {"p": "Kako se zove najmanja kost u ljudskom tijelu?", "o": "Uzengija (stremen)", "prihvati": ["uzengija", "stremen", "stapes", "stremenac"], "bodovi": 2},

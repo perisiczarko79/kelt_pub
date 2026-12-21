@@ -157,3 +157,10 @@ Kad ekipa tokom pitanja (prije slanja odgovora) napusti stranicu, iskoči crvena
 - u panelu: „⚠ Ekipa X je izašla iz aplikacije · runda · pitanje N“ (9 s), plus oznaka u tabeli odgovora (i kod Asocijacije i Sefa);
 - na TV-u: „👀 Ekipa X je izašla iz aplikacije!“ (8 s).
 Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne funkcije: `iskoci` i `pratiIzlaske` u `kviz-zajednicko.js`.
+
+## Bodovanje (od 22.12.2026, udvostručeno + bonus za brzinu)
+- `MNOZILAC = 2` u `kviz-zajednicko.js`: u `pitanja-N.js` se i dalje piše stari broj (`bodovi: 2` za finale/vezu), sistem ga množi. Tačno 2, djelimično 1, finale i zadnje pitanje veze 4.
+- **Bonus za brzinu na pitanjima iz oblasti** (`BONUS_PITANJA`): prva tri *potpuno* tačna odgovora po vremenu slanja (strogo, u milisekundama) dobijaju +1,5 / +1 / +0,5. Ne važi u Rundi veza i finalu (`rundaBezBonusa`; može i `bezBonusa: true` na rundi). Džoker ga ne duplira. Računa se uživo iz ocjena, pa ručna ispravka ✓/✗ odmah mijenja ko je dobio bonus (i na TV-u).
+- Igre ×2: Moj broj 4 (najbliži 2), Spojnice 1 po paru, Sef 6/4/2, Asocijacija kolona 2 (1), konačno 4/3/2 + 2 po neriješenoj koloni; bonus u igrama +4/+2/+1, za kolonu +2/+1/+0,5.
+- Panel prikazuje vrijeme u desetinkama i ⚡ mjesto; TV i telefon pokazuju ko je dobio bonus.
+- `pravila-baze.json`: vrijeme koje šalje telefon (odgovori, pokušaji) mora biti između 15 s prije i 3 s poslije vremena servera — **objaviti u Firebase konzoli**.

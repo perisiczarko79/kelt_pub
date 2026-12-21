@@ -373,7 +373,19 @@ export function izracunaj(izraz, dozvoljeni) {
 
 // ---------- Bonus za brzinu (sve igre) ----------
 // prvi +2, drugi +1, treći +0,5
-export const bonusBrzine = (mjesto) => [0, 2, 1, 0.5][mjesto] || 0;
+// Bodovanje je udvostručeno (decembar 2026): tačan odgovor 2, djelimičan 1, finale 4 …
+// U pitanja-N.js se i dalje piše „stari“ broj (bodovi: 2 za finale), a MNOZILAC ga pretvara.
+export const MNOZILAC = 2;
+// osnovni bodovi pitanja ili igre Moj broj (bez bonusa)
+export const osnovniBodovi = (Q) => (Q.bodovi || (Q.tip === 'mojbroj' ? 2 : 1)) * MNOZILAC;
+export const bodPoParu = (Q) => (Q.bodPoParu || 0.5) * MNOZILAC;
+// bonus za brzinu u igrama (Moj broj, Spojnice, Sef, konačno u Asocijaciji): prvi, drugi, treći
+export const bonusBrzine = (mjesto) => [0, 4, 2, 1][mjesto] || 0;
+// bonus za brzinu na pitanjima iz oblasti (samo potpuno tačni; ne u Rundi veza ni finalu; džoker ga ne duplira)
+export const BONUS_PITANJA = [0, 1.5, 1, 0.5];
+export const bonusPitanja = (mjesto) => BONUS_PITANJA[mjesto] || 0;
+// runde bez bonusa za brzinu na pitanjima: finale (zadnja), Runda veza, ili runda s bezBonusa: true
+export const rundaBezBonusa = (RUNDE, r) => r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
 // mjesto ekipe među onima koje ispunjavaju uslov, po vremenu (1 = prvi), 0 ako ne ispunjava
 export function mjestoPoBrzini(svi, eid, uslov) {
   const red = Object.entries(svi || {}).filter(([id, o]) => o && uslov(o, id)).sort((a, b) => a[1].vrijeme - b[1].vrijeme).map(([id]) => id);
@@ -415,9 +427,9 @@ export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedn
 export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
 // Bodovanje (u koracima od 0,5):
-//   kolona:  1 bod ako su otvorena najviše 2 polja te kolone, inače 0,5;  prva ekipa +1, druga +0,5, treća +0,25
-//   konačno: 2 boda ako je otvoreno najviše 6 polja, 1,5 do 10 polja, inače 1;  prva ekipa +2, druga +1, treća +0,5
-export const PRAVILA_ASOC = 'Kolona 1 bod (0,5 ako su otvorena 3–4 polja), prvi +1, drugi +0,5, treći +0,25 · Konačno 2 boda do 6 otvorenih polja, 1,5 do 10, inače 1 · prvi +2, drugi +1, treći +0,5 · konačno donosi i svaku neriješenu kolonu po 1 bod';
+//   kolona:  2 boda ako su otvorena najviše 2 polja te kolone, inače 1;  prva ekipa +2, druga +1, treća +0,5
+//   konačno: 4 boda ako je otvoreno najviše 6 polja, 3 do 10 polja, inače 2;  prva ekipa +4, druga +2, treća +1;  svaka neriješena kolona +2
+export const PRAVILA_ASOC = 'Kolona 2 boda (1 ako su otvorena 3–4 polja), prvi +2, drugi +1, treći +0,5 · Konačno 4 boda do 6 otvorenih polja, 3 do 10, inače 2 · prvi +4, drugi +2, treći +1 · konačno donosi i svaku neriješenu kolonu po 2 boda';
 
 function redoslijed(rijeseno, dio) {
   return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
@@ -430,16 +442,16 @@ export function bodoviAsocijacije(rijeseno, eid) {
   for (let k = 0; k < 4; k++) {
     const x = r[`k${k}`]; if (!x) continue;
     const m = redoslijed(rijeseno, `k${k}`).indexOf(eid) + 1;
-    bodovi += (x.otvKol <= 2 ? 1 : 0.5) + ([0, 1, 0.5, 0.25][m] || 0);
+    bodovi += (x.otvKol <= 2 ? 2 : 1) + ([0, 2, 1, 0.5][m] || 0);
     opis.push(`${SLOVA[k]} ✓${m <= 3 ? ` ${m}.` : ''}`);
   }
   if (r.konacno) {
     mjesto = redoslijed(rijeseno, 'konacno').indexOf(eid) + 1;
     const x = r.konacno;
-    bodovi += (x.otvUk <= 6 ? 2 : x.otvUk <= 10 ? 1.5 : 1) + bonusBrzine(mjesto);
-    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, po 1 bod
+    bodovi += (x.otvUk <= 6 ? 4 : x.otvUk <= 10 ? 3 : 2) + bonusBrzine(mjesto);
+    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, po 2 boda
     const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]).length;
-    bodovi += nerijesene;
+    bodovi += nerijesene * 2;
     opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene ? ` + ${nerijesene} kolone` : ''}`);
   }
   return { bodovi, opis: opis.join(' · ') || '—', mjesto };
@@ -475,7 +487,7 @@ export const SIMBOLI = [
   '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="zvijezda"><path fill="#f7c315" stroke="#a87400" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8L2.2 9.5l6.9-.7z"/></svg>'
 ];
 export const SEF_POKUSAJA = 6;
-export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1 · prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 6 bodova, 4–5 → 4, 6. → 2 · prvi +4, drugi +2, treći +1';
 // povratna informacija za pokušaj (niz indeksa simbola) prema šifri
 export function sefPovratno(pokusaj, sifra) {
   let n = 0; const ostP = {}, ostS = {};
@@ -487,7 +499,7 @@ export function bodoviSefa(rijeseno, eid) {
   const r = ((rijeseno || {})[eid] || {}).sef;
   if (!r) return { bodovi: 0, mjesto: 0, opis: 'nije otključao' };
   const mjesto = redoslijed(rijeseno, 'sef').indexOf(eid) + 1;
-  const bodovi = (r.pokusaj <= 3 ? 3 : r.pokusaj <= 5 ? 2 : 1) + bonusBrzine(mjesto);
+  const bodovi = (r.pokusaj <= 3 ? 6 : r.pokusaj <= 5 ? 4 : 2) + bonusBrzine(mjesto);
   return { bodovi, mjesto, opis: `otključao u ${r.pokusaj}. pokušaju, ${mjesto}. po redu` };
 }
 // tabela trke: najbolji pokušaj (samo lampice), broj pokušaja, redoslijed otključavanja
@@ -501,8 +513,8 @@ export function trkaSefa(ekipe, presude, rijeseno) {
 }
 export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
 
-export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne pogodi · od tačnih: prvi +2, drugi +1, treći +0,5';
-export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · pola boda po tačnom paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_MOJBROJ = 'Tačan broj 4 boda · najbliži 2 ako niko ne pogodi · od tačnih: prvi +4, drugi +2, treći +1';
+export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · 1 bod po tačnom paru · od onih koji spoje sve tačno: prvi +4, drugi +2, treći +1';
 
 // ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
 // pauza između rundi: koliko traje i šta ide u traci na TV-u
@@ -523,14 +535,15 @@ export const PAUZA_SALE = [
 export const PRAVILA_KRATKO = [
   '📱 Jedan telefon po ekipi, od početka do kraja — prijave se zatvaraju kad kviz počne',
   '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',
-  '✅ Tačan odgovor 1 bod · djelimično tačan ½ · u finalu 2 boda',
+  '✅ Tačan odgovor 2 boda · djelimično tačan 1 · u finalu 4 boda',
+  '⚡ Brzina se isplati: prva tri tačna odgovora dobijaju +1,5 · +1 · +0,5',
   '🃏 Jedan džoker po kvizu — duplira bodove cijele runde (ne važi u finalu)',
-  '🎮 U igrama najbrži dobijaju bonus: prvi +2, drugi +1, treći +0,5',
+  '🎮 U igrama najbrži dobijaju bonus: prvi +4, drugi +2, treći +1',
   '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
   '⚖️ Kod istog broja bodova odlučuje finale, pa bolje natočeno pivo'
 ];
-export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi, od početka do kraja — kad krenemo, prijave se zatvaraju. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
+export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi, od početka do kraja — kad krenemo, prijave se zatvaraju. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Tačan odgovor nosi 2 boda, a prve tri ekipe koje tačno odgovore dobijaju i bonus za brzinu. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
 export function pravilaHtml() {
   return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
   <h3>Osnovno</h3><ul>
@@ -539,11 +552,12 @@ export function pravilaHtml() {
     <li>Na pitanje imate 30 sekundi (igre traju duže). Odgovor se šalje samo jednom.</li>
     <li>Odgovor se kuca — sitne greške u kucanju i naša/strana slova se priznaju.</li></ul>
   <h3>Bodovanje</h3><ul>
-    <li>Tačan odgovor <b>1 bod</b>, djelimično tačan <b>½</b> (npr. jedan od dva dijela).</li>
-    <li>Zadnje pitanje Runde veze nosi <b>2 boda</b>, a svako pitanje u finalu <b>2 boda</b>.</li></ul>
+    <li>Tačan odgovor <b>2 boda</b>, djelimično tačan <b>1</b> (npr. jedan od dva dijela).</li>
+    <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>. Mjeri se do desetinke sekunde. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
+    <li>Zadnje pitanje Runde veze nosi <b>4 boda</b>, a svako pitanje u finalu <b>4 boda</b>.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
-    <li>Duplira sve bodove te runde. Ne važi u finalu.</li></ul>
+    <li>Duplira bodove te runde (bez bonusa za brzinu na pitanjima). Ne važi u finalu.</li></ul>
   <h3>🎮 Igre</h3><ul>
     <li><b>Moj broj:</b> ${esc(PRAVILA_MOJBROJ)}</li>
     <li><b>Spojnice:</b> ${esc(PRAVILA_SPOJNICE)}</li>
