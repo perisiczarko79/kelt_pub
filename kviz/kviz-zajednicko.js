@@ -435,7 +435,7 @@ export const SIMBOLI = [
   '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="zvijezda"><path fill="#f7c315" stroke="#a87400" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8L2.2 9.5l6.9-.7z"/></svg>'
 ];
 export const SEF_POKUSAJA = 6;
-export const PRAVILA_SEF = '🔴 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1 · prvi +2, drugi +1, treći +0,5';
+export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1 · prvi +2, drugi +1, treći +0,5';
 // povratna informacija za pokušaj (niz indeksa simbola) prema šifri
 export function sefPovratno(pokusaj, sifra) {
   let n = 0; const ostP = {}, ostS = {};
@@ -459,7 +459,7 @@ export function trkaSefa(ekipe, presude, rijeseno) {
     return { id, ime: e.ime, pokusaja: pr.length, naj, otkljucan: r ? r.vrijeme : null, ...bodoviSefa(rijeseno, id) };
   }).sort((a, b) => (a.otkljucan ?? Infinity) - (b.otkljucan ?? Infinity) || (b.naj.n * 10 + b.naj.s) - (a.naj.n * 10 + a.naj.s) || a.pokusaja - b.pokusaja);
 }
-export const lampice = (p) => '🔴'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
+export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
 
 export const PRAVILA_MOJBROJ = 'Tačan broj 2 boda · najbliži 1 ako niko ne pogodi · od tačnih: prvi +2, drugi +1, treći +0,5';
 export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · pola boda po tačnom paru · od onih koji spoje sve tačno: prvi +2, drugi +1, treći +0,5';

@@ -128,5 +128,5 @@ button.sl-p:disabled { opacity: 1; }
 .sl-legenda i.kr { border-radius: 50%; }
 /* sef */
 .sl-simb { background: linear-gradient(#fbf7ec, #e9dfc4); border: 2px solid var(--sl-zlato-okvir); box-shadow: 0 3px 0 #06140d; border-radius: 10px; display: grid; place-items: center; padding: 0; }
-.lamp-c { background: #ff3b30 !important; box-shadow: 0 0 8px #ff3b30 !important; }
+.lamp-c { background: #34c759 !important; box-shadow: 0 0 8px #34c759 !important; }
 .lamp-z { background: #ffd60a !important; box-shadow: 0 0 8px #ffd60a !important; }

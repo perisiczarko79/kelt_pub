@@ -69,7 +69,7 @@
   .sef-slot-pun { width: 50px; height: 50px; font-size: 32px; }
   .sef-l { display: grid; grid-template-columns: repeat(2, 16px); gap: 5px; }
   .sef-l i { width: 16px; height: 16px; border-radius: 50%; background: var(--zelena-tamna); border: 2px solid #24463a; box-sizing: border-box; }
-  .sef-l i.z { background: #ff3b30; border-color: #ffffff55; box-shadow: 0 0 8px #ff3b30; }
+  .sef-l i.z { background: #34c759; border-color: #ffffff55; box-shadow: 0 0 8px #34c759; }
   .sef-l i.y { background: #ffd60a; border-color: #ffffff55; box-shadow: 0 0 8px #ffd60a; }
   .sef-l em { color: var(--zlatna); font-style: normal; }
   .sef-paleta { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
@@ -386,8 +386,7 @@ function prikazi() {
 // ======================= vrste pitanja =======================
 function poslanoHtml(s, o) {
   if (s.tip === 'mojbroj') {
-    const r = izracunaj(o.tekst, s.brojevi);
-    return `<div class="poslano">✓ Poslano<b>${esc(o.tekst)} = ${r.ok ? r.v : '?'}</b></div>`;
+    return `<div class="poslano">✓ Poslano<b>${esc(o.tekst)}</b></div>`;
   }
   if (s.tip === 'pivo') return o.ocjena == null ? '<div class="poslano">🍺 Točenje je u toku…</div>' : `<div class="poslano">🍺 Natočeno<b>${o.ocjena}% savršenstva</b>${o.prekinuto ? '<span class="sivo mali">Stranica je osvježena usred točenja — točenje se računa kao prekinuto.</span>' : ''}</div>`;
   if (s.tip === 'spojnice') { const t = Object.values(tabla.presude || {}).filter((x) => x === true).length; return `<div class="poslano">✓ Spojnice završene<b>${t} od ${s.lijevo.length} tačnih</b></div>`; }
@@ -459,14 +458,14 @@ function prikaziMojBroj(glava) {
     <div class="mb-op">${['+', '-', '×', '÷', '(', ')'].map((o) => `<button data-o="${o}">${o === '-' ? '−' : o}</button>`).join('')}
       <button data-x="nazad" aria-label="Obriši zadnje">⌫</button><button data-x="obrisi" aria-label="Obriši sve">C</button></div>
     <div class="sl-ekran"><div class="mb-izraz">${esc(izraz) || '<span class="sivo">Složite izraz…</span>'}</div>
-      <div class="mb-vr"><span>${!izraz ? 'Rezultat' : r.ok ? (r.v === s.cilj ? 'Pogođeno! 🎯' : `${Math.abs(r.v - s.cilj)} od cilja`) : '…'}</span>${r.ok ? `<b>${r.v}</b>` : ''}</div></div>
-    <button class="puno" id="mbSalji" ${r.ok ? '' : 'disabled'}>Pošalji${r.ok ? ` (${r.v})` : ''}</button>
+      <div class="mb-vr"><span>${!izraz ? 'Izraz' : r.ok ? 'Izraz je ispravan' : 'Izraz nije završen'}</span></div></div>
+    <button class="puno" id="mbSalji" ${r.ok ? '' : 'disabled'}>Pošalji</button>
   </div>`);
   $s.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => { mb.tokeni.push({ b: +b.dataset.b }); zadnjiPrikaz = ''; prikazi(); }; });
   $s.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { mb.tokeni.push({ o: b.dataset.o }); zadnjiPrikaz = ''; prikazi(); }; });
   $s.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { if (b.dataset.x === 'nazad') mb.tokeni.pop(); else mb.tokeni = []; zadnjiPrikaz = ''; prikazi(); }; });
   document.getElementById('mbSalji').onclick = async (e) => {
-    if (!(await potvrdi(`Poslati ${izraz} = ${r.v}?`, 'Pošalji'))) return;
+    if (!(await potvrdi(`Poslati ${izraz}?`, 'Pošalji'))) return;
     e.target.disabled = true;
     try { await posalji({ tekst: izraz, vrijeme: db.sad() }); }
     catch (err) { obavijest('Nije primljeno (vrijeme je možda isteklo).'); e.target.disabled = false; }
@@ -515,7 +514,7 @@ function asocSazetak() {
   const r = tabla.rijeseno;
   const d = SLOVA.filter((L, k) => r[`k${k}`]).map((L) => `${L} ✓`);
   if (r.konacno) d.push(`Konačno ✓ (${r.konacno.otvUk} polja)`);
-  return `<p class="centar mali">${d.length ? 'Riješili ste: ' + d.join(' · ') : 'Niste riješili ništa.'} · otvorili ste ${tabla.trazeno.size || Object.keys(tabla.polja).length} polja</p>`;
+  return `<p class="centar mali">${d.length ? 'Riješili ste: ' + d.join(' · ') : 'Niste riješili ništa.'} · otvorili ste ${tabla.trazeno.size || Object.keys(tabla.polja).filter((x) => x.includes('-')).length} polja</p>`;
 }
 const zakljucano = () => tabla.kazna && db.sad() < tabla.kazna;
 
@@ -536,6 +535,7 @@ function prikaziAsocijaciju(glava, ostalo) {
   const rj = (k) => {
     const rijesena = r[`k${k}`];
     if (rijesena) return `<span class="sl-p rj ok">${esc(rijesena.tekst)}</span>`;
+    if (polja[`r${k}`]) return `<span class="sl-p rj otv">${esc(polja[`r${k}`])}</span>`; // otkriveno poslije konačnog
     return `<button class="sl-p rj ${aktivno && asCilj.k === `k${k}` ? 'sel' : 'upit'}" data-cilj="k${k}" ${aktivno && !lock ? '' : 'disabled'}>${SLOVA[k]} ?</button>`;
   };
   const red2 = (k1, k2, red) => polje(k1, red) + polje(k2, red);
@@ -620,7 +620,7 @@ function prikaziSef(glava, ostalo) {
   const aktivno = ostalo > 0 && !gotovo;
   const poruka = otkljucan ? `<div class="poslano">🔓 Sef otključan u ${otkljucan.pokusaj}. pokušaju!</div>`
     : gotovo ? '<div class="as-lock">🔒 Potrošili ste svih 6 pokušaja.</div>'
-    : `<p class="sivo mali" style="margin-top:0">Složite šifru od 4 simbola (mogu se ponavljati). 🔴 tačno mjesto · 🟡 simbol postoji, ali drugdje. Imate ${SEF_POKUSAJA - redovi.length} pokušaja.</p>`;
+    : `<p class="sivo mali" style="margin-top:0">Složite šifru od 4 simbola (mogu se ponavljati). 🟢 tačno mjesto · 🟡 simbol postoji, ali drugdje. Imate ${SEF_POKUSAJA - redovi.length} pokušaja.</p>`;
   postaviHtml(glava + `<div ${aktivno ? 'data-aktivno' : ''} class="sl">${poruka}${sefTabla(aktivno && !ceka)}
     ${aktivno ? `<div class="sef-paleta">${SIMBOLI.map((x, i) => `<button class="sl-simb" data-s="${i}" aria-label="${SIMBOLI_IME[i]}" ${ceka ? 'disabled' : ''}>${x}</button>`).join('')}</div>
       <button class="puno" id="sefProbaj" ${sef.unos.filter((x) => x != null).length === 4 && !ceka ? '' : 'disabled'}>${ceka ? 'Sef provjerava…' : 'Probaj šifru'}</button>` : ''}</div>`);
