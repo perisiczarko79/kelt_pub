@@ -184,6 +184,34 @@ function modal(tekst, dugmad) {
 export const potvrdi = (tekst, da = 'Da') => modal(tekst, [['Odustani', false, 'sporedno'], [da, true]]);
 export const obavijest = (tekst) => modal(tekst, [['U redu', true]]);
 
+// iskačuća poruka koja sama nestane (ne traži klik) — npr. ekipa izašla iz aplikacije
+export function iskoci(html, { trajanje = 7000, velicina = '1rem' } = {}) {
+  let k = document.getElementById('iskoci');
+  if (!k) {
+    k = document.createElement('div'); k.id = 'iskoci';
+    k.style.cssText = 'position:fixed;left:50%;top:1em;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:.5em;width:min(92vw,40em);pointer-events:none';
+    const st = document.createElement('style');
+    st.textContent = '@keyframes iskociU{from{transform:translateY(-120%);opacity:0}}#iskoci>div{animation:iskociU .35s ease-out;transition:opacity .5s,transform .5s}';
+    document.head.append(st); document.body.append(k);
+  }
+  const d = document.createElement('div');
+  d.style.cssText = `font-size:${velicina};background:#c0392b;color:#fff;font-weight:800;padding:.7em 1em;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:2px solid #ffb4a8;text-align:center;line-height:1.25`;
+  d.innerHTML = html; k.append(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transform = 'translateY(-30%)'; }, trajanje);
+  setTimeout(() => d.remove(), trajanje + 600);
+}
+
+// prati izlaske iz aplikacije: pozove fn(ekipaId, kljuc) samo za NOVE izlaske (ne za stare pri učitavanju)
+export function pratiIzlaske() {
+  let vidjeno = null;
+  return (izlasci, fn) => {
+    const sve = [];
+    for (const [k, red] of Object.entries(izlasci || {})) for (const e of Object.keys(red || {})) sve.push(`${k}|${e}`);
+    if (vidjeno === null) { vidjeno = new Set(sve); return; }
+    for (const x of sve) if (!vidjeno.has(x)) { vidjeno.add(x); const [k, e] = x.split('|'); fn(e, k); }
+  };
+}
+
 export function demoTraka() {
   if (najvisiProzor() !== window) return; // u demo.html traka je već na vrhu
   if (!DEMO) return;
