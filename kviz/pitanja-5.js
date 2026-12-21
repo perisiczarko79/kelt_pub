@@ -35,6 +35,16 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: "Igre 1",
+    opis: "Prvi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.",
+    pitanja: [
+      {"tip": "mojbroj", "cilj": 348, "brojevi": [3, 9, 1, 6, 10, 25], "rjesenje": "(3 + 9) × (10 + 25 − 1 × 6)", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji pisca i junaka", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Servantes", "Don Kihot"], ["Konan Dojl", "Šerlok Holms"], ["Agata Kristi", "Herkul Poaro"], ["Tolkin", "Frodo"], ["Rouling", "Hari Poter"], ["Mark Tven", "Tom Sojer"], ["Dostojevski", "Raskoljnikov"], ["Ijan Fleming", "Džejms Bond"]]},
+      {"tip": "sef", "sifra": [5, 3, 0, 2], "trajanje": 90},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["560:07", "Broj", "7200:90", "40x2"], "rjesenje": "80", "prihvati": ["80", "osamdeset"]}, {"polja": ["Put na Mjesec", "Tajanstveno ostrvo", "Pisac", "Djeca kapetana Granta"], "rjesenje": "Žil Vern", "prihvati": ["žil vern", "zil vern", "jules verne", "vern"]}, {"polja": ["Portugal", "Tihi okean", "Prolaz", "Moreplovac"], "rjesenje": "Magelan", "prihvati": ["magelan", "magellan", "magelanov"]}, {"polja": ["Pobjeda", "Republika", "Mladost", "Žene"], "rjesenje": "Dan", "prihvati": ["dan", "dani"]}], "konacno": "Put oko svijeta", "prihvatiKonacno": ["put oko svijeta", "put oko sveta", "oko svijeta", "put oko svijeta za 80 dana"]}
+    ]
+  },
+  {
     naziv: "Književnost",
     pitanja: [
       {"p": "Kako glasi ime grofa Vronskog, ljubavnika Ane Karenjine?", "o": "Aleksej", "prihvati": ["aleksej", "alexei", "aleksij"]},
@@ -48,6 +58,12 @@ export const RUNDE = [
       {"p": "Koji padež je prvi po abecedi?", "o": "Akuzativ", "objasnjenje": "Po abecedi: akuzativ, dativ, genitiv, instrumental, lokativ, nominativ, vokativ.", "prihvati": ["akuzativ"]},
       {"p": "U kom gradu se odvija radnja Džojsovog „Uliksa“?", "o": "Dablin", "objasnjenje": "Radnja traje jedan dan, 16. jun 1904. — taj dan se slavi kao Blumsdej.", "prihvati": ["dablin", "dublin"]}
     ]
+  },
+  {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
   },
   {
     naziv: "Film, strip i TV",
@@ -65,12 +81,6 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Natoči pivo za ekipu',
-    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
-    bezDzokera: true,
-    pitanja: [{ tip: 'pivo', trajanje: 75 }]
-  },
-  {
     naziv: "Sport",
     pitanja: [
       {"p": "Ko je kao tinejdžer dao gol u finalu SP 2018 (Francuska 4:2), prvi poslije Pelea?", "o": "Kilijan Mbape", "objasnjenje": "Imao je 19 godina.", "prihvati": ["mbape", "mbappe", "kilijan mbape"]},
@@ -86,51 +96,13 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Igre',
-    opis: 'Moj broj, Spojnice, Sef i Asocijacije — igraju se na telefonu, bodovi se računaju sami.',
+    naziv: "Igre 2",
+    opis: "Drugi set igara iz Slagalice: Moj broj, Spojnice, Asocijacija i Sef — igraju se na telefonu, bodovi se računaju sami.",
     pitanja: [
-      {
-        tip: 'mojbroj', cilj: 348, brojevi: [3, 9, 1, 6, 10, 25],
-        rjesenje: "(3 + 9) × (10 + 25 − 1 × 6)", bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: "Spoji pisca i junaka", bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Servantes", "Don Kihot"], ["Konan Dojl", "Šerlok Holms"], ["Agata Kristi", "Herkul Poaro"], ["Tolkin", "Frodo"], ["Rouling", "Hari Poter"], ["Mark Tven", "Tom Sojer"], ["Dostojevski", "Raskoljnikov"], ["Ijan Fleming", "Džejms Bond"]]
-      },
-      {
-        tip: 'sef', sifra: [5, 3, 0, 2], trajanje: 90
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["560:07", "Broj", "7200:90", "40x2"], rjesenje: "80", prihvati: ["80", "osamdeset"] },
-          { polja: ["Put na Mjesec", "Tajanstveno ostrvo", "Pisac", "Djeca kapetana Granta"], rjesenje: "Žil Vern", prihvati: ["žil vern", "zil vern", "jules verne", "vern"] },
-          { polja: ["Portugal", "Tihi okean", "Prolaz", "Moreplovac"], rjesenje: "Magelan", prihvati: ["magelan", "magellan", "magelanov"] },
-          { polja: ["Pobjeda", "Republika", "Mladost", "Žene"], rjesenje: "Dan", prihvati: ["dan", "dani"] }
-        ],
-        konacno: "Put oko svijeta", prihvatiKonacno: ["put oko svijeta", "put oko sveta", "oko svijeta", "put oko svijeta za 80 dana"]
-      },
-      {
-        tip: 'mojbroj', cilj: 706, brojevi: [8, 4, 2, 7, 15, 100],
-        rjesenje: "7 × 100 + 2 × (15 − (8 + 4))", bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: "Spoji državu i valutu", bodPoParu: 0.5, trajanje: 60,
-        parovi: [["Japan", "Jen"], ["Švajcarska", "Franak"], ["Velika Britanija", "Funta"], ["Rusija", "Rubalj"], ["Indija", "Rupija"], ["Poljska", "Zlot"], ["Turska", "Lira"], ["Mađarska", "Forinta"]]
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["Pamćenje", "Afrički", "Surla", "Kikiriki"], rjesenje: "Slon", prihvati: ["slon", "slonovi"] },
-          { polja: ["Ruski", "Maglev", "Ekspres", "Plavi"], rjesenje: "Voz", prihvati: ["voz", "vozovi", "vlak"] },
-          { polja: ["Obi", "Gidra", "Piksi", "Cune"], rjesenje: "Nadimak", prihvati: ["nadimak", "nadimci"] },
-          { polja: ["Parohija", "Crkva", "Brada", "Mantija"], rjesenje: "Pop", prihvati: ["pop", "sveštenik", "svestenik", "popovi"] }
-        ],
-        konacno: "Ćira", prihvatiKonacno: ["ćira", "cira", "ćiro", "ciro"]
-      },
-      {
-        tip: 'sef', sifra: [1, 1, 4, 0], trajanje: 90
-      }
+      {"tip": "mojbroj", "cilj": 706, "brojevi": [8, 4, 2, 7, 15, 100], "rjesenje": "7 × 100 + 2 × (15 − (8 + 4))", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji državu i valutu", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Japan", "Jen"], ["Švajcarska", "Franak"], ["Velika Britanija", "Funta"], ["Rusija", "Rubalj"], ["Indija", "Rupija"], ["Poljska", "Zlot"], ["Turska", "Lira"], ["Mađarska", "Forinta"]]},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Pamćenje", "Afrički", "Surla", "Kikiriki"], "rjesenje": "Slon", "prihvati": ["slon", "slonovi"]}, {"polja": ["Ruski", "Maglev", "Ekspres", "Plavi"], "rjesenje": "Voz", "prihvati": ["voz", "vozovi", "vlak"]}, {"polja": ["Obi", "Gidra", "Piksi", "Cune"], "rjesenje": "Nadimak", "prihvati": ["nadimak", "nadimci"]}, {"polja": ["Parohija", "Crkva", "Brada", "Mantija"], "rjesenje": "Pop", "prihvati": ["pop", "sveštenik", "svestenik", "popovi"]}], "konacno": "Ćira", "prihvatiKonacno": ["ćira", "cira", "ćiro", "ciro"]},
+      {"tip": "sef", "sifra": [1, 1, 4, 0], "trajanje": 90}
     ]
   },
   {

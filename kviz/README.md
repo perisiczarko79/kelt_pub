@@ -120,10 +120,16 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 ## Izgled igara (Slagalica, Kelt boje)
 - Zajednički stilovi polja su u `kviz.css` (`.sl-p` i stanja `ok`, `ne`, `sel`/`zlato`, `ceka`, `iskor`, `otv`, `upit`); font Roboto Condensed.
 - Asocijacija na telefonu: A i B gore, KONAČNO u sredini, C i D dolje; ekipa dodirne `A ?`…`D ?` ili KONAČNO pa upiše rješenje u jedno polje. Na TV-u: A i B lijevo, konačno u sredini, C i D desno.
-- Sef: simboli kao u Skočku (`SIMBOLI` su SVG, `SIMBOLI_IME` imena); crveni krug = pravo mjesto, žuti = simbol postoji drugdje.
+- Sef: simboli kao u Skočku (`SIMBOLI` su SVG, `SIMBOLI_IME` imena); zeleni krug = pravo mjesto, žuti = simbol postoji drugdje.
 - Pogrešna spojnica pocrveni samo lijevi pojam; desni ostaje slobodan.
 
 ## Početak igre i TV prije početka
 - Panel: kad nema aktivne igre (i na kraju igre) voditelj bira kviz sa spiska — uz svaki piše koje teme ima i kad je zadnji put igran (iz arhive); predložen je onaj koji se najduže nije igrao. „Pokreni Kviz N“ pravi novu igru s tim setom i panel se sam prebaci na njega.
 - TV: dok nema aktivne igre, vrti se reklama — gotov video `promo/promo.mp4` (1920×1080, 73 s, u krug, bez zvuka; `promo.js`). Video ide glatko i na slabijim TV pregledačima. Izvor videa je animacija `promo/animacija.js` (stranica `promo-snimi.html?kadar=N` + snimanje kadar po kadar); ekrani telefona u njoj su pravi snimci aplikacije (`promo/*.jpg`) odigrani na izmišljenom setu `promo/pitanja-promo.js`. QR u videu (`promo/qr.svg`) vodi na igra.html.
 - Panel: „Završi igru — TV vrti reklamu“ (na kraju igre, i u Podešavanjima) arhivira igru i ugasi aktivnu igru, pa TV prelazi na reklamu. „Ili odmah sljedeća igra“ pokreće novu igru i TV odmah pokaže QR.
+
+## Primjedbe testnih igrača (21.12.)
+- Moj broj: telefon više ne pokazuje rezultat izraza ni koliko fali do cilja — samo „Izraz je ispravan / nije završen“; rezultat se vidi tek uz odgovor.
+- Sef: zeleni krug = pravo mjesto, žuti = simbol postoji na drugom mjestu.
+- Asocijacija: kad ekipa pogodi konačno, panel joj pošalje sva polja i rješenja neriješenih kolona (`polja/{pitanje}/{ekipa}/r0…r3`, samo prikaz, ne boduje se kao riješena kolona).
+- Redoslijed rundi u svim kvizovima: dvije oblasti → **Igre 1** (Moj broj, Spojnice, Sef, Asocijacija) → oblast → Natoči pivo → dvije oblasti → **Igre 2** → Runda veza → Finale (10 rundi).

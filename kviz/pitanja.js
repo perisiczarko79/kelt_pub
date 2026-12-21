@@ -9,6 +9,7 @@
 // raspon   = broj koji se priznaje ako je između dvije vrijednosti
 // bodovi   = koliko nosi (podrazumijevano 1)
 // Runda s bezDzokera: true ne može se igrati s džokerom.
+// Redoslijed: dvije oblasti → Igre 1 → oblast → pivo → dvije oblasti → Igre 2 → runda veza → finale.
 // Igre (tip):
 //   mojbroj     cilj, brojevi (6), rjesenje (prikaz), bodovi za tačan broj; najbliži dobija pola ako niko ne pogodi
 // U svim igrama prvi, drugi i treći po brzini (među tačnim) dobijaju +2 / +1 / +0,5 (kolona asocijacije +1 / +0,5 / +0,25)
@@ -16,7 +17,7 @@
 //   asocijacija kolone (4 × {polja: 4, rjesenje, prihvati}), konacno, prihvatiKonacno
 //               svaka ekipa otvara svoja polja; pogrešan odgovor = tabla zaključana 5 s
 //               kolona 1 (0,5 ako su otvorena 3–4 polja), prvi +1; konačno 2 / 1,5 / 1 po broju otvorenih polja, prvi +2, drugi +1, treći +0,5
-//   sef         sifra = 4 indeksa simbola (0 🍀, 1 🍺, 2 🎯, 3 🎻, 4 🐟, 5 ⭐), mogu se ponavljati; 6 pokušaja
+//   sef         sifra = 4 indeksa simbola (0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda), mogu se ponavljati; 6 pokušaja
 //               1–3 pokušaja 3 boda, 4–5 → 2, 6. → 1; prvi koji otključa +2, drugi +1, treći +0,5
 // trajanje = sekundi za tu igru (inače važi podešavanje voditelja)
 // =====================================================================
@@ -53,6 +54,16 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: "Igre 1",
+    opis: "Prvi set igara iz Slagalice: Moj broj, Spojnice, Sef i Asocijacija — igraju se na telefonu, bodovi se računaju sami.",
+    pitanja: [
+      {"tip": "mojbroj", "cilj": 683, "brojevi": [6, 5, 2, 6, 15, 25], "rjesenje": "(6 + 2) + 5 × (6 × 25 − 15)", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji pivo i zemlju porijekla", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Guinness", "Irska"], ["Heineken", "Holandija"], ["Pilsner Urquell", "Češka"], ["Stella Artois", "Belgija"], ["Peroni", "Italija"], ["Corona", "Meksiko"], ["Tuborg", "Danska"], ["Asahi", "Japan"]]},
+      {"tip": "sef", "sifra": [2, 0, 5, 0], "trajanje": 90},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Bred Pit", "Nebo", "Loto", "Svjetska čuda"], "rjesenje": "Sedam", "prihvati": ["sedam", "7"]}, {"polja": ["Ljudi", "Dusi", "Poručnik", "Gospodar"], "rjesenje": "Zli", "prihvati": ["zli", "zlo", "zao", "zla"]}, {"polja": ["Berić", "Dakić", "Mišković", "Sneki"], "rjesenje": "Snježana", "prihvati": ["snježana", "snjezana", "snežana", "snjeguljica"]}, {"polja": ["Mrav", "Princ", "Radojica", "Oglasi"], "rjesenje": "Mali", "prihvati": ["mali", "mala", "malo"]}], "konacno": "Patuljak", "prihvatiKonacno": ["patuljak", "patuljci", "patuljaka", "sedam patuljaka"]}
+    ]
+  },
+  {
     naziv: 'Sport',
     pitanja: [
       { p: 'Koja država je osvojila prvo Svjetsko prvenstvo u fudbalu 1930?', o: 'Urugvaj', prihvati: ['urugvaj', 'uruguay'] },
@@ -66,6 +77,12 @@ export const RUNDE = [
       { p: 'Koliko poena donosi „safety“ u američkom fudbalu?', o: '2', prihvati: ['2', 'dva'] },
       { p: 'Koji tradicionalni irski sport se igra drvenom palicom (hurley) i malom loptom?', o: 'Hurling', prihvati: ['hurling', 'harling'] }
     ]
+  },
+  {
+    naziv: 'Natoči pivo za ekipu',
+    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
+    bezDzokera: true,
+    pitanja: [{ tip: 'pivo', trajanje: 75 }]
   },
   {
     naziv: 'Muzika i film',
@@ -83,12 +100,6 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Natoči pivo za ekipu',
-    opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
-    bezDzokera: true,
-    pitanja: [{ tip: 'pivo', trajanje: 75 }]
-  },
-  {
     naziv: 'Hrana, piće i pub',
     pitanja: [
       { p: 'Koji je najskuplji začin na svijetu po težini?', o: 'Šafran', prihvati: ['šafran', 'saffron'] },
@@ -104,54 +115,13 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Igre',
-    opis: 'Moj broj, Spojnice, Sef i Asocijacije — igraju se na telefonu, bodovi se računaju sami.',
+    naziv: "Igre 2",
+    opis: "Drugi set igara iz Slagalice: Moj broj, Spojnice, Asocijacija i Sef — igraju se na telefonu, bodovi se računaju sami.",
     pitanja: [
-      {
-        tip: 'mojbroj', cilj: 683, brojevi: [6, 5, 2, 6, 15, 25],
-        rjesenje: '(6 + 2) + 5 × (6 × 25 − 15)', bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: 'Spoji pivo i zemlju porijekla', bodPoParu: 0.5, trajanje: 60,
-        parovi: [['Guinness', 'Irska'], ['Heineken', 'Holandija'], ['Pilsner Urquell', 'Češka'], ['Stella Artois', 'Belgija'],
-          ['Peroni', 'Italija'], ['Corona', 'Meksiko'], ['Tuborg', 'Danska'], ['Asahi', 'Japan']]
-      },
-      {
-        tip: 'sef', sifra: [2, 0, 5, 0], trajanje: 90
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["Bred Pit", "Nebo", "Loto", "Svjetska čuda"], rjesenje: "Sedam", prihvati: ["sedam", "7"] },
-          { polja: ["Ljudi", "Dusi", "Poručnik", "Gospodar"], rjesenje: "Zli", prihvati: ["zli", "zlo", "zao", "zla"] },
-          { polja: ["Berić", "Dakić", "Mišković", "Sneki"], rjesenje: "Snježana", prihvati: ["snježana", "snjezana", "snežana", "snjeguljica"] },
-          { polja: ["Mrav", "Princ", "Radojica", "Oglasi"], rjesenje: "Mali", prihvati: ["mali", "mala", "malo"] }
-        ],
-        konacno: "Patuljak", prihvatiKonacno: ["patuljak", "patuljci", "patuljaka", "sedam patuljaka"]
-      },
-      {
-        tip: 'mojbroj', cilj: 855, brojevi: [2, 1, 5, 4, 10, 50],
-        rjesenje: '(5 + 10) × (2 + 1 + 4 + 50)', bodovi: 2, trajanje: 90
-      },
-      {
-        tip: 'spojnice', naslov: 'Spoji pisca i djelo', bodPoParu: 0.5, trajanje: 60,
-        parovi: [['Ivo Andrić', 'Na Drini ćuprija'], ['Meša Selimović', 'Derviš i smrt'], ['Branko Ćopić', 'Orlovi rano lete'],
-          ['Petar Kočić', 'Jazavac pred sudom'], ['Aleksa Šantić', 'Emina'], ['Džejms Džojs', 'Uliks'],
-          ['Oskar Vajld', 'Slika Dorijana Greja'], ['Ernest Hemingvej', 'Starac i more']]
-      },
-      {
-        tip: 'asocijacija', trajanje: 150,
-        kolone: [
-          { polja: ["Škola", "Radna", "List", "Linije"], rjesenje: "Sveska", prihvati: ["sveska", "teka", "sveske"] },
-          { polja: ["Manastir", "Vino", "Boja", "Snijeg"], rjesenje: "Bijelo", prihvati: ["bijelo", "bijela", "bijeli", "belo", "bela", "beli"] },
-          { polja: ["Peking", "Chery", "Azija", "Jao Ming"], rjesenje: "Kina", prihvati: ["kina", "kinez", "kineski"] },
-          { polja: ["Bajka", "Motorni", "Vatra", "Pećina"], rjesenje: "Zmaj", prihvati: ["zmaj", "zmajevi"] }
-        ],
-        konacno: "Papir", prihvatiKonacno: ["papir", "papira", "papirni"]
-      },
-      {
-        tip: 'sef', sifra: [4, 1, 1, 3], trajanje: 90
-      }
+      {"tip": "mojbroj", "cilj": 855, "brojevi": [2, 1, 5, 4, 10, 50], "rjesenje": "(5 + 10) × (2 + 1 + 4 + 50)", "bodovi": 2, "trajanje": 90},
+      {"tip": "spojnice", "naslov": "Spoji pisca i djelo", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Ivo Andrić", "Na Drini ćuprija"], ["Meša Selimović", "Derviš i smrt"], ["Branko Ćopić", "Orlovi rano lete"], ["Petar Kočić", "Jazavac pred sudom"], ["Aleksa Šantić", "Emina"], ["Džejms Džojs", "Uliks"], ["Oskar Vajld", "Slika Dorijana Greja"], ["Ernest Hemingvej", "Starac i more"]]},
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Škola", "Radna", "List", "Linije"], "rjesenje": "Sveska", "prihvati": ["sveska", "teka", "sveske"]}, {"polja": ["Manastir", "Vino", "Boja", "Snijeg"], "rjesenje": "Bijelo", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "beli"]}, {"polja": ["Peking", "Chery", "Azija", "Jao Ming"], "rjesenje": "Kina", "prihvati": ["kina", "kinez", "kineski"]}, {"polja": ["Bajka", "Motorni", "Vatra", "Pećina"], "rjesenje": "Zmaj", "prihvati": ["zmaj", "zmajevi"]}], "konacno": "Papir", "prihvatiKonacno": ["papir", "papira", "papirni"]},
+      {"tip": "sef", "sifra": [4, 1, 1, 3], "trajanje": 90}
     ]
   },
   {

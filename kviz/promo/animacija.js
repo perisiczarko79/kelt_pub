@@ -49,7 +49,7 @@ const CSS = `
 const telHtml = (i) => {
   const [, , nas, pod, , dod] = TEL[i];
   const extra = dod === 'qr' ? '<div class="qr"><img src="promo/qr.svg" alt="QR kod za prijavu"></div>'
-    : dod === 'sef' ? '<div class="leg"><i style="background:#ff3b30"></i>pravo mjesto<br><i style="background:#ffd60a"></i>postoji, drugo mjesto</div>' : '';
+    : dod === 'sef' ? '<div class="leg"><i style="background:#34c759"></i>pravo mjesto<br><i style="background:#ffd60a"></i>postoji, drugo mjesto</div>' : '';
   return `<div class="sc" id="pT${i}" style="gap:150px"><div class="lijevo"><div class="big">${nas}</div><div class="pod">${pod}</div>${extra}</div><div class="tel" id="pTel${i}"></div></div>`;
 };
 

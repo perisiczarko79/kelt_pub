@@ -418,6 +418,8 @@ async function start() {
           upd[`rijeseno/${k}/${eid}/${p.dio}`] = rij[p.dio];
           // otvori polja: riješena kolona, ili sva polja za konačno
           for (let kk = 0; kk < 4; kk++) for (let red = 0; red < 4; red++) if (kol == null || +kol === kk) posaljiPolje(eid, `${kk}-${red}`);
+          // konačno: toj ekipi otkrij i rješenja kolona koje nije riješila (samo prikaz, ne boduje se kao riješena kolona)
+          if (kol == null) for (let kk = 0; kk < 4; kk++) if (!rij[`k${kk}`] && !(asoc.polja[eid] || {})[`r${kk}`]) upd[`polja/${k}/${eid}/r${kk}`] = Q.kolone[kk].rjesenje;
         } else if (!rij.konacno) {
           upd[`kazne/${k}/${eid}`] = p.vrijeme + PAUZA_ASOC;
           kazneLok[eid] = p.vrijeme + PAUZA_ASOC;
