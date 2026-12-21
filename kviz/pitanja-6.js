@@ -166,7 +166,7 @@ export const RUNDE = [
       { p: 'Koje ostrvo Balearskog arhipelaga je poznato po noćnom životu i DJ-evima?', o: 'Ibica', prihvati: ['ibica', 'ibiza', 'ibisa'] },
       { p: 'Kako se na španskom kaže zabava ili proslava?', o: 'Fiesta', prihvati: ['fiesta', 'fijesta'] },
       { p: 'Koji sport igraju jahači na konjima, udarajući lopticu dugim palicama?', o: 'Polo', prihvati: ['polo'] },
-      { p: 'Šta povezuje svih devet odgovora?', o: 'Modeli automobila', objasnjenje: 'Renault Clio, Ford Mustang, Seat Toledo, Opel Astra, VW Golf, Jaguar, Seat Ibiza, Ford Fiesta, VW Polo.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto'], pola: ['marke automobila', 'marke auta'] }
+      { p: 'Šta povezuje svih devet odgovora?', o: 'Modeli automobila', bodovi: 2, objasnjenje: 'Renault Clio, Ford Mustang, Seat Toledo, Opel Astra, VW Golf, Jaguar, Seat Ibiza, Ford Fiesta, VW Polo.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto'], pola: ['marke automobila', 'marke auta'] }
     ]
   },
   {
