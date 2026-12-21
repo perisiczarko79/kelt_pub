@@ -162,7 +162,7 @@ export const RUNDE = [
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
-      { p: '', o: '' },
+      { p: 'Šta povezuje svih devet odgovora?', o: '', bodovi: 2 },
       { p: '', o: '' }
     ]
   },
