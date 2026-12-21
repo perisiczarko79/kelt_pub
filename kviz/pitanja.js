@@ -30,7 +30,7 @@ export const RUNDE = [
       { p: 'Koliko srca ima hobotnica?', o: '3', prihvati: ['3', 'tri'] },
       { p: 'Koji je glavni grad Kazahstana?', o: 'Astana', prihvati: ['astana', 'nur sultan', 'nursultan'] },
       { p: 'Koji gas čini najveći dio Zemljine atmosfere?', o: 'Azot (oko 78%)', prihvati: ['azot', 'dušik', 'nitrogen', 'n2'] },
-      { p: 'Ko je napisao roman „Sto godina samoće“?', o: 'Gabrijel Garsija Markes', prihvati: ['markes', 'marquez', 'gabo'] },
+      { p: 'Ko je napisao roman „Sto godina samoće“?', o: 'Gabrijel Garsija Markes', prihvati: ['markes', 'marquez', 'gabo', 'garsija markes', 'gabrijel garsija markes', 'gabriel garcia marquez', 'garcia marquez'] },
       { p: 'Koja je jedina kost u ljudskom tijelu koja nije zglobno spojena ni sa jednom drugom kosti?', o: 'Podjezična (hioidna) kost', prihvati: ['podjezična', 'podjezicna kost', 'hioidna', 'hioid', 'hyoid', 'jezična kost'] },
       { p: 'Koja planeta Sunčevog sistema ima najkraći dan?', o: 'Jupiter (oko 10 sati)', prihvati: ['jupiter'] },
       { p: 'Koliko je godina zapravo trajao Stogodišnji rat?', o: '116 (1337–1453)', prihvati: ['116'] },

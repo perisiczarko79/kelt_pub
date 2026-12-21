@@ -26,6 +26,10 @@
   .kvizovi button small { font-size: .78rem; color: var(--siva); font-weight: 500; }
   .kvizovi button.izabran { border-color: var(--zlatna); background: rgba(217,169,59,.18); }
   .kvizovi button.izabran b::before { content: '✓ '; }
+  .kvizovi em { font-style: normal; font-weight: 700; }
+  .crveno { color: #ff8a7a; } .zeleno { color: #7fdca0; }
+  .provjera { background: rgba(0,0,0,.25); border-radius: 12px; padding: 10px 14px; margin: 4px 0 10px; font-size: .88rem; }
+  .provjera ul { margin: 6px 0 8px; padding-left: 18px; } .provjera li { margin: 3px 0; }
   .sat { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 8px 6px; border-bottom: 1px solid rgba(245, 239, 224, .1); text-align: left; vertical-align: middle; }
@@ -132,20 +136,23 @@
 </script>
 <script type="module">
 document.body.setAttribute('data-ok', '1');
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
-import { SETOVI } from './setovi.js';
-// izabrani set pitanja (pamti se na ovom telefonu); mijenja se u Podešavanjima
-const SET = SETOVI.find((x) => x.id === ls.get('kviz-set')) || SETOVI[0];
-const { RUNDE } = await import(SET.fajl);
+import { nadjiSetove } from './setovi.js';
+// svi kvizovi (pitanja.js, pitanja-2.js … — novi fajl se sam pojavi) i njihova automatska provjera
+const SVI_SETOVI = await nadjiSetove();
+const PROVJERA = {};
+for (const x of SVI_SETOVI) PROVJERA[x.id] = x.greska ? { greske: ['Fajl ima grešku u pisanju (zarez, navodnik, zagrada…): ' + x.greska], upozorenja: [] } : provjeriSet(x.RUNDE);
+const ISPRAVAN = (x) => x && !x.greska && !PROVJERA[x.id].greske.length;
+const SETOVI = SVI_SETOVI.filter((x) => !x.greska);
+// izabrani set pitanja (pamti se na ovom telefonu)
+const SET = SETOVI.find((x) => x.id === ls.get('kviz-set')) || SETOVI.find(ISPRAVAN) || SETOVI[0];
+const RUNDE = SET.RUNDE;
 // teme svih kvizova za izbor nove igre (bez stalnih rundi)
 const STALNE = /^(igre|runda veza|finale|natoči pivo)/i;
 const TEME = {};
-await Promise.all(SETOVI.map(async (x) => {
-  try { TEME[x.id] = (await import(x.fajl)).RUNDE.filter((R) => !STALNE.test(R.naziv) && !R.pitanja.some((q) => q.tip === 'pivo')).map((R) => R.naziv); }
-  catch (e) { TEME[x.id] = []; }
-}));
+for (const x of SETOVI) TEME[x.id] = (x.RUNDE || []).filter((R) => R && R.naziv && !STALNE.test(R.naziv) && !(R.pitanja || []).some((q) => q && q.tip === 'pivo')).map((R) => R.naziv);
 
 // ---------- PIN ----------
 let pokrenuto = false;
@@ -406,8 +413,8 @@ async function start() {
         let ok = false;
         if (p.vrijeme < (kazneLok[eid] || 0)) { upd[`presude/${k}/${eid}/${pid}`] = false; return; } // pokušaj za vrijeme zaključane table
         if (!rij[p.dio] && !rij.konacno) {
-          if (p.dio === 'konacno') ok = ocijeni(p.tekst, { prihvati: Q.prihvatiKonacno }) === 1;
-          else { const kol = +p.dio.slice(1); ok = !!Q.kolone[kol] && ocijeni(p.tekst, { prihvati: Q.kolone[kol].prihvati }) === 1; }
+          if (p.dio === 'konacno') ok = ocijeni(p.tekst, { prihvati: Q.prihvatiKonacno, o: Q.konacno }) === 1;
+          else { const kol = +p.dio.slice(1); ok = !!Q.kolone[kol] && ocijeni(p.tekst, { prihvati: Q.kolone[kol].prihvati, o: Q.kolone[kol].rjesenje }) === 1; }
         }
         upd[`presude/${k}/${eid}/${pid}`] = ok;
         if (ok) {
@@ -621,18 +628,26 @@ async function start() {
     return m;
   };
   // ponudi kviz koji se najduže nije igrao (ili nikad)
-  const predlozeni = () => { const m = zadnjiPut(); return [...SETOVI].sort((a, b) => (m[a.id] || 0) - (m[b.id] || 0) || a.id.localeCompare(b.id))[0].id; };
+  const predlozeni = () => { const m = zadnjiPut(); const k = SETOVI.some(ISPRAVAN) ? SETOVI.filter(ISPRAVAN) : SETOVI; return [...k].sort((a, b) => (m[a.id] || 0) - (m[b.id] || 0) || a.id - b.id)[0].id; };
   function biracKviza(el, red, glavno) {
     const m = zadnjiPut();
     if (!izabraniSet) izabraniSet = predlozeni();
     const box = document.createElement('div'); box.className = 'kvizovi';
-    box.innerHTML = SETOVI.map((x) => `<button type="button" data-kviz="${x.id}" class="${x.id === izabraniSet ? 'izabran' : ''}">
+    const znak = (x) => { const p = PROVJERA[x.id]; return p.greske.length ? `<em class="crveno">⚠ ${p.greske.length} ${p.greske.length === 1 ? 'greška' : 'greške'}</em>` : p.upozorenja.length ? `<em class="zlatno">✓ provjeren · ${p.upozorenja.length} napomena</em>` : '<em class="zeleno">✓ provjeren</em>'; };
+    box.innerHTML = SVI_SETOVI.map((x) => `<button type="button" data-kviz="${x.id}" class="${x.id === izabraniSet ? 'izabran' : ''}">
       <b>${esc(x.naziv)}</b><span>${esc((TEME[x.id] || []).join(' · ') || '—')}</span>
-      <small>${m[x.id] ? 'zadnji put igran ' + new Date(m[x.id]).toLocaleDateString('sr-Latn-BA') : 'još nije igran'}</small></button>`).join('');
+      <small>${m[x.id] ? 'zadnji put igran ' + new Date(m[x.id]).toLocaleDateString('sr-Latn-BA') : 'još nije igran'} · ${znak(x)}</small></button>`).join('');
     box.querySelectorAll('[data-kviz]').forEach((b) => { b.onclick = () => { izabraniSet = b.dataset.kviz; crtajAkciju(); }; });
     el.append(box);
-    const x = SETOVI.find((s) => s.id === izabraniSet);
-    glavno(`Pokreni ${x.naziv}`, async () => { await novaIgra(izabraniSet); izabraniSet = null; });
+    const x = SVI_SETOVI.find((s) => s.id === izabraniSet);
+    const pr = PROVJERA[x.id];
+    if (pr.greske.length || pr.upozorenja.length) {
+      const d = document.createElement('div'); d.className = 'provjera';
+      d.innerHTML = (pr.greske.length ? `<b class="crveno">${esc(x.naziv)} se ne može pokrenuti dok se ovo ne popravi u fajlu ${esc(x.fajl.slice(2))}:</b><ul>${pr.greske.slice(0, 12).map((g) => `<li>${esc(g)}</li>`).join('')}${pr.greske.length > 12 ? `<li>… i još ${pr.greske.length - 12}</li>` : ''}</ul>` : '')
+        + (pr.upozorenja.length ? `<b class="zlatno">Napomene (kviz radi, ali vrijedi pogledati):</b><ul>${pr.upozorenja.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : '');
+      el.append(d);
+    }
+    if (!pr.greske.length) glavno(`Pokreni ${x.naziv}`, async () => { await novaIgra(izabraniSet); izabraniSet = null; });
     el.append(red);
   }
 

@@ -1,12 +1,28 @@
 // =====================================================================
 // Kelt Pub kviz — setovi pitanja
-// Novi set: napravi fajl pitanja-N.js (isti format kao pitanja.js) i dodaj red ovdje.
-// Voditelj bira set u panelu (Podešavanja → Set pitanja).
+// NOVI KVIZ: kopiraj sablon-kviza.js u novi fajl pitanja-6.js (pa pitanja-7.js …),
+// popuni pitanja i sačuvaj. Panel ga sam pronađe i ponudi kao „Kviz 6“ —
+// ovaj fajl se ne mijenja. Panel svaki kviz sam i provjeri (vidi provjeriSet).
+// Brojevi moraju ići redom (6, 7, 8 …): traži se dok ne nedostanu dva zaredom.
 // =====================================================================
-export const SETOVI = [
-  { id: '1', naziv: 'Kviz 1', fajl: './pitanja.js' },
-  { id: '2', naziv: 'Kviz 2', fajl: './pitanja-2.js' },
-  { id: '3', naziv: 'Kviz 3', fajl: './pitanja-3.js' },
-  { id: '4', naziv: 'Kviz 4', fajl: './pitanja-4.js' },
-  { id: '5', naziv: 'Kviz 5', fajl: './pitanja-5.js' }
-];
+const fajl = (n) => (n === 1 ? './pitanja.js' : `./pitanja-${n}.js`);
+
+// Pronađi sve kvizove: { id, naziv, fajl, RUNDE } ili { …, greska } ako fajl ima grešku u pisanju.
+export async function nadjiSetove() {
+  const setovi = [];
+  let promasaja = 0;
+  for (let n = 1; n <= 60 && promasaja < 2; n++) {
+    const f = fajl(n);
+    let postoji = true;
+    try { const r = await fetch(new URL(f, import.meta.url), { method: 'HEAD', cache: 'no-cache' }); postoji = r.ok && /javascript/i.test(r.headers.get('content-type') || ''); } catch (e) { postoji = false; }
+    if (!postoji) { promasaja++; continue; }
+    promasaja = 0;
+    try {
+      const m = await import(f);
+      setovi.push({ id: String(n), naziv: m.NAZIV || `Kviz ${n}`, fajl: f, RUNDE: m.RUNDE });
+    } catch (e) {
+      setovi.push({ id: String(n), naziv: `Kviz ${n}`, fajl: f, greska: String(e && e.message || e) });
+    }
+  }
+  return setovi;
+}

@@ -268,9 +268,21 @@ function brojIzOdgovora(sirovo, raspon) {
 
 // Vraća 1 (tačno), 0.5 (pola) ili 0. Za nesigurno voditelj ručno ispravlja.
 // pitanje.ne = poznate zamke koje se nikad ne priznaju (npr. „kalcijum“ za simbol K)
+// Ako pitanje nema svoj spisak „prihvati“, priznaje se sam odgovor (o), i dio u zagradi i dio bez nje:
+// „Aspiriniks (Panoramiks)“ → Aspiriniks, Panoramiks; „Kastor / Poluks“ → oba dijela.
+export function varijanteOdgovora(o) {
+  if (o == null || o === '') return [];
+  const s = String(o), v = new Set([s]);
+  const bez = s.replace(/\s*\([^)]*\)\s*/g, ' ').trim(); if (bez) v.add(bez);
+  (s.match(/\(([^)]+)\)/g) || []).forEach((z) => v.add(z.slice(1, -1).trim()));
+  if (s.includes('/')) s.split('/').map((x) => x.trim()).filter(Boolean).forEach((x) => v.add(x));
+  return [...v];
+}
+
 export function ocijeni(odgovor, pitanje) {
   const a = normalizuj(odgovor);
   if (!a) return 0;
+  if (!pitanje.prihvati && !pitanje.dijelovi && !pitanje.raspon && pitanje.o != null) pitanje = { ...pitanje, prihvati: varijanteOdgovora(pitanje.o) };
   if ((pitanje.prihvati || []).some((p) => normalizuj(p) === a)) return 1; // tačno kao prihvaćeno (i „Palme d'Or“)
   if (/\b(ili|or)\b/.test(a)) return 0; // dva odgovora odjednom ne priznajemo automatski
   if (pitanje.raspon) {
@@ -501,4 +513,83 @@ export function pravilaHtml() {
   <h3>🚫 Fer igra</h3><ul>
     <li>Tokom pitanja ne izlazite iz aplikacije — voditelj vidi ko je izašao.</li>
     <li>Ekran telefona se sam ne gasi dok je kviz otvoren.</li></ul>`;
+}
+
+// =====================================================================
+// Provjera seta pitanja — panel je pokreće sam za svaki kviz, da se greške
+// u fajlu vide prije večeri. Vraća { greske: [...], upozorenja: [...] }.
+// Greška = nešto što bi pokvarilo igru; upozorenje = vrijedi pogledati.
+// =====================================================================
+// Moj broj: može li se cilj tačno dobiti od zadanih brojeva (svaki najviše jednom)
+export function mojBrojMoguc(cilj, brojevi) {
+  const vidjeno = new Set();
+  const trazi = (lista) => {
+    if (lista.includes(cilj)) return true;
+    if (lista.length < 2) return false;
+    const kljuc = [...lista].sort((a, b) => a - b).join(',');
+    if (vidjeno.has(kljuc)) return false; vidjeno.add(kljuc);
+    for (let i = 0; i < lista.length; i++) for (let j = i + 1; j < lista.length; j++) {
+      const a = lista[i], b = lista[j], ostali = lista.filter((_, k) => k !== i && k !== j);
+      const moguci = [a + b, a * b, Math.abs(a - b)];
+      if (b && a % b === 0) moguci.push(a / b);
+      if (a && b % a === 0) moguci.push(b / a);
+      for (const x of moguci) if (x > 0 && trazi([...ostali, x])) return true;
+    }
+    return false;
+  };
+  return trazi(brojevi);
+}
+
+export function provjeriSet(RUNDE) {
+  const greske = [], upozorenja = [];
+  if (!Array.isArray(RUNDE) || !RUNDE.length) return { greske: ['Fajl nema nijednu rundu (RUNDE je prazan).'], upozorenja };
+  const tekstovi = new Map();
+  const str = (x) => typeof x === 'string' && x.trim() !== '';
+  RUNDE.forEach((R, ri) => {
+    const gdje0 = `Runda ${ri + 1}${R && R.naziv ? ` (${R.naziv})` : ''}`;
+    if (!R || !str(R.naziv)) greske.push(`${gdje0}: nema naziv.`);
+    if (!R || !Array.isArray(R.pitanja) || !R.pitanja.length) { greske.push(`${gdje0}: nema nijedno pitanje.`); return; }
+    R.pitanja.forEach((q, qi) => {
+      const gdje = `${gdje0}, pitanje ${qi + 1}`;
+      if (!q || typeof q !== 'object') { greske.push(`${gdje}: prazno.`); return; }
+      const tip = q.tip;
+      if (!tip) {
+        if (!str(q.p)) greske.push(`${gdje}: nema tekst pitanja (p).`);
+        if (q.o == null || String(q.o).trim() === '') greske.push(`${gdje}: nema odgovor (o).`);
+        if (q.raspon && !(Array.isArray(q.raspon) && q.raspon.length === 2 && q.raspon[0] <= q.raspon[1])) greske.push(`${gdje}: raspon mora biti [od, do].`);
+        if (q.prihvati && q.o != null && q.prihvati.length && !varijanteOdgovora(q.o).some((v) => ocijeni(v, q) === 1)) upozorenja.push(`${gdje}: ekipa koja napiše tačno „${q.o}“ ne bi dobila bod — dodaj to u prihvati.`);
+        if (str(q.p)) { const k = normalizuj(q.p); if (tekstovi.has(k)) upozorenja.push(`${gdje}: isto pitanje kao ${tekstovi.get(k)}.`); else tekstovi.set(k, gdje); }
+      } else if (tip === 'mojbroj') {
+        const b = q.brojevi;
+        if (!Array.isArray(b) || b.length !== 6 || !b.every((x) => Number.isInteger(x) && x > 0)) greske.push(`${gdje} (Moj broj): treba tačno 6 cijelih brojeva.`);
+        else if (!Number.isInteger(q.cilj) || q.cilj < 1) greske.push(`${gdje} (Moj broj): cilj mora biti cijeli broj.`);
+        else {
+          if (!mojBrojMoguc(q.cilj, b)) greske.push(`${gdje} (Moj broj): ${q.cilj} se ne može dobiti od ${b.join(', ')}.`);
+          if (q.rjesenje) { const r = izracunaj(q.rjesenje, b); if (!r.ok || r.v !== q.cilj) upozorenja.push(`${gdje} (Moj broj): prikazano rješenje „${q.rjesenje}“ ne daje ${q.cilj}.`); }
+          else upozorenja.push(`${gdje} (Moj broj): nema rješenje za prikaz (rjesenje).`);
+        }
+      } else if (tip === 'spojnice') {
+        const pr = q.parovi;
+        if (!str(q.naslov)) upozorenja.push(`${gdje} (Spojnice): nema naslov.`);
+        if (!Array.isArray(pr) || pr.length < 4 || !pr.every((x) => Array.isArray(x) && x.length === 2 && str(x[0]) && str(x[1]))) greske.push(`${gdje} (Spojnice): parovi moraju biti [lijevo, desno], najmanje 4.`);
+        else {
+          const l = new Set(pr.map((x) => normalizuj(x[0]))), d = new Set(pr.map((x) => normalizuj(x[1])));
+          if (l.size !== pr.length) greske.push(`${gdje} (Spojnice): neki pojam lijevo se ponavlja.`);
+          if (d.size !== pr.length) greske.push(`${gdje} (Spojnice): neki pojam desno se ponavlja.`);
+        }
+      } else if (tip === 'asocijacija') {
+        const K = q.kolone;
+        if (!Array.isArray(K) || K.length !== 4) greske.push(`${gdje} (Asocijacija): trebaju tačno 4 kolone.`);
+        else K.forEach((k, i) => {
+          if (!k || !Array.isArray(k.polja) || k.polja.length !== 4 || !k.polja.every(str)) greske.push(`${gdje} (Asocijacija): kolona ${SLOVA[i]} treba 4 polja.`);
+          if (!k || !str(k.rjesenje)) greske.push(`${gdje} (Asocijacija): kolona ${SLOVA[i]} nema rješenje.`);
+        });
+        if (!str(q.konacno)) greske.push(`${gdje} (Asocijacija): nema konačno rješenje.`);
+      } else if (tip === 'sef') {
+        const s = q.sifra;
+        if (!Array.isArray(s) || s.length !== 4 || !s.every((x) => Number.isInteger(x) && x >= 0 && x <= 5)) greske.push(`${gdje} (Sef): šifra treba 4 broja od 0 do 5.`);
+      } else if (tip !== 'pivo') greske.push(`${gdje}: nepoznat tip „${tip}“.`);
+    });
+  });
+  return { greske, upozorenja };
 }
