@@ -559,7 +559,8 @@ export function pravilaHtml() {
   <h3>Bodovanje</h3><ul>
     <li>Tačan odgovor <b>2 boda</b>, djelimično tačan <b>1</b> (npr. jedan od dva dijela).</li>
     <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>, po vremenu slanja odgovora. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
-    <li>Zadnje pitanje Runde veze nosi <b>4 boda</b>, a svako pitanje u finalu <b>4 boda</b>.</li></ul>
+    <li>Zadnje pitanje Runde veze nosi <b>4 boda</b>, a svako pitanje u finalu <b>4 boda</b>.</li>
+    <li>🔘 <b>Zaokruži</b> (ponuđeni odgovori): tapnete jedan od ponuđenih — tačno <b>+2</b>, netačno <b>−2</b>, bez odgovora <b>0</b>. Bonus za brzinu važi; džoker duplira i plus i minus.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
     <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u finalu.</li></ul>
@@ -618,6 +619,11 @@ export function provjeriSet(RUNDE) {
       if (!tip) {
         if (!str(q.p)) greske.push(`${gdje}: nema tekst pitanja (p).`);
         if (q.o == null || String(q.o).trim() === '') greske.push(`${gdje}: nema odgovor (o).`);
+        if (q.ponudjeni != null) {
+          if (!Array.isArray(q.ponudjeni) || q.ponudjeni.length < 3 || q.ponudjeni.length > 4 || !q.ponudjeni.every(str)) greske.push(`${gdje} (Zaokruži): ponuđeni moraju biti 3 ili 4 odgovora.`);
+          else if (!q.ponudjeni.includes(q.o)) greske.push(`${gdje} (Zaokruži): tačan odgovor „${q.o}“ nije među ponuđenima.`);
+          else if (new Set(q.ponudjeni.map(normalizuj)).size !== q.ponudjeni.length) greske.push(`${gdje} (Zaokruži): neki ponuđeni odgovor se ponavlja.`);
+        }
         if (q.raspon && !(Array.isArray(q.raspon) && q.raspon.length === 2 && q.raspon[0] <= q.raspon[1])) greske.push(`${gdje}: raspon mora biti [od, do].`);
         if (q.prihvati && q.o != null && q.prihvati.length && !varijanteOdgovora(q.o).some((v) => ocijeni(v, q) === 1)) upozorenja.push(`${gdje}: ekipa koja napiše tačno „${q.o}“ ne bi dobila bod — dodaj to u prihvati.`);
         if (str(q.p)) { const k = normalizuj(q.p); if (tekstovi.has(k)) upozorenja.push(`${gdje}: isto pitanje kao ${tekstovi.get(k)}.`); else tekstovi.set(k, gdje); }

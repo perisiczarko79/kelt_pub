@@ -413,6 +413,7 @@ async function start() {
       faza: 'pitanje', tip, r, q, kljuc: `${r}-${q}`, rb: q + 1, brojPitanja: R.pitanja.length, brojRundi: RUNDE.length,
       rundaNaziv: R.naziv, tekst: opisIgre(Q), bodovi: osnovniBodovi(Q), bonusBrzine: !Q.tip && !rundaBezBonusa(RUNDE, r), trajanje: traj, pocetak: db.sad(), kraj: db.sad() + traj * 1000
     };
+    if (!Q.tip && Q.ponudjeni) Object.assign(st, { ponudjeni: Q.ponudjeni, bodovi: osnovniBodovi(Q) }); // „Zaokruži“: tačan se ne šalje do prikaza odgovora
     if (tip === 'mojbroj') Object.assign(st, { cilj: Q.cilj, brojevi: Q.brojevi, pravila: PRAVILA_MOJBROJ });
     if (tip === 'spojnice') Object.assign(st, { lijevo: Q.parovi.map((p) => p[0]), desno: mijesaj(Q.parovi.map((p) => p[1])), bodovi: Q.parovi.length * bodPoParu(Q), pravila: PRAVILA_SPOJNICE });
     if (tip === 'asocijacija') Object.assign(st, { bodovi: 10, pravila: PRAVILA_ASOC });
@@ -545,6 +546,8 @@ async function start() {
       const m = rangPiva(sviOdgovori).findIndex((x) => x.id === eid) + 1;
       return { bodovi: 0, opis: `${o.ocjena}% · ${m}. mjesto${m === 1 && o.ocjena > 0 ? ' — tura na račun kuće 🍺' : ''}` };
     }
+    // „Zaokruži“ (ponuđeni odgovori): tačno puni bodovi, netačno isto toliko minus
+    if (Q.ponudjeni) return { bodovi: (o.tekst === Q.o ? 1 : -1) * osnovniBodovi(Q), opis: o.tekst };
     return { bodovi: ocijeni(o.tekst, Q) * osnovniBodovi(Q), opis: o.tekst };
   }
   // skrivene (duple ili izbačene) ekipe ne utiču na tuđi bonus za brzinu ni na „najbliži“
@@ -615,6 +618,10 @@ async function start() {
     const upd = { faza: 'odgovor', tacnih, odgovorilo: Object.keys(odgovori[kljuc] || {}).length };
     if (Q.tip !== 'pivo') Object.assign(upd, brzoStanje(Q, kljuc));
     if (!Q.tip) upd.odgovor = Q.o;
+    if (!Q.tip && Q.ponudjeni) { // koliko je ekipa izabralo koji odgovor (TV)
+      const sv = Object.values(odgovori[kljuc] || {});
+      upd.raspodjela = Q.ponudjeni.map((p) => sv.filter((x) => x && x.tekst === p).length);
+    }
     upd.objasnjenje = Q.objasnjenje || null; // kratko objašnjenje ispod tačnog odgovora (TV i telefoni)
     if (Q.tip === 'mojbroj') upd.odgovor = `${Q.cilj} = ${Q.rjesenje}`;
     if (Q.tip === 'pivo') {
@@ -942,7 +949,11 @@ async function start() {
         <td>${x.o ? `<span class="odg-tekst">${esc(Q.tip ? ocijeniIgru(Q, x.o, odg, x.id).opis : x.o.tekst)}</span> ${Q.tip === 'asocijacija' ? '' : `<span class="sivo mali">${String(x.sek).replace('.', ',')} s</span>`}${x.brzi ? ` <b class="zlatno mali">⚡${x.brzi}. +${fmt(bonusPitanja(x.brzi))}</b>` : ''}` : '<span class="sivo">—</span>'}</td>
         <td>${x.o && s.faza !== 'pitanje' && Q.tip ? `<div class="ocj" data-e="${x.id}">
             <button data-d="-0.5">−</button><b style="min-width:2.5em;text-align:center;align-self:center">${fmt(x.v || 0)}</b><button data-d="0.5">+</button></div>` : ''}
-        ${x.o && s.faza !== 'pitanje' && !Q.tip ? `<div class="ocj" data-e="${x.id}">
+        ${x.o && s.faza !== 'pitanje' && !Q.tip && Q.ponudjeni ? `<div class="ocj" data-e="${x.id}">
+            <button class="da ${x.v === bod ? 'on' : ''}" data-v="${bod}">✓</button>
+            <button class="pola ${x.v === 0 ? 'on' : ''}" data-v="0">0</button>
+            <button class="ne ${x.v === -bod ? 'on' : ''}" data-v="${-bod}">✗ −${fmt(bod)}</button></div>` : ''}
+        ${x.o && s.faza !== 'pitanje' && !Q.tip && !Q.ponudjeni ? `<div class="ocj" data-e="${x.id}">
             <button class="da ${x.v === bod ? 'on' : ''}" data-v="${bod}">✓</button>
             <button class="pola ${typeof x.v === 'number' && x.v > 0 && x.v < bod ? 'on' : ''}" data-v="${bod / 2}">½</button>
             <button class="ne ${x.v === 0 ? 'on' : ''}" data-v="0">✗</button></div>` : ''}</td></tr>`).join('')}

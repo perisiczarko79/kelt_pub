@@ -18,6 +18,11 @@
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   header .ekipa { font-size: .85rem; color: var(--siva); text-align: right; }
   header .ekipa b { color: var(--zlatna); display: block; font-size: 1rem; }
+  .izbor { display: grid; gap: 10px; }
+  .izbor button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 14px; font: inherit; font-size: 1.15rem; font-weight: 700; color: var(--krem); background: rgba(0,0,0,.3); border: 2px solid rgba(217,169,59,.5); border-radius: 14px; text-align: left; }
+  .izbor .s { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--zlatna); color: var(--zelena-tamna); font-weight: 900; flex: none; }
+  .izbor button:disabled { opacity: .4; }
+  .izbor button.iz { opacity: 1; background: rgba(217,169,59,.25); border-color: var(--zlatna-svijetla); }
   .pitanje-tekst { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 14px 0 18px; }
   .info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -377,6 +382,7 @@ function prikazi() {
       else if (ostalo <= 0) postaviHtml(glava + '<p class="centar"><b>Vrijeme je isteklo.</b></p>');
       else if (tip === 'mojbroj') prikaziMojBroj(glava);
       else if (tip === 'spojnice') prikaziSpojnice(glava);
+      else if (s.ponudjeni) prikaziIzbor(glava);
       else prikaziTekst(glava);
       osvjeziVrijeme();
       tajmer = setInterval(osvjeziVrijeme, 250);
@@ -402,8 +408,8 @@ function prikazi() {
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
         ${rjesenjeHtml(s)}
         <div class="rezultat">${ikona}</div>
-        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
-        ${(() => { const dz = mojDzoker === s.r && b > 0, u = dz ? b * 2 : b; return `<span class="zlatno"><b>+${fmt(u)}</b> ${rijecBod(u)}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>`);
+        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.ponudjeni ? `Vi ste izabrali: <b>${esc(mojOdgovor.tekst)}</b><br>` : s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
+        ${(() => { const dz = mojDzoker === s.r && b !== 0, u = dz ? b * 2 : b; return `<span class="${u < 0 ? '' : 'zlatno'}" style="${u < 0 ? 'color:var(--crvena)' : ''}"><b>${u < 0 ? '−' + fmt(-u) : '+' + fmt(u)}</b> ${rijecBod(Math.abs(u))}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>`);
     }
 
     case 'poredak': {
@@ -485,6 +491,22 @@ function prikaziTekst(glava) {
     try { await posalji({ tekst: t, vrijeme: db.sad() }); }
     catch (err) { obavijest('Odgovor nije primljen (vrijeme je možda isteklo).'); f.querySelector('button').disabled = false; }
   };
+}
+
+// ----- Zaokruži: ponuđeni odgovori (tap = poslano, bez mijenjanja) -----
+function prikaziIzbor(glava) {
+  const s = stanje, b = s.bodovi || 2;
+  postaviHtml(glava + `<div data-aktivno class="izbor">${s.ponudjeni.map((p, i) => `<button type="button" data-i="${i}"><span class="s">${SLOVA[i]}</span><span>${esc(p)}</span></button>`).join('')}</div>
+    <p class="sivo mali centar" style="margin:10px 0 0">Tapni odgovor — šalje se odmah i ne može se mijenjati.<br>Tačno +${fmt(b)} · netačno −${fmt(b)} · bez odgovora 0${s.bonusBrzine ? '<br>⚡ Prva tri tačna dobijaju bonus +1,5 · +1 · +0,5' : ''}</p>`);
+  $s.querySelectorAll('.izbor [data-i]').forEach((btn) => {
+    btn.onclick = async () => {
+      if ($s.querySelector('.izbor .iz')) return;
+      const vrijeme = db.sad();
+      btn.classList.add('iz'); $s.querySelectorAll('.izbor button').forEach((x) => { x.disabled = true; });
+      try { await posalji({ tekst: s.ponudjeni[+btn.dataset.i], vrijeme }); }
+      catch (err) { obavijest('Odgovor nije primljen (vrijeme je možda isteklo).'); btn.classList.remove('iz'); $s.querySelectorAll('.izbor button').forEach((x) => { x.disabled = false; }); }
+    };
+  });
 }
 
 // ----- Moj broj -----
