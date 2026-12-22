@@ -41,9 +41,9 @@ export const RUNDE = [
     pitanja: [
       { p: 'Koje uho je sebi odsjekao Vinsent van Gog?', o: 'Lijevo', prihvati: ['lijevo', 'levo', 'lijevo uho', 'levo uvo'], ne: ['desno'] },
       { p: 'Koje povrće je glavni sastojak grčke musake?', o: 'Patlidžan', prihvati: ['patlidzan', 'plavi patlidzan', 'melancan'], ne: ['krompir'] },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
+      {"p": "NASA-in uređaj MOXIE prvi je proizveo kiseonik na drugoj planeti, izdvajajući ga iz gasa koji čini najveći dio Marsove atmosfere. Koji je to gas?", "o": "Ugljen-dioksid (CO₂)", "prihvati": ["ugljen-dioksid", "ugljen dioksid", "ugljendioksid", "co2", "ugljikov dioksid", "ugljični dioksid", "ugljen-dioksida"], "objasnjenje": "Marsova atmosfera je oko 95% ugljen-dioksid."},
+      {"p": "Kako se u fizici zove direktan prijelaz čvrste materije u gas, bez prijelaza u tečnost?", "o": "Sublimacija", "prihvati": ["sublimacija", "sublimiranje"], "objasnjenje": "Tako „suvi led“ (smrznuti CO₂) nestaje bez lokve."},
+      {"p": "Koji protein je glavni gradivni sastojak kose i noktiju?", "o": "Keratin", "prihvati": ["keratin"]},
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -71,8 +71,8 @@ export const RUNDE = [
     naziv: 'Geografija',
     pitanja: [
       { p: 'Na kom novozelandskom ostrvu su glavni grad Velington i najveći grad Okland?', o: 'Sjeverno ostrvo', prihvati: ['sjeverno ostrvo', 'sjeverno', 'severno ostrvo', 'sjeverni otok', 'north island'], objasnjenje: 'Novi Zeland čine dva velika ostrva, Sjeverno i Južno; na Sjevernom živi oko tri četvrtine stanovnika.' },
-      { p: '', o: '' },
-      { p: '', o: '' },
+      {"p": "Koja južnoamerička država ima ustavni glavni grad Sukre, a sjedište vlade u La Pazu, visoko u Andima?", "o": "Bolivija", "prihvati": ["bolivija", "bolivia"], "objasnjenje": "La Paz je na oko 3.600 m — najviše sjedište vlade na svijetu."},
+      {"p": "U kom pojasu vegetacije se najčešće nalazi permafrost — tlo koje je stalno zamrznuto?", "o": "Tundra", "prihvati": ["tundra", "tundri", "tundre"], "objasnjenje": "Permafrost ima i u tajgi, ali je najrašireniji u tundri."},
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -168,3 +168,8 @@ export const RUNDE = [
     ]
   }
 ];
+
+// ---------------------------------------------------------------------
+// REZERVA za sljedeću rundu „Plus ili minus“ (kviz 7) — Žarkova pitanja s ponuđenim odgovorima
+// { p: 'Koji od ponuđenih gradova NIJE glavni grad?', ponudjeni: ['Kito', 'Karakas', 'Medeljin', 'Bogota'], o: 'Medeljin' }
+// { p: 'Čime se bavio Antoan Lavoazje?', ponudjeni: ['Biologijom', 'Matematikom', 'Fizikom', 'Hemijom'], o: 'Hemijom' }
