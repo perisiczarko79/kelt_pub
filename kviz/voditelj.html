@@ -169,15 +169,16 @@ for (const x of SETOVI) TEME[x.id] = (x.RUNDE || []).filter((R) => R && R.naziv 
 // ---------- PIN ----------
 let pokrenuto = false;
 const pinOk = () => { try { return sessionStorage.getItem('kviz-pin') === CONFIG.pinVoditelja; } catch (e) { return false; } };
-document.getElementById('pinForma').onsubmit = (e) => {
-  e.preventDefault();
+function provjeriPin() {
   const v = document.getElementById('pinUnos').value;
   if (v === CONFIG.pinVoditelja) { try { sessionStorage.setItem('kviz-pin', v); } catch (er) {} start(); }
   else { obavijest('Pogrešan PIN'); }
-};
+}
+document.getElementById('pinForma').onsubmit = (e) => { e.preventDefault(); provjeriPin(); };
 if (pinOk()) start(); // PIN već upisan u ovom tabu (npr. nakon osvježavanja)
 // PIN potvrđen prije nego što se stranica učitala: obradi ga sad, da ne treba drugi Enter
-else if (window.pinRano && document.getElementById('pinUnos').value) document.getElementById('pinForma').requestSubmit();
+// (direktan poziv, ne requestSubmit — Safari prije verzije 16 ga nema, pa bi modul pao)
+else if (window.pinRano && document.getElementById('pinUnos').value) provjeriPin();
 
 async function start() {
   if (pokrenuto) return; pokrenuto = true;
@@ -187,6 +188,7 @@ async function start() {
   const db = await baza();
   const ucitanOd = db.sad(); // kad je panel otvoren — da osvježavanje panela usred pitanja ne produži vrijeme
 
+  let arhiva = {}, indeks = {}; // arhiva i indeks igara (lista u „Arhiva i čišćenje“)
   let igraId = null, stanje = null, ekipe = {}, odgovori = {}, ocjene = {}, dzokeri = {}, izlasci = {}, skrivene = {}, brzina = {}, pocetci = {};
   // poredak se računa i upisuje tek kad stignu svi početni podaci (inače TV na trenutak vidi nule ili pogrešnog pobjednika)
   const POTREBNO = ['stanje', 'ekipe', 'odgovori', 'ocjene', 'dzokeri', 'skrivene', 'brzina', 'pocetci'];
@@ -220,6 +222,7 @@ async function start() {
     if (g === igraId) return;
     odjavi();
     igraId = g; stanje = null; ekipe = {}; odgovori = {}; ocjene = {}; dzokeri = {}; izlasci = {}; skrivene = {}; brzina = {}; pocetci = {}; zadnjiPoredak = ''; ucitano = new Set();
+    crtajArhivu(); // nova igra upiše indeks prije kvizAktivna — bez ovoga bi ostala u listi „Igre bez sažetka“
     if (!igraId) return crtaj();
     odjave.push(db.slusaj(P.stanje(g), (v) => {
       // panel uvijek ocjenjuje po setu koji se igra (npr. voditelj nastavi s drugog telefona)
@@ -675,7 +678,6 @@ async function start() {
 
   // ---------- prikaz arhive ----------
   $('cuvajDana').textContent = CONFIG.cuvajDana;
-  let arhiva = {}, indeks = {};
   db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); });
   db.slusaj(P.indeks(), (v) => { indeks = v || {}; crtajArhivu(); });
   // 1 ekipa, 2–4 ekipe, 5+ ekipa (21 ekipa, 22 ekipe)
@@ -689,7 +691,7 @@ async function start() {
     $('arhiva').innerHTML = `<p style="margin:0 0 8px">U bazi: <b>${sacuvanih}</b> ${sacuvanih === 1 ? 'igra' : 'igara'} sa svim podacima · za brisanje: <b>${zaBrisanje}</b></p>` +
       (vecer.length ? vecer.map(([g, a]) => `<details style="margin-bottom:6px"><summary style="font-weight:600">${datum(a.datum)}${a.set ? ' · ' + esc(a.set) : ''} · ${a.ekipa} ${rijecEkipa(a.ekipa)} · 🏆 ${esc(a.poredak && a.poredak[0] ? a.poredak[0].ime : '—')}</summary>
         <ol style="margin:6px 0 0;padding-left:1.4em">${(a.poredak || []).map((x) => `<li>${esc(x.ime)} — ${fmt(x.bodovi)}</li>`).join('')}</ol>
-        <button type="button" class="sporedno" data-brisi-arhivu="${esc(g)}" style="margin-top:6px">🗑 Obriši iz arhive</button></details>`).join('')
+        ${g === igraId ? '<p class="sivo mali" style="margin:6px 0 0">Igra je još aktivna — obrisati se može tek kad je završiš.</p>' : `<button type="button" class="sporedno" data-brisi-arhivu="${esc(g)}" style="margin-top:6px">🗑 Obriši iz arhive</button>`}</details>`).join('')
         : '<p class="sivo" style="margin:0">Arhiva je prazna — sažetak se upiše kad proglasiš pobjednika ili pokreneš novu igru.</p>');
     const ostaci = Object.keys(indeks).filter((g) => g !== igraId && !arhiva[g]).sort();
     if (ostaci.length) $('arhiva').innerHTML += `<details style="margin-top:10px"><summary class="sivo">Igre bez sažetka u arhivi (${ostaci.length})</summary>
@@ -700,13 +702,16 @@ async function start() {
   $('arhiva').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-brisi-arhivu]'); if (!b) return;
     const g = b.dataset.brisiArhivu, a = arhiva[g]; if (!a) return;
+    if (g === igraId) return obavijest('Igra je još aktivna — prvo je završi, pa je obriši iz arhive.');
     const naslov = `${new Date(a.datum).toLocaleDateString('sr-Latn-BA')} · ${a.ekipa} ${rijecEkipa(a.ekipa)} · 🏆 ${a.poredak && a.poredak[0] ? a.poredak[0].ime : '—'}`;
     if (!(await potvrdi(`Obrisati iz arhive igru ${naslov}? Ovo se ne može vratiti.`, 'Obriši'))) return;
     try { await obrisiIgru(g); await db.postavi(`${P.arhiva()}/${g}`, null); } catch (er) { obavijest('Brisanje nije uspjelo: ' + er.message); }
   });
   // podaci igre i zapis u indeksu — inače bi čišćenje poslije 30 dana ponovo napravilo sažetak
   async function obrisiIgru(g) {
-    if (g === igraId) return;
+    // nikad aktivna igra ni prazan/neispravan ključ (prazan bi obrisao cijeli indeks); greška zaustavlja i brisanje sažetka
+    if (!g || !/^[\w-]+$/.test(g)) throw new Error('neispravan ključ igre');
+    if (g === igraId) throw new Error('igra je još aktivna');
     await db.postavi(P.igra(g), null);
     await db.postavi(`${P.indeks()}/${g}`, null);
   }
