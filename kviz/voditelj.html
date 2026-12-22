@@ -74,7 +74,7 @@
 </head>
 <body>
 <div id="pin">
-  <form class="kartica" id="pinForma" onsubmit="return false">
+  <form class="kartica" id="pinForma" onsubmit="window.pinRano = 1; return false">
     <img src="logo-kelt.png" alt="Kelt Pub" style="width:100%;max-width:280px;margin:0 auto 4px;display:block">
     <h2>Voditelj kviza</h2>
     <input type="password" id="pinUnos" inputmode="numeric" placeholder="PIN" autocomplete="off">
@@ -176,6 +176,8 @@ document.getElementById('pinForma').onsubmit = (e) => {
   else { obavijest('Pogrešan PIN'); }
 };
 if (pinOk()) start(); // PIN već upisan u ovom tabu (npr. nakon osvježavanja)
+// PIN potvrđen prije nego što se stranica učitala: obradi ga sad, da ne treba drugi Enter
+else if (window.pinRano && document.getElementById('pinUnos').value) document.getElementById('pinForma').requestSubmit();
 
 async function start() {
   if (pokrenuto) return; pokrenuto = true;
@@ -676,6 +678,8 @@ async function start() {
   let arhiva = {}, indeks = {};
   db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); });
   db.slusaj(P.indeks(), (v) => { indeks = v || {}; crtajArhivu(); });
+  // 1 ekipa, 2–4 ekipe, 5+ ekipa (21 ekipa, 22 ekipe)
+  const rijecEkipa = (n) => { const j = n % 10, d = n % 100; return j === 1 && d !== 11 ? 'ekipa' : j >= 2 && j <= 4 && (d < 12 || d > 14) ? 'ekipe' : 'ekipa'; };
   function crtajArhivu() {
     const vecer = Object.entries(arhiva).sort((a, b) => b[1].datum - a[1].datum);
     const datum = (t) => new Date(t).toLocaleDateString('sr-Latn-BA', { day: 'numeric', month: 'numeric', year: 'numeric' });
@@ -683,18 +687,35 @@ async function start() {
     const granica = db.sad() - CONFIG.cuvajDana * 86400000;
     const zaBrisanje = Object.entries(indeks).filter(([g, t]) => g !== igraId && t <= granica).length;
     $('arhiva').innerHTML = `<p style="margin:0 0 8px">U bazi: <b>${sacuvanih}</b> ${sacuvanih === 1 ? 'igra' : 'igara'} sa svim podacima · za brisanje: <b>${zaBrisanje}</b></p>` +
-      (vecer.length ? vecer.map(([g, a]) => `<details style="margin-bottom:6px"><summary style="font-weight:600">${datum(a.datum)}${a.set ? ' · ' + esc(a.set) : ''} · ${a.ekipa} ekipa · 🏆 ${esc(a.poredak && a.poredak[0] ? a.poredak[0].ime : '—')}</summary>
+      (vecer.length ? vecer.map(([g, a]) => `<details style="margin-bottom:6px"><summary style="font-weight:600">${datum(a.datum)}${a.set ? ' · ' + esc(a.set) : ''} · ${a.ekipa} ${rijecEkipa(a.ekipa)} · 🏆 ${esc(a.poredak && a.poredak[0] ? a.poredak[0].ime : '—')}</summary>
         <ol style="margin:6px 0 0;padding-left:1.4em">${(a.poredak || []).map((x) => `<li>${esc(x.ime)} — ${fmt(x.bodovi)}</li>`).join('')}</ol>
         <button type="button" class="sporedno" data-brisi-arhivu="${esc(g)}" style="margin-top:6px">🗑 Obriši iz arhive</button></details>`).join('')
         : '<p class="sivo" style="margin:0">Arhiva je prazna — sažetak se upiše kad proglasiš pobjednika ili pokreneš novu igru.</p>');
+    const ostaci = Object.keys(indeks).filter((g) => g !== igraId && !arhiva[g]).sort();
+    if (ostaci.length) $('arhiva').innerHTML += `<details style="margin-top:10px"><summary class="sivo">Igre bez sažetka u arhivi (${ostaci.length})</summary>
+      <p class="sivo mali" style="margin:6px 0">Podaci igara koje nisu u arhivi (npr. probne igre obrisane iz arhive). Igru koja je još u toku ovdje nećeš vidjeti.</p>
+      ${ostaci.map((g) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>${esc(g)}</span><button type="button" class="sporedno" data-brisi-ostatak="${esc(g)}">🗑 Obriši</button></div>`).join('')}</details>`;
   }
   // brisanje jednog sažetka iz arhive (npr. probne igre)
   $('arhiva').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-brisi-arhivu]'); if (!b) return;
     const g = b.dataset.brisiArhivu, a = arhiva[g]; if (!a) return;
-    const naslov = `${new Date(a.datum).toLocaleDateString('sr-Latn-BA')} · ${a.ekipa} ekipa · 🏆 ${a.poredak && a.poredak[0] ? a.poredak[0].ime : '—'}`;
+    const naslov = `${new Date(a.datum).toLocaleDateString('sr-Latn-BA')} · ${a.ekipa} ${rijecEkipa(a.ekipa)} · 🏆 ${a.poredak && a.poredak[0] ? a.poredak[0].ime : '—'}`;
     if (!(await potvrdi(`Obrisati iz arhive igru ${naslov}? Ovo se ne može vratiti.`, 'Obriši'))) return;
-    try { await db.postavi(`${P.arhiva()}/${g}`, null); } catch (er) { obavijest('Brisanje nije uspjelo: ' + er.message); }
+    try { await obrisiIgru(g); await db.postavi(`${P.arhiva()}/${g}`, null); } catch (er) { obavijest('Brisanje nije uspjelo: ' + er.message); }
+  });
+  // podaci igre i zapis u indeksu — inače bi čišćenje poslije 30 dana ponovo napravilo sažetak
+  async function obrisiIgru(g) {
+    if (g === igraId) return;
+    await db.postavi(P.igra(g), null);
+    await db.postavi(`${P.indeks()}/${g}`, null);
+  }
+  // igre koje imaju podatke, a nemaju sažetak u arhivi (npr. obrisane prije ove popravke)
+  $('arhiva').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-brisi-ostatak]'); if (!b) return;
+    const g = b.dataset.brisiOstatak;
+    if (!(await potvrdi(`Obrisati podatke igre ${g}? Nema je u arhivi, a ovo se ne može vratiti.`, 'Obriši'))) return;
+    try { await obrisiIgru(g); } catch (er) { obavijest('Brisanje nije uspjelo: ' + er.message); }
   });
   $('btnOcisti').onclick = async (e) => {
     e.target.disabled = true;
