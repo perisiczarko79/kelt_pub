@@ -73,8 +73,8 @@ export const RUNDE = [
       { p: 'Na kom novozelandskom ostrvu su glavni grad Velington i najveći grad Okland?', o: 'Sjeverno ostrvo', prihvati: ['sjeverno ostrvo', 'sjeverno', 'severno ostrvo', 'sjeverni otok', 'north island'], objasnjenje: 'Novi Zeland čine dva velika ostrva, Sjeverno i Južno; na Sjevernom živi oko tri četvrtine stanovnika.' },
       {"p": "Koja južnoamerička država ima ustavni glavni grad Sukre, a sjedište vlade u La Pazu, visoko u Andima?", "o": "Bolivija", "prihvati": ["bolivija", "bolivia"], "objasnjenje": "La Paz je na oko 3.600 m — najviše sjedište vlade na svijetu."},
       {"p": "U kom pojasu vegetacije se najčešće nalazi permafrost — tlo koje je stalno zamrznuto?", "o": "Tundra", "prihvati": ["tundra", "tundri", "tundre"], "objasnjenje": "Permafrost ima i u tajgi, ali je najrašireniji u tundri."},
-      { p: '', o: '' },
-      { p: '', o: '' },
+      {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi pola boda)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]]},
+      {"p": "Kmerski jezik se govori u više država, ali je službeni samo u jednoj. U kojoj?", "o": "Kambodža", "prihvati": ["kambodža", "kambodza", "cambodia", "kampučija"]},
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -110,9 +110,9 @@ export const RUNDE = [
     naziv: 'Film i muzika',
     pitanja: [
       { p: 'Kako je kod nas preveden naslov filma s Kevinom Kostnerom iz 1995. o svijetu prekrivenom vodom?', o: 'Vodeni svijet', prihvati: ['vodeni svijet', 'vodeni svet', 'waterworld'] },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
+      {"p": "Pod kojim „psećim“ imenom nastupa američki reper Armando Kristijan Perez?", "o": "Pitbul", "prihvati": ["pitbul", "pitbull", "pit bull", "pit bul"]},
+      {"p": "Koji član Bitlsa je za album „Abbey Road“ napisao i „Something“ i „Here Comes the Sun“?", "o": "Džordž Harison", "prihvati": ["džordž harison", "george harrison", "harison", "harrison", "dzordz harison"], "objasnjenje": "Harison je obično imao samo jednu-dvije pjesme po albumu — ovo su mu dvije najpoznatije."},
+      {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -172,4 +172,6 @@ export const RUNDE = [
 // ---------------------------------------------------------------------
 // REZERVA za sljedeću rundu „Plus ili minus“ (kviz 7) — Žarkova pitanja s ponuđenim odgovorima
 // { p: 'Koji od ponuđenih gradova NIJE glavni grad?', ponudjeni: ['Kito', 'Karakas', 'Medeljin', 'Bogota'], o: 'Medeljin' }
+// { p: 'S kojim sastavom je Doris Dragović snimila album „Tigrica“ prije solo karijere?', ponudjeni: ['Magazin', 'Novi fosili', 'More', 'Stijene'], o: 'More' }
+// { p: 'Kako se zove električna gitara koju je Brajan Mej napravio s ocem i svirao je u Kvinu?', ponudjeni: ['Lucille', 'Red Special', 'Frankenstrat', 'Black Beauty'], o: 'Red Special' }
 // { p: 'Čime se bavio Antoan Lavoazje?', ponudjeni: ['Biologijom', 'Matematikom', 'Fizikom', 'Hemijom'], o: 'Hemijom' }
