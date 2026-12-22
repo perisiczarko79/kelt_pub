@@ -413,7 +413,7 @@ async function start() {
       faza: 'pitanje', tip, r, q, kljuc: `${r}-${q}`, rb: q + 1, brojPitanja: R.pitanja.length, brojRundi: RUNDE.length,
       rundaNaziv: R.naziv, tekst: opisIgre(Q), bodovi: osnovniBodovi(Q), bonusBrzine: !Q.tip && !rundaBezBonusa(RUNDE, r), trajanje: traj, pocetak: db.sad(), kraj: db.sad() + traj * 1000
     };
-    if (!Q.tip && Q.ponudjeni) Object.assign(st, { ponudjeni: Q.ponudjeni, bodovi: osnovniBodovi(Q) }); // „Zaokruži“: tačan se ne šalje do prikaza odgovora
+    if (!Q.tip && Q.ponudjeni) Object.assign(st, { ponudjeni: Q.ponudjeni, bodovi: osnovniBodovi(Q) }); // „Plus ili minus“: tačan se ne šalje do prikaza odgovora
     if (tip === 'mojbroj') Object.assign(st, { cilj: Q.cilj, brojevi: Q.brojevi, pravila: PRAVILA_MOJBROJ });
     if (tip === 'spojnice') Object.assign(st, { lijevo: Q.parovi.map((p) => p[0]), desno: mijesaj(Q.parovi.map((p) => p[1])), bodovi: Q.parovi.length * bodPoParu(Q), pravila: PRAVILA_SPOJNICE });
     if (tip === 'asocijacija') Object.assign(st, { bodovi: 10, pravila: PRAVILA_ASOC });
@@ -546,7 +546,7 @@ async function start() {
       const m = rangPiva(sviOdgovori).findIndex((x) => x.id === eid) + 1;
       return { bodovi: 0, opis: `${o.ocjena}% · ${m}. mjesto${m === 1 && o.ocjena > 0 ? ' — tura na račun kuće 🍺' : ''}` };
     }
-    // „Zaokruži“ (ponuđeni odgovori): tačno puni bodovi, netačno isto toliko minus
+    // „Plus ili minus“ (ponuđeni odgovori): tačno puni bodovi, netačno isto toliko minus
     if (Q.ponudjeni) return { bodovi: (o.tekst === Q.o ? 1 : -1) * osnovniBodovi(Q), opis: o.tekst };
     return { bodovi: ocijeni(o.tekst, Q) * osnovniBodovi(Q), opis: o.tekst };
   }

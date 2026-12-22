@@ -493,7 +493,7 @@ function prikaziTekst(glava) {
   };
 }
 
-// ----- Zaokruži: ponuđeni odgovori (tap = poslano, bez mijenjanja) -----
+// ----- Plus ili minus: ponuđeni odgovori (tap = poslano, bez mijenjanja) -----
 function prikaziIzbor(glava) {
   const s = stanje, b = s.bodovi || 2;
   postaviHtml(glava + `<div data-aktivno class="izbor">${s.ponudjeni.map((p, i) => `<button type="button" data-i="${i}"><span class="s">${SLOVA[i]}</span><span>${esc(p)}</span></button>`).join('')}</div>
