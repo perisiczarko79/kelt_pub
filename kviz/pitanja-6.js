@@ -79,7 +79,7 @@ export const RUNDE = [
       {"p": "Koja država ima najdužu kopnenu granicu na svijetu, preko 22.000 km?", "o": "Kina", "prihvati": ["kina", "china", "narodna republika kina"], "objasnjenje": "Graniči sa 14 država — kao i Rusija."},
       {"p": "Sa kojom državom Švajcarska ima najdužu granicu?", "o": "Italija", "prihvati": ["italija", "italijom", "italy"], "objasnjenje": "Oko 740 km, dobrim dijelom kroz Alpe."},
       {"p": "Koji je najstariji grad u Francuskoj, koji su oko 600. godine p.n.e. osnovali Grci?", "o": "Marsej", "prihvati": ["marsej", "marseille", "marselj", "masalija"], "objasnjenje": "Grci su ga zvali Masalija."},
-      { p: '', o: '' },
+      { p: 'Probno pitanje 1 (još nije napisano)?', o: 'proba' },
     ]
   },
   {
@@ -114,11 +114,11 @@ export const RUNDE = [
       {"p": "Koji član Bitlsa je za album „Abbey Road“ napisao i „Something“ i „Here Comes the Sun“?", "o": "Džordž Harison", "prihvati": ["džordž harison", "george harrison", "harison", "harrison", "dzordz harison"], "objasnjenje": "Harison je obično imao samo jednu-dvije pjesme po albumu — ovo su mu dvije najpoznatije."},
       {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
       {"p": "Kako se zovu hitovi koje su 1972. imali i Dejvid Bouvi i Blek Sabat? (isti naziv)", "o": "Changes", "prihvati": ["changes", "čendžiz", "cendziz", "čejndžiz", "promjene"]},
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
+      { p: 'Probno pitanje 2 (još nije napisano)?', o: 'proba' },
+      { p: 'Probno pitanje 3 (još nije napisano)?', o: 'proba' },
+      { p: 'Probno pitanje 4 (još nije napisano)?', o: 'proba' },
+      { p: 'Probno pitanje 5 (još nije napisano)?', o: 'proba' },
+      { p: 'Probno pitanje 6 (još nije napisano)?', o: 'proba' },
     ]
   },
   {
@@ -162,9 +162,9 @@ export const RUNDE = [
     pitanja: [
       {"p": "Svi znaju gdje se prave Mercedes, Audi i Folksvagen. A u kom gradu se pravio istočnonjemački Vartburg?", "o": "Ajzenah (Eisenach)", "prihvati": ["ajzenah", "eisenach", "ajzenach", "ajsenah"], "bodovi": 2, "objasnjenje": "Auto je dobio ime po dvorcu Vartburg iznad Ajzenaha."},
       {"p": "U kojoj evropskoj državi je pivo bilo zabranjeno od 1915. sve do 1989. godine?", "o": "Island", "prihvati": ["island", "iceland"], "bodovi": 2, "objasnjenje": "Zabrana je ukinuta 1. marta 1989 — Islanđani taj dan i danas slave kao Dan piva."},
-      { p: '', o: '', bodovi: 2 },
-      { p: '', o: '', bodovi: 2 },
-      { p: '', o: '', bodovi: 2 }
+      { p: 'Probno pitanje 7 (još nije napisano)?', o: 'proba', bodovi: 2 },
+      { p: 'Probno pitanje 8 (još nije napisano)?', o: 'proba', bodovi: 2 },
+      { p: 'Probno pitanje 9 (još nije napisano)?', o: 'proba', bodovi: 2 }
     ]
   }
 ];
