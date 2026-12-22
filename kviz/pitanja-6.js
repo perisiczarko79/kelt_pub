@@ -70,7 +70,7 @@ export const RUNDE = [
   {
     naziv: 'Geografija',
     pitanja: [
-      { p: '', o: '' },
+      { p: 'Na kom novozelandskom ostrvu su glavni grad Velington i najveći grad Okland?', o: 'Sjeverno ostrvo', prihvati: ['sjeverno ostrvo', 'sjeverno', 'severno ostrvo', 'sjeverni otok', 'north island'], objasnjenje: 'Novi Zeland čine dva velika ostrva, Sjeverno i Južno; na Sjevernom živi oko tri četvrtine stanovnika.' },
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
