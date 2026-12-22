@@ -74,7 +74,7 @@
 </head>
 <body>
 <div id="pin">
-  <form class="kartica" id="pinForma">
+  <form class="kartica" id="pinForma" onsubmit="return false">
     <img src="logo-kelt.png" alt="Kelt Pub" style="width:100%;max-width:280px;margin:0 auto 4px;display:block">
     <h2>Voditelj kviza</h2>
     <input type="password" id="pinUnos" inputmode="numeric" placeholder="PIN" autocomplete="off">
@@ -684,9 +684,18 @@ async function start() {
     const zaBrisanje = Object.entries(indeks).filter(([g, t]) => g !== igraId && t <= granica).length;
     $('arhiva').innerHTML = `<p style="margin:0 0 8px">U bazi: <b>${sacuvanih}</b> ${sacuvanih === 1 ? 'igra' : 'igara'} sa svim podacima · za brisanje: <b>${zaBrisanje}</b></p>` +
       (vecer.length ? vecer.map(([g, a]) => `<details style="margin-bottom:6px"><summary style="font-weight:600">${datum(a.datum)}${a.set ? ' · ' + esc(a.set) : ''} · ${a.ekipa} ekipa · 🏆 ${esc(a.poredak && a.poredak[0] ? a.poredak[0].ime : '—')}</summary>
-        <ol style="margin:6px 0 0;padding-left:1.4em">${(a.poredak || []).map((x) => `<li>${esc(x.ime)} — ${fmt(x.bodovi)}</li>`).join('')}</ol></details>`).join('')
+        <ol style="margin:6px 0 0;padding-left:1.4em">${(a.poredak || []).map((x) => `<li>${esc(x.ime)} — ${fmt(x.bodovi)}</li>`).join('')}</ol>
+        <button type="button" class="sporedno" data-brisi-arhivu="${esc(g)}" style="margin-top:6px">🗑 Obriši iz arhive</button></details>`).join('')
         : '<p class="sivo" style="margin:0">Arhiva je prazna — sažetak se upiše kad proglasiš pobjednika ili pokreneš novu igru.</p>');
   }
+  // brisanje jednog sažetka iz arhive (npr. probne igre)
+  $('arhiva').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-brisi-arhivu]'); if (!b) return;
+    const g = b.dataset.brisiArhivu, a = arhiva[g]; if (!a) return;
+    const naslov = `${new Date(a.datum).toLocaleDateString('sr-Latn-BA')} · ${a.ekipa} ekipa · 🏆 ${a.poredak && a.poredak[0] ? a.poredak[0].ime : '—'}`;
+    if (!(await potvrdi(`Obrisati iz arhive igru ${naslov}? Ovo se ne može vratiti.`, 'Obriši'))) return;
+    try { await db.postavi(`${P.arhiva()}/${g}`, null); } catch (er) { obavijest('Brisanje nije uspjelo: ' + er.message); }
+  });
   $('btnOcisti').onclick = async (e) => {
     e.target.disabled = true;
     try { const n = await ocisti(); obavijest(n ? `Obrisano ${n} ${n === 1 ? 'stara igra' : 'starih igara'}. Sažeci su u arhivi.` : 'Nema igara starijih od ' + CONFIG.cuvajDana + ' dana.'); }
