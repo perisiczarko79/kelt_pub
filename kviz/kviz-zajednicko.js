@@ -124,8 +124,11 @@ function lokalnaBaza() {
 // ---------- Firebase baza ----------
 async function firebaseBaza() {
   const V = '10.12.2';
-  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-  const f = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+  // oba modula odjednom (ne jedan pa drugi) — brže na slabom internetu
+  const [{ initializeApp }, f] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`)
+  ]);
   const app = initializeApp(CONFIG.firebase, 'kelt-kviz');
   const d = f.getDatabase(app);
   let pomak = 0;
