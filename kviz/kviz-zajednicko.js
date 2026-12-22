@@ -380,7 +380,7 @@ export const MNOZILAC = 2;
 export const osnovniBodovi = (Q) => (Q.bodovi || (Q.tip === 'mojbroj' ? 2 : 1)) * MNOZILAC;
 export const bodPoParu = (Q) => (Q.bodPoParu || 0.5) * MNOZILAC;
 // bonus za brzinu u igrama (Moj broj, Spojnice, Sef, konačno u Asocijaciji): prvi, drugi, treći
-export const bonusBrzine = (mjesto) => [0, 4, 2, 1][mjesto] || 0;
+export const bonusBrzine = (mjesto) => [0, 3, 2, 1][mjesto] || 0;
 // bonus za brzinu na pitanjima iz oblasti (samo potpuno tačni; ne u Rundi veza ni finalu; džoker ga ne duplira)
 export const BONUS_PITANJA = [0, 1.5, 1, 0.5];
 export const bonusPitanja = (mjesto) => BONUS_PITANJA[mjesto] || 0;
@@ -428,8 +428,8 @@ export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
 // Bodovanje (u koracima od 0,5):
 //   kolona:  2 boda ako su otvorena najviše 2 polja te kolone, inače 1;  prva ekipa +2, druga +1, treća +0,5
-//   konačno: 4 boda ako je otvoreno najviše 6 polja, 3 do 10 polja, inače 2;  prva ekipa +4, druga +2, treća +1;  svaka neriješena kolona +2
-export const PRAVILA_ASOC = 'Kolona 2 boda (1 ako su otvorena 3–4 polja), prvi +2, drugi +1, treći +0,5 · Konačno 4 boda do 6 otvorenih polja, 3 do 10, inače 2 · prvi +4, drugi +2, treći +1 · konačno donosi i svaku neriješenu kolonu po 2 boda';
+//   konačno: 4 boda ako je otvoreno najviše 6 polja, 3 do 10 polja, inače 2;  prva ekipa +3, druga +2, treća +1;  svaka neriješena kolona +2
+export const PRAVILA_ASOC = 'Kolona 2 boda (1 ako su otvorena 3–4 polja), prvi +2, drugi +1, treći +0,5 · Konačno 4 boda do 6 otvorenih polja, 3 do 10, inače 2 · prvi +3, drugi +2, treći +1 · konačno donosi i svaku neriješenu kolonu po 2 boda';
 
 function redoslijed(rijeseno, dio) {
   return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
@@ -487,7 +487,7 @@ export const SIMBOLI = [
   '<svg class="simb" viewBox="0 0 24 24" role="img" aria-label="zvijezda"><path fill="#f7c315" stroke="#a87400" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8L2.2 9.5l6.9-.7z"/></svg>'
 ];
 export const SEF_POKUSAJA = 6;
-export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 6 bodova, 4–5 → 4, 6. → 2 · prvi +4, drugi +2, treći +1';
+export const PRAVILA_SEF = '🟢 tačan simbol na tačnom mjestu · 🟡 simbol postoji, ali na drugom mjestu · 1–3 pokušaja 6 bodova, 4–5 → 4, 6. → 2 · prvi +3, drugi +2, treći +1';
 // povratna informacija za pokušaj (niz indeksa simbola) prema šifri
 export function sefPovratno(pokusaj, sifra) {
   let n = 0; const ostP = {}, ostS = {};
@@ -513,8 +513,8 @@ export function trkaSefa(ekipe, presude, rijeseno) {
 }
 export const lampice = (p) => '🟢'.repeat(p.n) + '🟡'.repeat(p.s) + '⚫'.repeat(Math.max(0, 4 - p.n - p.s));
 
-export const PRAVILA_MOJBROJ = 'Tačan broj 4 boda · najbliži 2 ako niko ne pogodi · od tačnih: prvi +4, drugi +2, treći +1';
-export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · 1 bod po tačnom paru · od onih koji spoje sve tačno: prvi +4, drugi +2, treći +1';
+export const PRAVILA_MOJBROJ = 'Tačan broj 4 boda · najbliži 2 ako niko ne pogodi · od tačnih: prvi +3, drugi +2, treći +1';
+export const PRAVILA_SPOJNICE = 'Jedan pokušaj po pojmu — zeleno tačno, crveno pogrešno · 1 bod po tačnom paru · od onih koji spoje sve tačno: prvi +3, drugi +2, treći +1';
 
 // ---------- Pravila kviza (TV dok se ekipe prijavljuju, dugme „Pravila“ na telefonu, podsjetnik voditelju) ----------
 // pauza između rundi: koliko traje i šta ide u traci na TV-u
@@ -538,7 +538,7 @@ export const PRAVILA_KRATKO = [
   '✅ Tačan odgovor 2 boda · djelimično tačan 1 · u finalu 4 boda',
   '⚡ Brzina se isplati: prva tri tačna odgovora dobijaju +1,5 · +1 · +0,5',
   '🃏 Jedan džoker po kvizu — duplira bodove cijele runde (ne važi u finalu)',
-  '🎮 U igrama najbrži dobijaju bonus: prvi +4, drugi +2, treći +1',
+  '🎮 U igrama najbrži dobijaju bonus: prvi +3, drugi +2, treći +1',
   '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
   '⚖️ Kod istog broja bodova odlučuje finale, pa bolje natočeno pivo'
