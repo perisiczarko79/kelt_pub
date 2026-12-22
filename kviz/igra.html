@@ -14,7 +14,8 @@
   .pauza-tel { background: var(--zlatna); color: var(--zelena-tamna); font-weight: 800; text-align: center; padding: 12px; border-radius: 14px; margin-bottom: 14px; font-size: 1.15rem; }
   .pauza-tel b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
   .pauza-tel small { font-weight: 600; }
-  main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+  /* iPhone: sadržaj ne smije ići pod „notch“/Dynamic Island ni pod traku za povratak na dnu */
+  main { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   header .ekipa { font-size: .85rem; color: var(--siva); text-align: right; }
   header .ekipa b { color: var(--zlatna); display: block; font-size: 1rem; }
@@ -103,8 +104,8 @@
     <div style="display:flex;align-items:center;gap:10px"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
       <button id="btnPravila" type="button" style="padding:6px 10px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
   </header>
-  <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;padding:16px">
-    <div style="position:sticky;top:-16px;z-index:1;max-width:520px;margin:-16px auto 10px;padding:12px 0 8px;background:rgba(6,18,12,.97)">
+  <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))">
+    <div style="position:sticky;top:calc(-16px - env(safe-area-inset-top));z-index:1;max-width:520px;margin:calc(-16px - env(safe-area-inset-top)) auto 10px;padding:calc(12px + env(safe-area-inset-top)) 0 8px;background:rgba(6,18,12,.97)">
       <button class="puno" data-pravila-zatvori type="button">↩ Nazad u igru</button></div>
     <div class="kartica" style="max-width:520px;margin:0 auto">
       <div id="pravilaTekst" class="pravila-tekst"></div>
@@ -178,7 +179,7 @@ let naVezi = true;
 if (!DEMO) db.slusaj('.info/connected', (v) => {
   naVezi = v !== false;
   let t = document.getElementById('nemaVeze');
-  if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor će se poslati kad se veza vrati'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:10px;font-size:.9rem'; document.body.append(t); }
+  if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor će se poslati kad se veza vrati'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;font-size:.9rem'; document.body.append(t); }
   if (naVezi && t) t.remove();
   // prikaz tek kad se cijela stranica učita (prikazi koristi varijable deklarisane niže)
   setTimeout(() => { zadnjiPrikaz = ''; prikazi(); }, 0);
@@ -689,7 +690,7 @@ function prikaziSef(glava, ostalo) {
 function cekaVoditelja() {
   const stao = stanje && stanje.faza === 'pitanje' && stanje.otkucaj && db.sad() - stanje.otkucaj > 12000;
   let t = document.getElementById('cekaVoditelja');
-  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — vrijeme će se produžiti'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px;font-size:1rem'; document.body.append(t); }
+  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — vrijeme će se produžiti'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font-size:1rem'; document.body.append(t); }
   if (!stao && t) t.remove();
 }
 setInterval(cekaVoditelja, 1000);
