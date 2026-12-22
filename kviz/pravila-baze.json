@@ -41,7 +41,7 @@
           "$e": {
             "$dio": {
               ".write": "!data.exists() && root.child('kvizIgre').child($g).child('ekipe').child($e).exists() && root.child('kvizIgre').child($g).child('stanje/kljuc').val() === $q && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'pitanje' && now <= root.child('kvizIgre').child($g).child('stanje/kraj').val() + 2000",
-              ".validate": "(!newData.isString() || newData.val().length <= 100) && ($dio !== 'vrijeme' || (newData.isNumber() && newData.val() <= now + 3000 && newData.val() >= now - 15000))"
+              ".validate": "(!newData.isString() || newData.val().length <= 100) && ($dio !== 'vrijeme' || (newData.isNumber() && newData.val() <= now + 3000 && (!root.child('kvizIgre').child($g).child('stanje/pocetak').exists() || newData.val() >= root.child('kvizIgre').child($g).child('stanje/pocetak').val() - 2000)))"
             }
           }
         }
@@ -51,7 +51,7 @@
           "$e": {
             "$p": {
               ".write": "!data.exists() && root.child('kvizIgre').child($g).child('ekipe').child($e).exists() && root.child('kvizIgre').child($g).child('stanje/kljuc').val() === $q && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'pitanje' && now <= root.child('kvizIgre').child($g).child('stanje/kraj').val() + 2000",
-              ".validate": "newData.isNumber()"
+              ".validate": "(newData.isNumber() && newData.val() <= now + 3000 && (!root.child('kvizIgre').child($g).child('stanje/pocetak').exists() || newData.val() >= root.child('kvizIgre').child($g).child('stanje/pocetak').val() - 2000))"
             }
           }
         }
@@ -61,7 +61,7 @@
           "$e": {
             "$id": {
               ".write": "!data.exists() && root.child('kvizIgre').child($g).child('ekipe').child($e).exists() && root.child('kvizIgre').child($g).child('stanje/kljuc').val() === $q && root.child('kvizIgre').child($g).child('stanje/faza').val() === 'pitanje' && now <= root.child('kvizIgre').child($g).child('stanje/kraj').val() + 2000",
-              ".validate": "newData.child('tekst').isString() && newData.child('tekst').val().length <= 60 && newData.child('vrijeme').isNumber() && newData.child('vrijeme').val() <= now + 3000 && newData.child('vrijeme').val() >= now - 15000"
+              ".validate": "newData.child('tekst').isString() && newData.child('tekst').val().length <= 60 && (newData.child('vrijeme').isNumber() && newData.child('vrijeme').val() <= now + 3000 && (!root.child('kvizIgre').child($g).child('stanje/pocetak').exists() || newData.child('vrijeme').val() >= root.child('kvizIgre').child($g).child('stanje/pocetak').val() - 2000))"
             }
           }
         }
@@ -76,6 +76,12 @@
         ".write": true
       },
       "kazne": {
+        ".write": true
+      },
+      "brzina": {
+        ".write": true
+      },
+      "pocetci": {
         ".write": true
       }
     }
