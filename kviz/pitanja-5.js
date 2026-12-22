@@ -109,15 +109,15 @@ export const RUNDE = [
     naziv: "Runda veza",
     opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
-      {"p": "Kako se zove rezidencija američkog predsjednika?", "o": "Bijela kuća", "prihvati": ["bijela kuća", "bela kuća", "bijela kuca", "white house"]},
-      {"p": "Koje povrće raste u glavicama sa čenovima?", "o": "Bijeli luk", "prihvati": ["bijeli luk", "beli luk", "bijeli", "češnjak", "luk"]},
+      {"p": "U kom marokanskom gradu se odvija radnja filma s Hamfrijem Bogartom iz 1942?", "o": "Kazablanka", "objasnjenje": "Casa blanca na španskom znači „bijela kuća“.", "prihvati": ["kazablanka", "casablanca", "kasablanka"]},
+      {"p": "Koja država ima glavni grad Minsk?", "o": "Bjelorusija", "prihvati": ["bjelorusija", "belorusija", "bjelarus", "belarus", "bijelorusija"]},
+      {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "objasnjenje": "Mobi Dik je veliki bijeli kit iz romana Hermana Melvila.", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
       {"p": "Koji sarajevski bend je osnovao Goran Bregović?", "o": "Bijelo dugme", "prihvati": ["bijelo dugme", "belo dugme", "dugme"]},
-      {"p": "Kako se još zove polarni medvjed?", "o": "Bijeli medvjed", "prihvati": ["bijeli medvjed", "beli medved", "bijeli medved", "bijeli"]},
-      {"p": "Koji roman Džeka Londona prati psa-vuka sa sjevera?", "o": "Bijeli Očnjak", "prihvati": ["bijeli očnjak", "beli očnjak", "bijeli ocnjak", "white fang"]},
-      {"p": "Koja zastava u ratu znači predaju?", "o": "Bijela zastava", "prihvati": ["bijela zastava", "bela zastava", "bijela"]},
-      {"p": "Koji glavni grad je dobio ime po bijeloj boji?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
-      {"p": "Kako se zove čokolada bez kakao mase?", "o": "Bijela čokolada", "prihvati": ["bijela čokolada", "bela čokolada", "bijela cokolada", "bijela"]},
-      {"p": "Koju božićnu pjesmu je proslavio Bing Krozbi?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
+      {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "objasnjenje": "Ime se vezuje za bijele litice Dovera — latinski albus znači „bijel“.", "prihvati": ["albion", "albija"]},
+      {"p": "Koja strana u šahu uvijek igra prvi potez?", "o": "Bijeli", "prihvati": ["bijeli", "beli", "bijele", "bele", "bijela", "bela", "bijelo", "belo", "white"]},
+      {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "objasnjenje": "Ime je dobio po bijelim zidinama tvrđave.", "prihvati": ["beograd", "belgrade", "beograda"]},
+      {"p": "Koja pjesma Irvinga Berlina, u izvedbi Binga Krozbija, je najprodavaniji singl svih vremena?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
+      {"p": "Koji crnogorski grad na Limu je sjedište FK Jedinstvo?", "o": "Bijelo Polje", "prihvati": ["bijelo polje", "belo polje"]},
       {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
     ]
   },
