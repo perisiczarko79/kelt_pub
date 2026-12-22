@@ -31,6 +31,18 @@
   .provjera { background: rgba(0,0,0,.25); border-radius: 12px; padding: 10px 14px; margin: 4px 0 10px; font-size: .88rem; }
   .provjera ul { margin: 6px 0 8px; padding-left: 18px; } .provjera li { margin: 3px 0; }
   .sat { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  /* koliko je ekipa odgovorilo — krupno, a zeleno kad su svi */
+  .odgovorilo { margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.25); border: 2px solid rgba(217,169,59,.35); }
+  .odgovorilo .red { display: flex; align-items: baseline; gap: 10px; }
+  .odgovorilo .br { flex: 0 0 auto; white-space: nowrap; font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .odgovorilo .br small { font-size: 1.3rem; color: var(--siva); }
+  .odgovorilo .tx { font-weight: 700; color: var(--siva); }
+  .odgovorilo .traka { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(0,0,0,.35); overflow: hidden; }
+  .odgovorilo .traka i { display: block; height: 100%; background: var(--zlatna); transition: width .4s; }
+  .odgovorilo.svi { background: #1f7a45; border-color: #4cc27a; animation: sviOdg 1.2s ease-in-out 3; }
+  .odgovorilo.svi .tx, .odgovorilo.svi .br small { color: #eafff1; }
+  .odgovorilo.svi .traka i { background: #9ff0c0; }
+  @keyframes sviOdg { 50% { box-shadow: 0 0 0 6px rgba(76,194,122,.45); } }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 8px 6px; border-bottom: 1px solid rgba(245, 239, 224, .1); text-align: left; vertical-align: middle; }
   th { font-size: .75rem; color: var(--siva); text-transform: uppercase; font-weight: 600; }
@@ -770,19 +782,22 @@ async function start() {
         <p class="sivo mali">${s.dzokerDozvoljen ? `Ekipe sad mogu igrati džoker. Džoker na ovu rundu: <b>${brDz}</b>` : 'Džoker ne važi u ovoj rundi.'}</p>`;
       glavno(`Pokreni pitanje 1 (${trajanje} s)`, () => pokreni(s.r, 0));
     } else if (s.faza === 'pitanje') {
-      const odg = Object.keys(odgovori[s.kljuc] || {}).length;
+      const odg = Object.keys(odgovori[s.kljuc] || {}).filter((id) => ekipe[id] && !skrivene[id]).length;
+      const ukupno = brojE(), svi = ukupno > 0 && odg >= ukupno;
       const Q = pitanje(s.r, s.q);
       el.innerHTML = `<h3>${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</h3>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
           <div class="pit">${esc(s.tekst)}</div><div class="sat" id="sat">${Math.max(0, Math.ceil((s.kraj - db.sad()) / 1000))}</div></div>
         <div class="odg-tacan">${odgovorVoditelju(Q)}</div>
-        <p class="sivo mali">Odgovorilo: <b>${odg}</b> / ${brojE()}</p>`;
+        ${SUDIJA.includes(s.tip) ? `<p class="sivo mali">Odgovorilo: <b>${odg}</b> / ${ukupno}</p>` : `<div class="odgovorilo ${svi ? 'svi' : ''}"><div class="red"><span class="br">${odg}<small> / ${ukupno}</small></span>
+          <span class="tx">${svi ? '✅ Svi su odgovorili!' : s.tip === 'pivo' ? 'ekipa natočilo' : 'ekipa odgovorilo'}</span></div>
+          <div class="traka"><i style="width:${ukupno ? Math.round(100 * odg / ukupno) : 0}%"></i></div></div>`}`;
       if (s.tip === 'asocijacija' || s.tip === 'sef') {
         el.insertAdjacentHTML('beforeend', (s.tip === 'sef' ? trkaSefaHtml() : trkaHtml()) + '<p class="upoz">Drži ovaj ekran otvoren — panel provjerava pokušaje ekipa.</p>');
         glavno(s.tip === 'sef' ? 'Završi sef' : 'Završi asocijaciju', zatvori);
       } else {
         if (s.tip === 'spojnice') el.insertAdjacentHTML('beforeend', '<p class="upoz">Drži ovaj ekran otvoren — panel provjerava parove ekipa (zeleno/crveno).</p>');
-        glavno('Zatvori odmah', zatvori);
+        glavno(svi ? '✅ Svi su odgovorili — zatvori' : 'Zatvori odmah', zatvori);
       }
     } else if (s.faza === 'zatvoreno') {
       const Q = pitanje(s.r, s.q);
