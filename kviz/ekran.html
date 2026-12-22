@@ -11,6 +11,17 @@
 <link rel="apple-touch-icon" href="ikona.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
+  .pitanje.sa-ponudjenim { margin-bottom: .45em; }
+  .ponudjeni-tv { display: grid; grid-template-columns: 1fr 1fr; gap: .6em 1.1em; margin-bottom: .7em; }
+  .ponudjeni-tv .po { position: relative; overflow: hidden; display: grid; grid-template-columns: 2.1em 1fr auto; align-items: center; gap: .7em; background: rgba(0,0,0,.28); border: .12em solid rgba(217,169,59,.45); border-radius: .6em; padding: .4em .8em; font-size: 1.6em; font-weight: 700; }
+  .ponudjeni-tv .po > :not(.bar) { position: relative; }
+  .ponudjeni-tv .s { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--zlatna); color: var(--zelena-tamna); font-weight: 900; }
+  .ponudjeni-tv .n { font-size: .75em; color: var(--siva); }
+  .ponudjeni-tv .bar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(245,239,224,.08); transition: width .8s; }
+  .ponudjeni-tv .po.ok { background: rgba(76,194,122,.25); border-color: var(--tacno); }
+  .ponudjeni-tv .po.ok .s { background: var(--tacno); }
+  .ponudjeni-tv .po.ok .bar { background: rgba(76,194,122,.25); }
+  .ponudjeni-tv .po.ne { opacity: .45; }
   html, body { height: 100%; overflow: hidden; }
   body { font-size: max(14px, min(2vw, 3.5vh)); display: flex; flex-direction: column; }
   body.mir, body.mir * { cursor: none !important; }
@@ -247,14 +258,14 @@ function crtaj() {
           <div class="podnaslov" style="color:var(--krem)">Pivo do zlatne linije, pjena do ruba — najbolje pivo dobija <b class="zlatno">turu na račun kuće</b>!</div>
           ${pivoTV()}${traka}<div class="brojac">Natočilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
-          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
+          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}${s.ponudjeni ? ' sa-ponudjenim' : ''}">${esc(s.tekst)}</div>${s.ponudjeni ? ponudjeniTV(s) : ''}${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       postavi(meta + tijelo);
       sat(); tajmer = setInterval(sat, 250);
       return;
     }
     case 'zatvoreno':
       return postavi(`<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span><span class="sat malo">0</span></div>
-        ${s.tip === 'asocijacija' ? trkaTV() : s.tip === 'sef' ? trkaSefaTV() : s.tip === 'pivo' ? pivoTV() : `<div class="pitanje">${esc(s.tip === 'mojbroj' ? 'Moj broj: ' + s.cilj : s.tekst)}</div>`}
+        ${s.tip === 'asocijacija' ? trkaTV() : s.tip === 'sef' ? trkaSefaTV() : s.tip === 'pivo' ? pivoTV() : `<div class="pitanje${s.ponudjeni ? ' sa-ponudjenim' : ''}">${esc(s.tip === 'mojbroj' ? 'Moj broj: ' + s.cilj : s.tekst)}</div>${s.ponudjeni ? ponudjeniTV(s) : ''}`}
         <div class="podnaslov">Vrijeme! Rješenje stiže…</div>`);
     case 'odgovor': {
       const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span></div>`;
@@ -271,6 +282,8 @@ function crtaj() {
         <div class="sp-t rj">${(s.parovi || []).map(([l, d]) => `<span class="sl-p ok">${esc(l)} <b>${esc(d)}</b></span>`).join('')}</div>${brziTV(s, 'Najbrži sa svim parovima')}`);
       if (s.tip === 'mojbroj') return postavi(meta + `<div class="igra-naslov">Moj broj</div><div class="odgovor">${esc(s.odgovor)}</div>
         <div class="podnaslov">Bodove osvojilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>${brziTV(s, 'Najbrži tačni')}`);
+      if (s.ponudjeni) return postavi(meta + `<div class="pitanje sa-ponudjenim">${esc(s.tekst)}</div>${ponudjeniTV(s, true)}${s.objasnjenje ? `<div class="objasnjenje" style="margin-top:.6em">ℹ️ ${esc(s.objasnjenje)}</div>` : ''}${brziTV(s, 'Najbrži tačni')}
+        <div class="brojac">Tačno: <b>${(s.raspodjela || [])[s.ponudjeni.indexOf(s.odgovor)] || 0}</b> · pogrešno: <b>${(s.raspodjela || []).reduce((a, n, i) => a + (s.ponudjeni[i] === s.odgovor ? 0 : n), 0)}</b> (−${String(s.bodovi || 2).replace('.', ',')})</div>`);
       return postavi(meta + `<div class="pitanje" style="font-size:2.2em">${esc(s.tekst)}</div>
         <div class="odgovor">${esc(s.odgovor)}</div>${s.objasnjenje ? `<div class="objasnjenje">ℹ️ ${esc(s.objasnjenje)}</div>` : ''}
         <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>
@@ -298,6 +311,11 @@ function crtaj() {
 }
 
 // red „⚡ Najbrži“ (bonus za brzinu) — pitanja iz oblasti i igre
+// „Zaokruži“: ponuđeni odgovori; poslije rješenja tačan zeleno, uz svaki broj ekipa koje su ga izabrale
+function ponudjeniTV(s, rj) {
+  const r = s.raspodjela || [], uk = Math.max(1, r.reduce((a, n) => a + n, 0));
+  return `<div class="ponudjeni-tv">${s.ponudjeni.map((p, i) => `<div class="po ${rj ? (p === s.odgovor ? 'ok' : 'ne') : ''}">${rj ? `<div class="bar" style="width:${Math.round((r[i] || 0) / uk * 100)}%"></div>` : ''}<span class="s">${SLOVA[i]}</span><span>${esc(p)}</span>${rj ? `<span class="n">${r[i] || 0} ${(r[i] || 0) % 10 >= 2 && (r[i] || 0) % 10 <= 4 && ((r[i] || 0) % 100 < 12 || (r[i] || 0) % 100 > 14) ? 'ekipe' : 'ekipa'}</span>` : ''}</div>`).join('')}</div>`;
+}
 function brziTV(s, naslov = 'Najbrži') {
   if (!(s.brzi || []).length) return '';
   return `<div class="podnaslov" style="color:var(--krem)">⚡ ${naslov}: ${s.brzi.map((x) => `<b class="zlatno">${esc(x.ime)}</b> +${fmt(x.bonus)} <span class="sivo">(${Number(x.sek).toFixed(2).replace('.', ',')} s)</span>`).join(' · ')}</div>`;

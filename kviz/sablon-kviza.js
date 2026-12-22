@@ -24,6 +24,9 @@
 //   Moj broj:   cilj (npr. 524), brojevi: 6 brojeva (4 jednocifrena, 10/15/20, 25/50/75/100),
 //               rjesenje: kako se dobija (za prikaz) — panel provjeri da se cilj zaista može dobiti
 //   Spojnice:   naslov („Spoji pisca i junaka“), 8 parova ['lijevo', 'desno']
+//   Zaokruži:   obično pitanje s ponudjeni: ['A', 'B', 'C', 'D'] — o mora biti jedan od njih
+//               (tačno +2, netačno −2, bez odgovora 0; bonus za brzinu važi; džoker duplira i minus)
+//               npr. {"p": "Koliko srca ima hobotnica?", "ponudjeni": ["1", "2", "3", "8"], "o": "3"}
 //   Sef:        sifra: 4 broja od 0 do 5 — 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda (mogu se ponavljati)
 //   Asocijacija: 4 kolone × 4 polja + rješenje kolone, i konačno rješenje
 //               (po želji prihvati: […] za kolonu i prihvatiKonacno: […])
