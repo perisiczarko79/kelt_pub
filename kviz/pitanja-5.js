@@ -109,16 +109,16 @@ export const RUNDE = [
     naziv: "Runda veza",
     opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
-      {"p": "U kom marokanskom gradu se odvija radnja filma s Hamfrijem Bogartom iz 1942?", "o": "Kazablanka", "objasnjenje": "Casa blanca na španskom znači „bijela kuća“.", "prihvati": ["kazablanka", "casablanca", "kasablanka"]},
+      {"p": "U kom marokanskom gradu se odvija radnja filma s Hamfrijem Bogartom iz 1942?", "o": "Kazablanka", "prihvati": ["kazablanka", "casablanca", "kasablanka"]},
       {"p": "Koja država ima glavni grad Minsk?", "o": "Bjelorusija", "prihvati": ["bjelorusija", "belorusija", "bjelarus", "belarus", "bijelorusija"]},
-      {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "objasnjenje": "Mobi Dik je veliki bijeli kit iz romana Hermana Melvila.", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
+      {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
       {"p": "Koji sarajevski bend je osnovao Goran Bregović?", "o": "Bijelo dugme", "prihvati": ["bijelo dugme", "belo dugme", "dugme"]},
-      {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "objasnjenje": "Ime se vezuje za bijele litice Dovera — latinski albus znači „bijel“.", "prihvati": ["albion", "albija"]},
+      {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "prihvati": ["albion", "albija"]},
       {"p": "Koja strana u šahu uvijek igra prvi potez?", "o": "Bijeli", "prihvati": ["bijeli", "beli", "bijele", "bele", "bijela", "bela", "bijelo", "belo", "white"]},
-      {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "objasnjenje": "Ime je dobio po bijelim zidinama tvrđave.", "prihvati": ["beograd", "belgrade", "beograda"]},
+      {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
       {"p": "Koja pjesma Irvinga Berlina, u izvedbi Binga Krozbija, je najprodavaniji singl svih vremena?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
       {"p": "Koji crnogorski grad na Limu je sjedište FK Jedinstvo?", "o": "Bijelo Polje", "prihvati": ["bijelo polje", "belo polje"]},
-      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
+      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera · Beograd po bijelim zidinama · bijeli uvijek igra prvi.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
     ]
   },
   {
