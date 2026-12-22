@@ -696,7 +696,14 @@ async function start() {
     const ostaci = Object.keys(indeks).filter((g) => g !== igraId && !arhiva[g]).sort();
     if (ostaci.length) $('arhiva').innerHTML += `<details style="margin-top:10px"><summary class="sivo">Igre bez sažetka u arhivi (${ostaci.length})</summary>
       <p class="sivo mali" style="margin:6px 0">Podaci igara koje nisu u arhivi (npr. probne igre obrisane iz arhive). Igru koja je još u toku ovdje nećeš vidjeti.</p>
-      ${ostaci.map((g) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>${esc(g)}</span><button type="button" class="sporedno" data-brisi-ostatak="${esc(g)}">🗑 Obriši</button></div>`).join('')}</details>`;
+      ${ostaci.map((g) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>${esc(g)} <span class="sivo mali" data-broj-ekipa="${esc(g)}"></span></span><button type="button" class="sporedno" data-brisi-ostatak="${esc(g)}">🗑 Obriši</button></div>`).join('')}</details>`;
+    // broj ekipa uz svaku igru (probne imaju ekipe, prazne 0), da se lakše razlikuju
+    ostaci.forEach(async (g) => {
+      let n = '?';
+      try { n = Object.keys((await db.procitaj(P.ekipe(g))) || {}).length; } catch (e) {}
+      const el = document.querySelector(`[data-broj-ekipa="${g}"]`);
+      if (el) el.textContent = n === '?' ? '' : `· ${n} ${rijecEkipa(n)}`;
+    });
   }
   // brisanje jednog sažetka iz arhive (npr. probne igre)
   $('arhiva').addEventListener('click', async (e) => {
