@@ -104,9 +104,11 @@
       <button id="btnPravila" type="button" style="padding:6px 10px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
   </header>
   <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;padding:16px">
+    <div style="position:sticky;top:-16px;z-index:1;max-width:520px;margin:-16px auto 10px;padding:12px 0 8px;background:rgba(6,18,12,.97)">
+      <button class="puno" data-pravila-zatvori type="button">↩ Nazad u igru</button></div>
     <div class="kartica" style="max-width:520px;margin:0 auto">
       <div id="pravilaTekst" class="pravila-tekst"></div>
-      <button class="puno" id="pravilaZatvori" type="button" style="margin-top:12px">Zatvori</button>
+      <button class="puno" data-pravila-zatvori type="button" style="margin-top:12px">↩ Nazad u igru</button>
     </div>
   </div>
   <div id="sadrzaj" class="kartica"><p class="centar sivo">Učitavam…</p></div>
@@ -138,11 +140,30 @@ const ls = DEMO ? {
 
 demoTraka();
 const db = await baza();
+// Pravila: dugme „Nazad u igru“ je uvijek vidljivo gore i na dnu, a i tipka Nazad na telefonu
+// samo zatvara pravila — ne izbacuje iz aplikacije.
+const pravilaSloj = document.getElementById('pravilaSloj');
+const pravilaOtvorena = () => !pravilaSloj.classList.contains('skriveno');
+function zatvoriPravila() { pravilaSloj.classList.add('skriveno'); }
 document.getElementById('btnPravila').onclick = () => {
   document.getElementById('pravilaTekst').innerHTML = pravilaHtml();
-  document.getElementById('pravilaSloj').classList.remove('skriveno');
+  pravilaSloj.classList.remove('skriveno'); pravilaSloj.scrollTop = 0;
+  try { history.pushState({ pravila: 1 }, ''); } catch (e) {}
 };
-document.getElementById('pravilaZatvori').onclick = () => document.getElementById('pravilaSloj').classList.add('skriveno');
+pravilaSloj.querySelectorAll('[data-pravila-zatvori]').forEach((b) => {
+  b.onclick = () => { if (history.state && history.state.pravila) history.back(); else zatvoriPravila(); };
+});
+// tipka Nazad: zatvori pravila; inače ostani u igri (čuvar se postavi na prvi dodir ekrana)
+let cuvarNazad = false;
+document.addEventListener('pointerdown', () => {
+  if (cuvarNazad) return; cuvarNazad = true;
+  try { if (!history.state) history.pushState({ kviz: 1 }, ''); } catch (e) {}
+}, { capture: true });
+window.addEventListener('popstate', () => {
+  if (pravilaOtvorena()) { zatvoriPravila(); return; }
+  try { history.pushState({ kviz: 1 }, ''); } catch (e) {}
+  obavijest('Ostanite u igri 🙂 Za izlazak zatvorite karticu pregledača.');
+});
 const $s = document.getElementById('sadrzaj');
 
 let igraId = null, ekipaId = null, ekipe = {}, stanje = null, poredak = [];
@@ -170,7 +191,11 @@ db.slusaj(P.aktivna(), (g) => {
   if (!igraId) { prikazi(); return; }
   ekipaId = ls.get(`kviz-ekipa-${igraId}`);
   odjave.push(db.slusaj(P.ekipe(igraId), (v) => { ekipe = v || {}; if (ekipaId && !ekipe[ekipaId]) { /* čeka upis */ } prikazi(); }));
-  odjave.push(db.slusaj(P.stanje(igraId), (v) => { stanje = v; pratiPitanje(); prikazi(); }));
+  odjave.push(db.slusaj(P.stanje(igraId), (v) => {
+    // novo pitanje ili igra: skloni pravila, da ekipa ne gubi vrijeme
+    if (v && pravilaOtvorena() && (v.kljuc !== (stanje && stanje.kljuc) || v.faza !== (stanje && stanje.faza)) && (v.faza === 'pitanje' || v.faza === 'igra')) { if (history.state && history.state.pravila) history.back(); else zatvoriPravila(); }
+    stanje = v; pratiPitanje(); prikazi();
+  }));
   odjave.push(db.slusaj(P.poredak(igraId), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); prikazi(); }));
   if (ekipaId) pratiDzoker();
 });
