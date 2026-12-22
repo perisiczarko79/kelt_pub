@@ -6,7 +6,9 @@
 // izmišljenom setu — nijedno pitanje ni igra nisu iz pravih kvizova.
 // Novi snimci: vidi README (Promo na TV-u).
 // =====================================================================
-const TRAJANJE = 73.4;
+const UVOD = 2.6; // naslovna rečenica prije svega ostalog
+const SALA = 3.6, SALA_OD = 12.1; // šala „jedan telefon po ekipi“ poslije prijave
+const TRAJANJE = 73.4 + UVOD + SALA;
 let el = null, rafId = null, t0 = 0, render = null;
 
 // scene s telefonom: [početak, kraj, naslov, podnaslov, [[slika, sekunda od početka scene], …]]
@@ -48,13 +50,21 @@ const CSS = `
 
 const telHtml = (i) => {
   const [, , nas, pod, , dod] = TEL[i];
-  const extra = dod === 'qr' ? '<div class="qr"><img src="promo/qr.svg" alt="QR kod za prijavu"></div>'
+  const extra = dod === 'qr' ? '<div class="qr"><img src="promo/qr.svg" alt=""></div>'
     : dod === 'sef' ? '<div class="leg"><i style="background:#34c759"></i>pravo mjesto<br><i style="background:#ffd60a"></i>postoji, drugo mjesto</div>' : '';
   return `<div class="sc" id="pT${i}" style="gap:150px"><div class="lijevo"><div class="big">${nas}</div><div class="pod">${pod}</div>${extra}</div><div class="tel" id="pTel${i}"></div></div>`;
 };
 
 const HTML = `<div class="pz" id="pz">
   <div id="pBok"></div>
+  <div class="sc" id="p0">
+    <div class="big" style="font-size:170px;line-height:1.02"><span id="h1">Kviz</span> <span id="h2">kakav</span> <span id="h3">do sad</span><br><span id="h4" class="zl">niste</span> <span id="h5" class="zl">igrali.</span></div>
+  </div>
+  <div class="sc" id="pJ" style="flex-direction:column">
+    <div style="font-size:120px;line-height:1">📱</div>
+    <div class="big" id="pJ1" style="font-size:130px;margin-top:20px;line-height:1.05">Jedan telefon po ekipi,<br><span class="zl">jedan telefon na stolu.</span></div>
+    <div id="pJ2" style="font-size:60px;font-weight:700;line-height:1.3;margin-top:56px;max-width:1500px">Ostali u džep. Na pitanje „gdje&nbsp;si?“ odgovor se šalje samo jednom — razmislite dobro. 😉</div>
+  </div>
   <div class="sc" id="p1" style="gap:90px">
     <img id="pKrigla" src="logo-krigla.png" alt="" style="height:560px">
     <div style="display:flex;flex-direction:column;align-items:center">
@@ -111,6 +121,7 @@ const HTML = `<div class="pz" id="pz">
   </div>
   <div class="sc" id="p6" style="gap:110px">
     <div style="display:flex;flex-direction:column;align-items:flex-start;text-align:left">
+      <div id="pC0" style="font-size:60px;font-weight:800;color:#e2b54a;margin-bottom:30px">Ovakav kviz još niste igrali — dođite!</div>
       <div class="big" id="pC1" style="font-size:190px">Skupi<br><span class="zl">ekipu!</span></div>
       <div id="pC5" style="margin-top:70px;font-size:56px;font-weight:800;color:#0b2318;background:#e2b54a;padding:26px 54px;border-radius:99px">Kviz uskoro počinje</div>
     </div>
@@ -139,7 +150,14 @@ function napravi() {
   const kap = []; for (let i = 0; i < 16; i++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); $('pKapice').append(c); kap.push(c); }
   const mjS = []; for (let i = 0; i < 24; i++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('fill', 'rgba(255,255,255,.6)'); $('pMjeh').append(c); mjS.push({ c, x: 80 + r() * 240, f: r(), v: .35 + r() * .5, rr: 1.5 + r() * 2.5 }); }
 
-  render = (t) => {
+  render = (tt) => {
+    $('p0').style.opacity = Math.min(lin(tt, 0, .2), 1 - lin(tt, UVOD - .35, UVOD));
+    ['h1', 'h2', 'h3', 'h4', 'h5'].forEach((id, i) => { const p = lin(tt, .1 + i * .22, .4 + i * .22); $(id).style.opacity = p; $(id).style.display = 'inline-block'; $(id).style.transform = `scale(${.4 + .6 * back(p)})`; });
+    let t = Math.max(0, tt - UVOD);
+    const uSali = t >= SALA_OD && t < SALA_OD + SALA, ts = t - SALA_OD;
+    $('pJ').style.opacity = uSali ? Math.min(lin(ts, 0, .3), 1 - lin(ts, SALA - .35, SALA)) : 0;
+    if (uSali) { const a = lin(ts, .05, .45); $('pJ1').style.transform = `scale(${.5 + .5 * back(a)})`; $('pJ1').style.opacity = a; $('pJ2').style.opacity = lin(ts, .9, 1.3); }
+    if (uSali) t = SALA_OD; else if (t >= SALA_OD + SALA) t -= SALA;
     const T = t;
     for (const b of bok) { b.d.style.transform = `translate(${b.x - 100}px, ${((b.y - b.v * t * 4) % 1300 + 1300) % 1300 - 150}px)`; b.d.style.opacity = b.a; }
     // 1: logo, KVIZ VEČE (0 – 4.2)
@@ -157,6 +175,7 @@ function napravi() {
       slike[i].forEach((x, j) => { x.im.style.display = j === akt ? 'block' : 'none'; });
       $('pTel' + i).style.transform = `translateY(${120 * (1 - eo(lin(t, a, a + .6)))}px)`;
     });
+    if (uSali) TEL.forEach((_, i) => { $('pT' + i).style.opacity = 0; });
     // igre iz Slagalice (27.4 – 30.2)
     vis($('p3'), t, 27.4, 30.2);
     [...$('pChip').children].forEach((c, i) => { const p = lin(t, 27.6 + i * .25, 28.0 + i * .25); c.style.opacity = p; c.style.transform = `scale(${.3 + .7 * back(p)}) rotate(${(i % 2 ? 3 : -3) * (1 - p)}deg)`; });
@@ -179,6 +198,7 @@ function napravi() {
       $('pB2').textContent = Math.round(50 * eo(lin(t, 18.3, 19.1)));
       // 6: poziv
       $('p6').style.opacity = Math.min(lin(t, 20.2, 20.6), 1 - lin(t, 23.6, 24));
+      $('pC0').style.opacity = lin(t, 20.25, 20.6);
       const c1 = lin(t, 20.3, 20.7); $('pC1').style.opacity = c1; $('pC1').style.transform = `scale(${.5 + .5 * back(c1)})`;
       $('pC2').style.opacity = lin(t, 20.8, 21.2); $('pC2').style.transform = `scale(${.6 + .4 * back(lin(t, 20.8, 21.3))}) rotate(${-6 * Math.sin(t * 3)}deg)`;
       $('pC3').style.opacity = lin(t, 21.1, 21.5); $('pC4').style.opacity = lin(t, 21.4, 21.8);
@@ -198,7 +218,7 @@ export function pokreniPromo() {
   if (rafId) return;
   const kadar = new URLSearchParams(location.search).get('kadar'); // ?kadar=12.5 → jedan mirni kadar (za provjeru)
   if (kadar != null) { window.promoKadar = render; render(parseFloat(kadar) || 0); return; }
-  if (mirno()) { render(71.8); return; }
+  if (mirno()) { render(71.8 + UVOD + SALA); return; }
   t0 = performance.now();
   const korak = (sad) => { render(((sad - t0) / 1000) % TRAJANJE); rafId = requestAnimationFrame(korak); };
   rafId = requestAnimationFrame(korak);

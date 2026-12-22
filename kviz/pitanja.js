@@ -126,7 +126,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Runda veza',
-    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 2 boda.',
+    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
       { p: 'Koje more razdvaja Afriku i Arapsko poluostrvo?', o: 'Crveno more', prihvati: ['crveno', 'crveno more', 'red sea'] },
       { p: 'Na kojoj planini kod Foče se nalaze Orlovačko jezero i Donje Bare?', o: 'Zelengora', prihvati: ['zelengora'] },
@@ -142,7 +142,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Finale',
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       { p: 'Koliko elemenata ima periodni sistem?', o: '118', prihvati: ['118'], bodovi: 2 },

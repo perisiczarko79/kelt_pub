@@ -41,7 +41,7 @@ export const RUNDE = [
       {"tip": "mojbroj", "cilj": 348, "brojevi": [3, 9, 1, 6, 10, 25], "rjesenje": "(3 + 9) × (10 + 25 − 1 × 6)", "bodovi": 2, "trajanje": 90},
       {"tip": "spojnice", "naslov": "Spoji pisca i junaka", "bodPoParu": 0.5, "trajanje": 60, "parovi": [["Servantes", "Don Kihot"], ["Konan Dojl", "Šerlok Holms"], ["Agata Kristi", "Herkul Poaro"], ["Tolkin", "Frodo"], ["Rouling", "Hari Poter"], ["Mark Tven", "Tom Sojer"], ["Dostojevski", "Raskoljnikov"], ["Ijan Fleming", "Džejms Bond"]]},
       {"tip": "sef", "sifra": [5, 3, 0, 2], "trajanje": 90},
-      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["560:07", "Broj", "7200:90", "40x2"], "rjesenje": "80", "prihvati": ["80", "osamdeset"]}, {"polja": ["Put na Mjesec", "Tajanstveno ostrvo", "Pisac", "Djeca kapetana Granta"], "rjesenje": "Žil Vern", "prihvati": ["žil vern", "zil vern", "jules verne", "vern"]}, {"polja": ["Portugal", "Tihi okean", "Prolaz", "Moreplovac"], "rjesenje": "Magelan", "prihvati": ["magelan", "magellan", "magelanov"]}, {"polja": ["Pobjeda", "Republika", "Mladost", "Žene"], "rjesenje": "Dan", "prihvati": ["dan", "dani"]}], "konacno": "Put oko svijeta", "prihvatiKonacno": ["put oko svijeta", "put oko sveta", "oko svijeta", "put oko svijeta za 80 dana"]}
+      {"tip": "asocijacija", "trajanje": 150, "kolone": [{"polja": ["Gramofon", "Uši", "Krojač", "Kravata"], "rjesenje": "Igla", "prihvati": ["igla", "igle"]}, {"polja": ["Stablo", "Čvor", "Sječa", "Hrast"], "rjesenje": "Drvo", "prihvati": ["drvo", "drveće", "drva"]}, {"polja": ["Svadba", "Mašna", "Rođendan", "Traka"], "rjesenje": "Poklon", "prihvati": ["poklon", "pokloni", "dar"]}, {"polja": ["Neonska", "Mliječna", "Halogena", "Rezervna"], "rjesenje": "Sijalica", "prihvati": ["sijalica", "sijalice", "lampica", "lampice"]}], "konacno": "Jelka", "prihvatiKonacno": ["jelka", "jelke", "novogodišnja jelka", "božićna jelka", "bor", "borić", "božićno drvce", "novogodišnje drvce"]}
     ]
   },
   {
@@ -71,7 +71,7 @@ export const RUNDE = [
       {"p": "Kako se zove najmanji i najzločestiji od braće Dalton?", "o": "Džo", "objasnjenje": "Braća su Džo, Vilijam, Džek i Averel; Averel je najviši i najsmušeniji.", "prihvati": ["džo", "dzo", "joe"]},
       {"p": "Kako se zove druid iz Asteriksa koji pravi čarobni napitak?", "o": "Aspiriniks (Panoramiks)", "prihvati": ["aspiriniks", "panoramiks", "getafiks", "panoramix", "getafix", "aspirinix"]},
       {"p": "Kog superheroja su glumili Erik Bana, Edvard Norton i Mark Rafalo?", "o": "Hulk", "prihvati": ["hulk", "halk"]},
-      {"p": "U kojoj državi je grad Batman, čiji je gradonačelnik 2008. prijetio tužbom zbog imena?", "o": "Turska", "objasnjenje": "Gradonačelnik je tvrdio da je film uzeo ime njegovog grada bez dozvole.", "prihvati": ["turska", "turkey"]},
+      {"p": "U kojoj državi se nalazi grad Batman, čiji je gradonačelnik prijetio tužbom autorima filma „Mračni vitez“ jer su uzeli ime njegovog grada?", "o": "Turska", "objasnjenje": "Grad je mnogo stariji od stripa; ime je dobio po rijeci Batman, pritoci Tigra.", "prihvati": ["turska", "turkey"]},
       {"p": "Koji superheroj je u svakodnevnom životu Bili Batson?", "o": "Kapetan Marvel (Šazam)", "objasnjenje": "Kad izgovori „Šazam!“, pretvara se u superheroja.", "prihvati": ["šazam", "sazam", "shazam", "kapetan marvel", "captain marvel"]},
       {"p": "Koji strip-lik je 1962. u Italiji pokrenuo „crne stripove“ (fumeti neri)?", "o": "Diabolik", "prihvati": ["diabolik", "diabolic"]},
       {"p": "Kako glasi ime doktora Hausa iz istoimene serije?", "o": "Gregori", "prihvati": ["gregori", "gregory", "greg"]},
@@ -107,23 +107,23 @@ export const RUNDE = [
   },
   {
     naziv: "Runda veza",
-    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 2 boda.',
+    opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
-      {"p": "Kako se zove rezidencija američkog predsjednika?", "o": "Bijela kuća", "prihvati": ["bijela kuća", "bela kuća", "bijela kuca", "white house"]},
-      {"p": "Koje povrće raste u glavicama sa čenovima?", "o": "Bijeli luk", "prihvati": ["bijeli luk", "beli luk", "bijeli", "češnjak", "luk"]},
+      {"p": "U kom marokanskom gradu se odvija radnja filma s Hamfrijem Bogartom iz 1942?", "o": "Kazablanka", "prihvati": ["kazablanka", "casablanca", "kasablanka"]},
+      {"p": "Koja država ima glavni grad Minsk?", "o": "Bjelorusija", "prihvati": ["bjelorusija", "belorusija", "bjelarus", "belarus", "bijelorusija"]},
+      {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
       {"p": "Koji sarajevski bend je osnovao Goran Bregović?", "o": "Bijelo dugme", "prihvati": ["bijelo dugme", "belo dugme", "dugme"]},
-      {"p": "Kako se još zove polarni medvjed?", "o": "Bijeli medvjed", "prihvati": ["bijeli medvjed", "beli medved", "bijeli medved", "bijeli"]},
-      {"p": "Koji roman Džeka Londona prati psa-vuka sa sjevera?", "o": "Bijeli Očnjak", "prihvati": ["bijeli očnjak", "beli očnjak", "bijeli ocnjak", "white fang"]},
-      {"p": "Koja zastava u ratu znači predaju?", "o": "Bijela zastava", "prihvati": ["bijela zastava", "bela zastava", "bijela"]},
-      {"p": "Koji glavni grad je dobio ime po bijeloj boji?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
-      {"p": "Kako se zove čokolada bez kakao mase?", "o": "Bijela čokolada", "prihvati": ["bijela čokolada", "bela čokolada", "bijela cokolada", "bijela"]},
-      {"p": "Koju božićnu pjesmu je proslavio Bing Krozbi?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
-      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
+      {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "prihvati": ["albion", "albija"]},
+      {"p": "Koja strana u šahu uvijek igra prvi potez?", "o": "Bijeli", "prihvati": ["bijeli", "beli", "bijele", "bele", "bijela", "bela", "bijelo", "belo", "white"]},
+      {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
+      {"p": "Koja pjesma Irvinga Berlina, u izvedbi Binga Krozbija, je najprodavaniji singl svih vremena?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
+      {"p": "Koji crnogorski grad na Limu je sjedište FK Jedinstvo?", "o": "Bijelo Polje", "prihvati": ["bijelo polje", "belo polje"]},
+      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
     ]
   },
   {
     naziv: "Finale",
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       {"p": "U kojoj državi je Liepaja, evropska prijestonica kulture 2027?", "o": "Letonija", "objasnjenje": "Liepaja je prijestonica kulture zajedno s portugalskom Evorom.", "prihvati": ["letonija", "latvija", "latvia"], "bodovi": 2},

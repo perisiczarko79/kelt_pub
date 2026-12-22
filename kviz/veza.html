@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provjera veze — Kelt kviz</title>
+<link rel="icon" href="logo-krigla.png">
+<link rel="stylesheet" href="kviz.css">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 1.6rem; margin: 10px 0 4px; }
+  .dugmad { display: grid; gap: 10px; margin: 16px 0; }
+  .dugmad button { font-size: 1.05rem; padding: 14px; border-radius: 14px; font-weight: 800; border: 0; cursor: pointer; }
+  .glavno { background: var(--zlatna); color: var(--zelena-tamna); }
+  .drugo { background: transparent; color: var(--zlatna); border: 2px solid var(--zlatna) !important; }
+  button:disabled { opacity: .5; }
+  .mjere { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mjera { background: rgba(0,0,0,.25); border-radius: 14px; padding: 12px; }
+  .mjera b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .mjera span { font-size: .85rem; opacity: .8; }
+  .presuda { margin-top: 16px; padding: 16px; border-radius: 16px; font-weight: 800; font-size: 1.15rem; text-align: center; }
+  .presuda small { display: block; font-weight: 500; font-size: .92rem; margin-top: 6px; }
+  .zeleno { background: #1f7a45; } .zuto { background: #a07a12; } .crveno { background: #a3352a; }
+  .napredak { height: 8px; border-radius: 99px; background: rgba(0,0,0,.35); overflow: hidden; margin-top: 12px; }
+  .napredak i { display: block; height: 100%; width: 0; background: var(--zlatna); transition: width .3s; }
+</style>
+</head>
+<body>
+<main>
+  <img src="logo-kelt.png" alt="Kelt Pub" style="width: 220px; display: block; margin: 0 auto">
+  <h1 class="centar">Provjera veze za kviz</h1>
+  <p class="sivo centar" style="margin: 0">Otvori ovu stranicu za stolom, na WiFi-u puba, i pokreni provjeru. Ništa se ne upisuje u kviz.</p>
+
+  <div class="dugmad">
+    <button class="glavno" id="b1">▶ Provjeri vezu (15 s)</button>
+    <button class="drugo" id="b20">🔥 Provjeri kao da igra 20 ekipa (30 s)</button>
+  </div>
+
+  <div class="mjere">
+    <div class="mjera"><span>Spajanje na bazu kviza</span><b id="mSpoj">—</b></div>
+    <div class="mjera"><span>Kašnjenje (obično)</span><b id="mMed">—</b></div>
+    <div class="mjera"><span>Najgore kašnjenje</span><b id="mP90">—</b></div>
+    <div class="mjera"><span>Prekidi veze</span><b id="mPrek">—</b></div>
+    <div class="mjera"><span>Promet</span><b id="mProm">—</b></div>
+    <div class="mjera"><span>Istovremenih veza</span><b id="mVeza">—</b></div>
+  </div>
+  <div class="napredak"><i id="nap"></i></div>
+  <div id="presuda"></div>
+  <p class="sivo mali" style="margin-top: 18px">Opterećenje „kao 20 ekipa“ otvara 20 veza prema bazi i šalje oko dvostruko više podataka nego najteži dio kviza (točenje piva). Jedan telefon ne može potpuno zamijeniti 20 telefona na WiFi-u, ali pokazuje da li mreža puba podnosi takav promet.</p>
+</main>
+<script type="module">
+import { CONFIG } from './kviz-zajednicko.js';
+const V = '10.12.2';
+const $ = (id) => document.getElementById(id);
+let initializeApp, deleteApp, f;
+try {
+  ({ initializeApp, deleteApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`));
+  f = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+} catch (e) {
+  $('b1').disabled = $('b20').disabled = true;
+  $('presuda').innerHTML = '<div class="presuda crveno">🔴 Ne mogu se spojiti na internet<small>Telefon ne može učitati ni osnovne dijelove kviza. Provjeri WiFi ili uključi mobilne podatke, pa osvježi stranicu.</small></div>';
+  throw e;
+}
+const ms = (x) => (x == null ? '—' : x < 1000 ? Math.round(x) + ' ms' : (x / 1000).toFixed(1).replace('.', ',') + ' s');
+const spavaj = (t) => new Promise((r) => setTimeout(r, t));
+const kvantil = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+
+let radi = false;
+async function provjera(brojVeza, trajanje, promet) {
+  if (radi) return; radi = true;
+  $('b1').disabled = $('b20').disabled = true; $('presuda').innerHTML = '';
+  const appovi = [], rtt = [], vrijemeSpajanja = [];
+  let prekidi = 0, bajtova = 0, neuspjelo = 0, kraj = false;
+  const t0 = performance.now();
+  // otvori veze (svaka je posebna WebSocket veza, kao poseban telefon)
+  for (let i = 0; i < brojVeza; i++) {
+    const app = initializeApp(CONFIG.firebase, `veza-${Date.now()}-${i}`);
+    const d = f.getDatabase(app); appovi.push(app);
+    const pocetak = performance.now(); let bio = false;
+    f.onValue(f.ref(d, '.info/connected'), (s) => {
+      if (s.val() === true && !bio) { bio = true; vrijemeSpajanja.push(performance.now() - pocetak); }
+      else if (s.val() === false && bio && !kraj) prekidi++;
+    });
+    // svaka veza povremeno pita bazu (kao telefon koji prima promjene) i mjeri koliko traje
+    (async () => {
+      await spavaj(Math.random() * 600);
+      while (!kraj) {
+        const a = performance.now();
+        try { await Promise.race([f.get(f.ref(d, 'kvizAktivna/kelt')), spavaj(8000).then(() => { throw new Error('isteklo'); })]); rtt.push(performance.now() - a); }
+        catch (e) { neuspjelo++; }
+        await spavaj(brojVeza > 1 ? 900 : 400);
+      }
+    })();
+  }
+  // dodatni promet (kao da sve ekipe primaju promjene u isto vrijeme)
+  if (promet) (async () => {
+    while (!kraj) {
+      try { const r = await fetch(`kviz-zajednicko.js?r=${Math.random()}`, { cache: 'no-store' }); bajtova += (await r.arrayBuffer()).byteLength; } catch (e) { neuspjelo++; }
+      await spavaj(400);
+    }
+  })();
+  // osvježavanje prikaza
+  while (performance.now() - t0 < trajanje) {
+    $('mSpoj').textContent = vrijemeSpajanja.length ? ms(kvantil(vrijemeSpajanja, 0.5)) : '…';
+    $('mMed').textContent = ms(kvantil(rtt, 0.5));
+    $('mP90').textContent = ms(kvantil(rtt, 0.9));
+    $('mPrek').textContent = String(prekidi + neuspjelo);
+    $('mProm').textContent = promet ? (bajtova / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB' : '—';
+    $('mVeza').textContent = `${vrijemeSpajanja.length} / ${brojVeza}`;
+    $('nap').style.width = Math.min(100, (100 * (performance.now() - t0)) / trajanje) + '%';
+    await spavaj(300);
+  }
+  kraj = true;
+  for (const a of appovi) { try { await deleteApp(a); } catch (e) {} }
+  // presuda
+  const p90 = kvantil(rtt, 0.9), spojeno = vrijemeSpajanja.length;
+  let klasa = 'zeleno', naslov = '🟢 Veza je odlična za kviz', opis = 'Odgovori i igre će raditi bez kašnjenja.';
+  if (!spojeno || p90 == null) { klasa = 'crveno'; naslov = '🔴 Nema veze sa bazom kviza'; opis = 'Provjeri internet. Ako WiFi ne radi, koristite mobilne podatke.'; }
+  else if (spojeno < brojVeza || p90 > 1200 || prekidi + neuspjelo > 2) { klasa = 'crveno'; naslov = '🔴 Veza je slaba'; opis = 'Na ovom mjestu je bolje koristiti mobilne podatke. Panel i TV ne bi trebali biti ovdje na WiFi-u.'; }
+  else if (p90 > 400 || prekidi + neuspjelo > 0) { klasa = 'zuto'; naslov = '🟡 Veza je prihvatljiva'; opis = 'Kviz će raditi, ali može malo kasniti. Za panel voditelja je bolje koristiti mobilne podatke.'; }
+  $('presuda').innerHTML = `<div class="presuda ${klasa}">${naslov}<small>${opis}</small><small>Obično ${ms(kvantil(rtt, 0.5))}, najgore ${ms(p90)} · ${brojVeza > 1 ? 'pod opterećenjem kao 20 ekipa' : 'jedan telefon'}</small></div>`;
+  $('nap').style.width = '100%';
+  $('b1').disabled = $('b20').disabled = false; radi = false;
+}
+$('b1').onclick = () => provjera(1, 15000, false);
+$('b20').onclick = () => provjera(20, 30000, true);
+</script>
+</body>
+</html>

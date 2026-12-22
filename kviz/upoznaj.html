@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2318">
+<title>Kelt KVIZ VEČE — kako se igra i probaj igre</title>
+<meta name="description" content="Pub kviz u Kelt Pubu u Foči: pitanja, igre iz Slagalice i točenje piva — sve na tvom telefonu. Pogledaj pravila i probaj igre.">
+<meta property="og:title" content="Kelt KVIZ VEČE — probaj igre prije kviza">
+<meta property="og:description" content="Kviz kakav do sad niste igrali. Moj broj, spojnice, asocijacije, sef i točenje piva — na tvom telefonu. Probaj odmah!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kelt-pub.vercel.app/kviz/upoznaj.html">
+<meta property="og:site_name" content="Kelt Pub">
+<meta property="og:image" content="https://kelt-pub.vercel.app/kviz/og-kviz.jpg">
+<meta property="og:image:secure_url" content="https://kelt-pub.vercel.app/kviz/og-kviz.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kelt KVIZ VEČE — kviz kakav do sad niste igrali">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kelt-pub.vercel.app/kviz/og-kviz.jpg">
+<link rel="icon" href="logo-krigla.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="kviz.css">
+<style>
+  main { max-width: 560px; margin: 0 auto; padding: 18px 16px 60px; }
+  section { margin: 0 0 34px; }
+  h2.nas { font-family: var(--sl-font); font-size: 2rem; font-weight: 800; line-height: 1.05; margin: 0 0 6px; }
+  h2.nas span { color: var(--zlatna-svijetla); }
+  .uvod { color: var(--siva); margin: 0 0 16px; line-height: 1.5; }
+  /* naslovna */
+  .heroj { text-align: center; padding: 18px 0 6px; }
+  .heroj .krigla { height: 150px; filter: drop-shadow(0 10px 30px rgba(240,201,94,.25)); }
+  .heroj .logo-t { width: min(320px, 80%); display: block; margin: 6px auto 0; }
+  .heroj .kviz { font-family: var(--sl-font); font-weight: 800; font-size: 5rem; line-height: .9; letter-spacing: -.01em; margin-top: 10px; }
+  .heroj .vece { font-family: var(--sl-font); font-weight: 800; font-size: 2.6rem; color: var(--zlatna-svijetla); line-height: 1; }
+  .heroj .slogan { font-size: 1.2rem; line-height: 1.45; margin: 18px auto 20px; max-width: 30em; }
+  .datum-kviza { display: inline-block; margin: 0 0 18px; padding: 10px 20px; border-radius: 99px; background: rgba(217,169,59,.18); border: 1px solid var(--zlatna); font-weight: 800; color: var(--zlatna-svijetla); }
+  .heroj .dugmad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .heroj .dugmad a { display: block; text-decoration: none; text-align: center; padding: 14px; border-radius: 12px; font-weight: 800; }
+  .d-zlato { background: var(--zlatna); color: var(--zelena-tamna); }
+  .d-obod { border: 1px solid rgba(245,239,224,.35); color: var(--krem); }
+  /* koraci */
+  .koraci { display: grid; gap: 10px; counter-reset: k; }
+  .korak { display: flex; gap: 14px; align-items: flex-start; background: rgba(0,0,0,.22); border: 1px solid rgba(217,169,59,.25); border-radius: 14px; padding: 14px; }
+  .korak .ik { font-size: 1.8rem; line-height: 1; flex: none; width: 2.2rem; text-align: center; }
+  .korak b { display: block; font-size: 1.08rem; margin-bottom: 3px; }
+  .korak p { margin: 0; color: var(--siva); line-height: 1.45; }
+  /* runde */
+  .runde { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .runde li { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.2); }
+  .runde li i { font-style: normal; font-family: var(--sl-font); font-weight: 800; color: var(--zlatna); width: 1.6em; text-align: right; }
+  .runde li.igre { background: linear-gradient(90deg, rgba(217,169,59,.22), rgba(0,0,0,.2)); }
+  .runde li small { display: block; color: var(--siva); }
+  /* probaj */
+  .tabovi { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .tabovi button { flex: none; padding: 9px 14px; border-radius: 99px; background: rgba(0,0,0,.3); color: var(--krem); border: 1px solid rgba(217,169,59,.35); font-weight: 700; font-size: .92rem; }
+  .tabovi button.akt { background: var(--zlatna); color: var(--zelena-tamna); border-color: var(--zlatna); }
+  .telefon { border: 10px solid #151515; border-radius: 34px; background: var(--zelena); box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 0 2px #333; padding: 16px 14px 18px; min-height: 520px; }
+  .telefon .vrh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .opis-igre { color: var(--siva); font-size: .9rem; line-height: 1.45; margin: 0 0 12px; }
+  .rez { border-radius: 12px; padding: 12px 14px; margin-top: 12px; line-height: 1.45; }
+  .rez.dobro { background: rgba(76,194,122,.15); border: 1px solid var(--tacno); }
+  .rez.lose { background: rgba(224,96,79,.15); border: 1px solid var(--crvena); }
+  .rez b.v { display: block; font-size: 1.25rem; margin-top: 2px; }
+  .ponovo { margin-top: 10px; }
+  .pivo-okvir { width: 100%; height: 600px; height: clamp(600px, 88svh, 860px); border: 0; border-radius: 18px; display: block; background: #0b2318; }
+  /* bodovanje */
+  .bod-mreza { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bod { background: rgba(0,0,0,.22); border-radius: 12px; padding: 12px; }
+  .bod b { font-family: var(--sl-font); font-size: 1.7rem; color: var(--zlatna-svijetla); display: block; line-height: 1; }
+  .bod span { color: var(--siva); font-size: .88rem; }
+  .istaknuto { border: 2px solid var(--zlatna); border-radius: 16px; padding: 16px; background: rgba(217,169,59,.1); }
+  details.sva { background: rgba(0,0,0,.22); border-radius: 14px; padding: 12px 16px; }
+  details.sva summary { font-weight: 800; cursor: pointer; }
+  details.sva h2 { display: none; }
+  details.sva h3 { margin-top: 16px; color: var(--zlatna-svijetla); }
+  details.sva li { margin: 6px 0; line-height: 1.45; }
+  .pitanja-cesta dt { font-weight: 800; margin-top: 12px; }
+  .pitanja-cesta dd { margin: 4px 0 0; color: var(--siva); line-height: 1.45; }
+  .primjeri { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+  .primjeri li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); }
+  .primjeri li span { font-size: 1.1rem; line-height: 1.3; }
+  .primjeri li small { color: var(--siva); display: block; margin-top: 2px; }
+  .primjeri li.ne { background: rgba(224,96,79,.1); }
+  .podnas { margin: 22px 0 6px; color: var(--zlatna-svijetla); font-size: 1.15rem; }
+  .igre-bod { display: grid; gap: 8px; }
+  .igre-bod > div { background: rgba(0,0,0,.22); border-radius: 12px; padding: 12px 14px; }
+  .igre-bod p { margin: 4px 0 0; color: var(--siva); line-height: 1.5; }
+  .igre-bod p b { color: var(--krem); }
+  .fer { margin: 0; padding-left: 22px; } .fer li { margin: 8px 0; line-height: 1.45; }
+  .poziv { text-align: center; padding: 26px 16px; border-radius: 20px; background: radial-gradient(circle at 50% 0, rgba(240,201,94,.25), rgba(0,0,0,.2) 70%); border: 1px solid rgba(217,169,59,.4); }
+  .poziv .big { font-family: var(--sl-font); font-size: 3rem; font-weight: 800; line-height: .95; }
+  .poziv .znak { display: inline-block; margin-top: 16px; background: var(--zlatna); color: var(--zelena-tamna); font-weight: 800; padding: 12px 26px; border-radius: 99px; font-size: 1.1rem; }
+  footer { text-align: center; color: var(--siva); font-size: .85rem; margin-top: 30px; }
+  /* stilovi igara (isti kao na telefonu ekipe, igra.html) */
+
+  .pitanje-tekst { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 14px 0 18px; }
+  .info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .poslano { background: rgba(76, 194, 122, .15); border: 1px solid var(--tacno); border-radius: 12px; padding: 14px; }
+  .poslano b { display: block; font-size: 1.2rem; margin-top: 4px; word-break: break-word; }
+  .veliko { font-size: 2.4rem; font-weight: 800; margin: 6px 0; }
+  .rezultat { font-size: 3rem; text-align: center; margin: 8px 0; }
+  .odg { font-size: 1.5rem; font-weight: 800; color: var(--zlatna-svijetla); margin: 6px 0 16px; }
+  .ponuda-dzoker { margin-top: 16px; border: 2px dashed var(--zlatna); border-radius: 12px; padding: 14px; }
+  .upozorenje { color: var(--zlatna-svijetla); font-size: .85rem; margin-top: 12px; }
+  form { display: grid; gap: 12px; }
+
+  /* Moj broj */
+  .mb-cilj-k { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 12px; }
+  .mb-cilj-k small { font-family: var(--sl-font); letter-spacing: .15em; color: var(--siva); font-size: .8rem; }
+  .mb-cilj { font-family: var(--sl-font); min-width: 170px; padding: 4px 18px; border-radius: 12px; background: var(--sl-zlato); border: 3px solid #f7e2a4; box-shadow: 0 4px 0 #6e5010, 0 0 24px rgba(240,201,94,.3); text-align: center; font-size: 3.4rem; font-weight: 800; color: #1a1300; line-height: 1.1; }
+  .mb-brojevi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .mb-brojevi button { font-size: 1.7rem; height: 56px; font-weight: 800; }
+  .mb-brojevi button:nth-child(n+5) { grid-column: span 2; }
+  .mb-op { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .mb-op button { font-family: var(--sl-font); font-size: 1.4rem; font-weight: 800; height: 46px; padding: 0; background: var(--zelena); color: var(--zlatna-svijetla); border: 2px solid var(--zlatna-svijetla); border-radius: 10px; }
+  .mb-op button[data-x] { color: var(--krem); border-color: rgba(245,239,224,.35); }
+  .mb-izraz { font-family: var(--sl-font); min-height: 1.5em; font-size: 1.5rem; font-weight: 700; word-break: break-word; }
+  .mb-vr { display: flex; justify-content: space-between; color: var(--siva); font-size: .95rem; }
+  .mb-vr b { color: var(--zlatna-svijetla); font-size: 1.2rem; }
+  .mb .sl-ekran { margin-bottom: 12px; }
+  /* Spojnice */
+  .sp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; margin-bottom: 8px; }
+  .sp > div { display: grid; gap: 8px; align-content: start; }
+  .sp button { min-height: 52px; font-size: 1.02rem; flex-direction: column; }
+  .sp small { display: block; font-size: .75rem; font-weight: 700; opacity: .95; margin-top: 2px; }
+  .parovi-rj { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; font-size: .95rem; }
+  /* Asocijacije */
+  .as2 { display: grid; gap: 6px; }
+  .as2-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  .as2-g .sl-p { min-height: 40px; font-size: 1rem; word-break: break-word; }
+  .as2-g .rj { min-height: 44px; font-size: 1.05rem; letter-spacing: .03em; }
+  .as2-k { display: flex; justify-content: center; margin: 2px 0; }
+  .as2-k .sl-p { min-width: 62%; min-height: 50px; font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; }
+  .as-forma { display: flex; gap: 8px; margin-top: 10px; }
+  .as-forma input { padding: 12px; font-size: 1.05rem; }
+  .as-forma button { font-family: var(--sl-font); padding: 10px 16px; font-weight: 800; }
+  .as-cilj { font-size: .85rem; color: var(--siva); margin-top: 8px; }
+  .as-cilj b { color: var(--zlatna-svijetla); }
+  /* Sef */
+  .sef { display: grid; gap: 6px; margin: 6px 0 12px; padding: 10px 6px; border-radius: 16px; background: var(--zelena-tamna); border: 2px solid var(--zelena-svijetla); justify-items: center; }
+  .sef-red { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 12px; }
+  .sef-red.aktivan { background: rgba(240,201,94,.14); outline: 2px solid var(--zlatna-svijetla); }
+  .sef-s { display: flex; gap: 6px; }
+  .sef-s span, .sef-slot { width: 50px; height: 50px; border-radius: 10px; display: grid; place-items: center; font-size: 32px; padding: 0; }
+  .sef-s .prazno { background: #0f2c1e; border: 2px solid #24463a; }
+  .sef-slot { background: var(--zelena); border: 2px dashed var(--zlatna-svijetla); }
+  .sef-slot-pun { width: 50px; height: 50px; font-size: 32px; }
+  .sef-l { display: grid; grid-template-columns: repeat(2, 16px); gap: 5px; }
+  .sef-l i { width: 16px; height: 16px; border-radius: 50%; background: var(--zelena-tamna); border: 2px solid #24463a; box-sizing: border-box; }
+  .sef-l i.z { background: #34c759; border-color: #ffffff55; box-shadow: 0 0 8px #34c759; }
+  .sef-l i.y { background: #ffd60a; border-color: #ffffff55; box-shadow: 0 0 8px #ffd60a; }
+  .sef-l em { color: var(--zlatna); font-style: normal; }
+  .sef-paleta { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .sef-paleta button { height: 52px; font-size: 30px; }
+  .sef-sifra { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
+  .sef-sifra span { width: 56px; height: 56px; font-size: 38px; }
+  .as-rj { background: var(--tacno); color: #062; font-weight: 800; text-align: center; border-radius: 8px; padding: 8px 4px; word-break: break-word; }
+  .as-lock { background: rgba(224,96,79,.2); border: 1px solid var(--crvena); border-radius: 10px; padding: 10px; margin-bottom: 10px; text-align: center; font-weight: 700; }
+  .as-info { color: var(--zlatna-svijetla); text-align: center; margin-bottom: 8px; font-weight: 600; }
+  .mreza-t { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; font-size: .75rem; }
+  .mreza-t > div { display: grid; gap: 3px; align-content: start; text-align: center; }
+  .mreza-t span { background: rgba(0,0,0,.3); border-radius: 6px; padding: 4px 2px; }
+  .mreza-t b { color: var(--zlatna-svijetla); font-size: .85rem; }
+  .mreza-t small { color: var(--siva); word-break: break-word; }
+  .pravila-tekst h3 { color: var(--zlatna); font-size: 1rem; margin: 14px 0 4px; }
+  .pravila-tekst ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .92rem; line-height: 1.4; }
+  #pivoOkvir { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; border: 0; background: #0b2318; }
+  .rang { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 4px; }
+  .rang li { display: flex; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.25); }
+  .rang li.ja { outline: 2px solid var(--zlatna); }
+  .rang .i { flex: 1; font-weight: 700; }
+
+</style>
+</head>
+<body>
+<main>
+  <section class="heroj">
+    <img class="krigla" src="logo-krigla.png" alt="">
+    <img class="logo-t" src="logo-kelt.png" alt="Kelt Pub">
+    <div class="kviz">KVIZ</div>
+    <div class="vece">VEČE</div>
+    <p class="slogan"><b class="zlatno">Kviz kakav do sad niste igrali.</b> Ekipa za stolom, pivo pred vama, <b>telefon u ruci</b>. Pitanja, igre iz Slagalice i točenje piva za <b class="zlatno">turu na račun kuće</b>.</p>
+    <p class="datum-kviza">📅 Subota, 26. decembar · 20h · Kelt Pub</p>
+    <div class="dugmad"><a class="d-zlato" href="#probaj">🎮 Probaj igre</a><a class="d-obod" href="#pravila-sekcija">📜 Pravila i bodovi</a></div>
+  </section>
+
+  <section id="kako">
+    <h2 class="nas">Kako izgleda <span>veče</span></h2>
+    <p class="uvod">Bez papira, bez olovki, bez instaliranja aplikacija. Treba vam samo jedan telefon s internetom i dobra ekipa.</p>
+    <div class="koraci">
+      <div class="korak"><div class="ik">👥</div><div><b>Skupi ekipu</b><p>Društvo za jedan sto, jedno ime ekipe i jedan telefon — on je vaša tabla za cijelo veče.</p></div></div>
+      <div class="korak"><div class="ik">📱</div><div><b>Skeniraj kod sa TV-a i prijavi se</b><p>Kad kviz krene, kod je na velikom ekranu u pubu. Upišete ime ekipe i to je to — ekran telefona se sam neće gasiti.</p></div></div>
+      <div class="korak"><div class="ik">⏱️</div><div><b>Odgovaraj brže od drugih</b><p>Pitanje stigne na telefon i na TV, imate 30 sekundi. Kucate odgovor — sitne greške u kucanju se priznaju. Prve tri ekipe koje tačno odgovore dobijaju bonus za brzinu.</p></div></div>
+      <div class="korak"><div class="ik">🏆</div><div><b>Gledaj poredak uživo</b><p>Bodovi se računaju sami i stižu na TV poslije svake runde. Na kraju — pobjednik večeri i slava za stolom.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="nas">10 rundi, <span>jedno veče</span></h2>
+    <p class="uvod">Svako kviz veče ima novi set pitanja. Ovako ide jedna večer:</p>
+    <ol class="runde">
+      <li><i>1</i><div>Oblast pitanja<small>10 pitanja iz jedne teme</small></div></li>
+      <li><i>2</i><div>Oblast pitanja</div></li>
+      <li class="igre"><i>3</i><div><b>Igre iz Slagalice</b><small>Moj broj · Spojnice · Sef · Asocijacija</small></div></li>
+      <li><i>4</i><div>Oblast pitanja</div></li>
+      <li class="igre"><i>5</i><div><b>🍺 Natoči pivo za ekipu</b><small>Najbolje natočeno pivo = tura na račun kuće</small></div></li>
+      <li><i>6</i><div>Oblast pitanja</div></li>
+      <li><i>7</i><div>Oblast pitanja</div></li>
+      <li class="igre"><i>8</i><div><b>Igre iz Slagalice</b><small>Drugi set — revanš</small></div></li>
+      <li><i>9</i><div>Runda veza<small>Devet odgovora krije jednu vezu — ko je prvi vidi?</small></div></li>
+      <li><i>10</i><div>Finale<small>Svako pitanje 4 boda — tu se okreću poreci</small></div></li>
+    </ol>
+  </section>
+
+  <section id="probaj">
+    <h2 class="nas">Probaj <span>odmah</span></h2>
+    <p class="uvod">Ovo je prava aplikacija u probnom režimu — igraš sam, na svom telefonu, sa pitanjima iz probnog kviza. Na kviz veče sve izgleda isto, samo što se takmičiš s ostalim ekipama.</p>
+    <div class="tabovi" id="tabovi" role="tablist"></div>
+    <div class="telefon"><div class="vrh"><div class="marka"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div><span class="znacka" id="znacka">Proba</span></div>
+      <div id="igra"></div></div>
+  </section>
+
+  <section id="pravila-sekcija">
+    <h2 class="nas">Kako se priznaju <span>odgovori</span></h2>
+    <p class="uvod">Odgovor kucate na telefonu. Ne morate pisati savršeno — aplikacija gleda <b>šta ste mislili</b>, a ne kako ste otkucali. Primjer za pitanje „Koji metal je tečan na sobnoj temperaturi?“ (tačno: <b>Živa</b>):</p>
+    <ul class="primjeri">
+      <li class="da"><span>✅</span><div><b>ŽIVA</b> ili <b>živa</b><small>velika i mala slova — svejedno</small></div></li>
+      <li class="da"><span>✅</span><div><b>ziva</b><small>bez kvačica (č, ć, ž, š, đ) — priznaje se</small></div></li>
+      <li class="da"><span>✅</span><div><b>Жива</b><small>ćirilica — priznaje se</small></div></li>
+      <li class="da"><span>✅</span><div><b>Zivaa</b>, <b>Ulan Batr</b><small>sitna greška u kucanju — priznaje se</small></div></li>
+      <li class="da"><span>✅</span><div><b>u Astani</b>, <b>tri</b> umjesto 3<small>padeži i brojevi slovima — priznaju se</small></div></li>
+      <li class="ne"><span>❌</span><div><b>živa ili olovo</b><small>dva odgovora odjednom — ne priznaje se, izaberite jedan</small></div></li>
+      <li class="ne"><span>❌</span><div><b>prazno</b> ili poslije isteka vremena<small>odgovor mora stići za 30 sekundi</small></div></li>
+    </ul>
+    <p class="sivo mali">Odgovor se šalje <b>samo jednom</b> — dobro pogledajte prije nego pritisnete „Pošalji“. Ako je odgovor nejasan, voditelj ga može ručno priznati.</p>
+  </section>
+
+  <section>
+    <h2 class="nas">Kako se <span>boduje</span></h2>
+    <p class="uvod">Ne morate ništa računati — aplikacija sama sabira bodove, a poredak se vidi na TV-u poslije svake runde.</p>
+    <div class="bod-mreza">
+      <div class="bod"><b>2</b><span>boda za svaki tačan odgovor</span></div>
+      <div class="bod"><b>1</b><span>bod kad pitanje traži dvije stvari, a vi pogodite jednu</span></div>
+      <div class="bod"><b>4</b><span>boda nosi svako pitanje u finalu i zadnje pitanje runde veze</span></div>
+      <div class="bod"><b>0</b><span>za netačan odgovor — ništa se ne oduzima</span></div>
+      <div class="bod" style="grid-column:1/-1"><b>⚡ +1,5 · +1 · +0,5</b><span>bonus za brzinu: dobijaju ga prve tri ekipe koje tačno odgovore, po vremenu slanja odgovora (ne važi u rundi veza i finalu)</span></div>
+    </div>
+
+    <div class="istaknuto" style="margin-top:12px"><b>🃏 Džoker — duplirajte rundu</b><br><span class="sivo">Svaka ekipa ima <b>jedan</b> džoker za cijelo veče. Kad voditelj najavi rundu, a vi mislite da vam ta tema leži — pritisnete „Igraj džoker“ i bodovi iz te runde se <b>dupliraju</b> (bonus za brzinu ostaje isti). Mora se odlučiti prije prvog pitanja runde. Ne važi u finalu i na točenju piva.</span></div>
+
+    <h3 class="podnas">Bodovi u igrama iz Slagalice</h3>
+    <p class="sivo mali" style="margin-top:0">U igrama se nagrađuje i <b>brzina</b>: od ekipa koje urade tačno, najbrža dobija <b>+3</b>, druga <b>+2</b>, treća <b>+1</b> bod.</p>
+    <div class="igre-bod">
+      <div><b>🔢 Moj broj</b><p>Tačan traženi broj — <b>4 boda</b>. Ako ga niko ne pogodi, ekipa koja je bila <b>najbliža</b> dobija <b>2 boda</b>.</p></div>
+      <div><b>🔗 Spojnice</b><p>Svaki tačno spojen par — <b>1 bod</b> (8 parova = do 8 bodova). Svaki pojam ima <b>jedan pokušaj</b>: zeleno je tačno, crveno nije.</p></div>
+      <div><b>🧩 Asocijacija</b><p>Riješena kolona — <b>2 boda</b> (1 ako ste otvorili 3 ili 4 polja te kolone). Konačno rješenje — <b>4 boda</b> ako ste otvorili do 6 polja, <b>3</b> do 10, inače <b>2</b>, plus <b>2 boda za svaku kolonu koju niste riješili</b>. Bonus za brzinu: svaka kolona prvi +2, drugi +1, treći +½, a konačno prvi +3, drugi +2, treći +1. Pogrešan odgovor zaključa tablu na 5 sekundi.</p></div>
+      <div><b>🔐 Otključaj sef</b><p>Otključate u 1.–3. pokušaju — <b>6 bodova</b>, u 4. ili 5. — <b>4</b>, u šestom — <b>2</b>. Zeleni krug: simbol na pravom mjestu, žuti: simbol postoji, ali je na drugom mjestu.</p></div>
+      <div><b>🍺 Natoči pivo</b><p>Ne donosi bodove u kvizu, ali najbolje natočeno pivo donosi <b>turu za cijeli sto na račun kuće</b>. Toči se samo jednom.</p></div>
+    </div>
+
+    <div class="istaknuto" style="margin-top:12px"><b>⚖️ Isti broj bodova na kraju?</b><br><span class="sivo">Pobjeđuje ekipa koja je bolja u <b>finalu</b>. Ako su i tu jednake — ona koja je <b>bolje natočila pivo</b>. Ako je i to isto, dijele mjesto.</span></div>
+
+    <h3 class="podnas">Tri pravila fer igre</h3>
+    <ol class="fer">
+      <li><b>Jedan telefon po ekipi</b>, od prvog do zadnjeg pitanja. Kad kviz krene, nove prijave se zatvaraju.</li>
+      <li><b>Ne izlazite iz aplikacije</b> dok traje pitanje (bez guglanja) — voditelj vidi ko je izašao.</li>
+      <li><b>Odgovor se šalje jednom</b> — nema ispravljanja poslije slanja.</li>
+    </ol>
+    <details class="sva" style="margin-top:12px"><summary>📜 Zvanična pravila (isto što piše u aplikaciji)</summary><div id="pravila"></div></details>
+  </section>
+
+  <section>
+    <h2 class="nas">Česta <span>pitanja</span></h2>
+    <dl class="pitanja-cesta">
+      <dt>Treba li instalirati aplikaciju?</dt><dd>Ne. Kviz radi u pregledaču telefona — skenirate kod sa TV-a i igrate.</dd>
+      <dt>Koliko telefona po ekipi?</dt><dd>Jedan. Na njemu igrate od prvog do posljednjeg pitanja, ne mijenjajte ga usred kviza. Jedan telefon po ekipi, jedan telefon na stolu — ostali u džep. Na pitanje „gdje si?“ odgovor se šalje samo jednom — razmislite dobro. 😉</dd>
+      <dt>Šta ako pogrešno otkucamo odgovor?</dt><dd>Sitne greške u kucanju, kvačice (č/c) i ćirilica se priznaju. Odgovor se šalje samo jednom, zato provjerite prije slanja.</dd>
+      <dt>Smije li se guglati?</dt><dd>Ne — tokom pitanja ne izlazite iz aplikacije. Voditelj vidi ko je izašao.</dd>
+      <dt>Šta ako imamo isti broj bodova?</dt><dd>Odlučuje finale, pa bolje natočeno pivo. Ako je i to isto — dijelite mjesto.</dd>
+    </dl>
+  </section>
+
+  <section class="poziv">
+    <div class="big">Skupi<br><span class="zlatno">ekipu!</span></div>
+    <p style="margin:14px 0 0;font-weight:700">Ovakav kviz još niste igrali — dođite!</p><p class="sivo" style="margin:6px 0 0">Kelt Pub · Foča</p>
+    <p style="margin:12px 0 0;font-family:var(--sl-font);font-size:1.6rem;font-weight:800;color:var(--zlatna-svijetla)">Subota, 26. decembar · 20h</p>
+    <div class="znak">Prijave ekipa na šanku</div>
+  </section>
+  <footer>Kelt Pub kviz · probni režim ne čuva nikakve podatke</footer>
+</main>
+
+<script type="module">
+import { esc, ocijeni, izracunaj, SLOVA, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, sefPovratno, PAUZA_ASOC, pravilaHtml } from './kviz-zajednicko.js';
+import { RUNDE } from './pitanja.js'; // Kviz 1 je probni — njegova pitanja smiju biti javna
+
+document.getElementById('pravila').innerHTML = pravilaHtml();
+const $ = (id) => document.getElementById(id);
+const $i = $('igra');
+const igre1 = RUNDE.find((R) => R.naziv === 'Igre 1').pitanja;
+const igra = (tip) => igre1.find((q) => q.tip === tip);
+const PITANJA = [RUNDE[0].pitanja[0], RUNDE[0].pitanja[2], RUNDE[0].pitanja[1], RUNDE[1].pitanja[0], RUNDE[3].pitanja[0]];
+
+const TABOVI = [
+  ['pitanje', '❓ Pitanje'], ['mojbroj', '🔢 Moj broj'], ['spojnice', '🔗 Spojnice'],
+  ['asocijacija', '🧩 Asocijacija'], ['sef', '🔐 Sef'], ['pivo', '🍺 Natoči pivo']
+];
+let akt = 'pitanje';
+$('tabovi').innerHTML = TABOVI.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join('');
+$('tabovi').querySelectorAll('button').forEach((b) => { b.onclick = () => otvori(b.dataset.tab); });
+function otvori(k) {
+  akt = k;
+  $('tabovi').querySelectorAll('button').forEach((b) => b.classList.toggle('akt', b.dataset.tab === k));
+  clearInterval(sat);
+  ({ pitanje: pokreniPitanje, mojbroj: pokreniMojBroj, spojnice: pokreniSpojnice, asocijacija: pokreniAsoc, sef: pokreniSef, pivo: pokreniPivo })[k]();
+}
+const ponovo = (fn, tekst = 'Igraj ponovo') => { const b = document.createElement('button'); b.className = 'puno ponovo sporedno'; b.type = 'button'; b.textContent = tekst; b.onclick = fn; $i.append(b); };
+
+// ---------- Pitanje (30 s) ----------
+let sat = null, pIdx = 0;
+function pokreniPitanje() {
+  const q = PITANJA[pIdx % PITANJA.length];
+  $('znacka').textContent = `Pitanje ${pIdx % PITANJA.length + 1}/${PITANJA.length}`;
+  const kraj = Date.now() + 30000;
+  $i.innerHTML = `<div class="info"><span class="sivo mali">Imate 30 sekundi</span><span class="sekunde" id="sek">30</span></div>
+    <div class="traka-vremena" id="traka"><div></div></div>
+    <div class="pitanje-tekst">${esc(q.p)}</div>
+    <form id="f"><input type="text" id="u" maxlength="60" placeholder="Vaš odgovor" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button class="puno" style="margin-top:10px">Pošalji odgovor</button></form>
+    <p class="sivo mali">Šalje se samo jednom — provjerite prije slanja.</p>`;
+  const zavrsi = (tekst) => {
+    clearInterval(sat);
+    const b = tekst ? ocijeni(tekst, q) : 0;
+    $i.innerHTML = `<div class="pitanje-tekst">${esc(q.p)}</div>
+      <div class="rez ${b ? 'dobro' : 'lose'}">${b === 1 ? '✅ Tačno! +2 boda (najbrži dobijaju i bonus za brzinu)' : b ? '✳️ Djelimično tačno: +1 bod' : tekst ? '❌ Netačno' : '⏰ Isteklo vrijeme'}
+      ${tekst ? `<br><span class="sivo">Vaš odgovor: ${esc(tekst)}</span>` : ''}<b class="v">Tačan odgovor: ${esc(q.o)}</b>
+      ${q.objasnjenje ? `<span class="sivo mali">${esc(q.objasnjenje)}</span>` : ''}</div>`;
+    ponovo(() => { pIdx++; pokreniPitanje(); }, 'Sljedeće pitanje →');
+  };
+  $('f').onsubmit = (e) => { e.preventDefault(); const t = $('u').value.trim(); if (t) zavrsi(t); };
+  sat = setInterval(() => {
+    const ost = Math.max(0, kraj - Date.now());
+    if (!$('sek')) return clearInterval(sat);
+    $('sek').textContent = Math.ceil(ost / 1000);
+    $('traka').firstElementChild.style.width = (ost / 300) + '%';
+    $('traka').classList.toggle('malo', ost < 10000);
+    if (!ost) zavrsi('');
+  }, 200);
+}
+
+// ---------- Moj broj ----------
+let mb = null;
+function pokreniMojBroj() {
+  const Q = igra('mojbroj');
+  $('znacka').textContent = 'Igre · Moj broj';
+  mb = { tok: [] };
+  const crtaj = () => {
+    const izraz = mb.tok.map((t) => t.b != null ? Q.brojevi[t.b] : t.o).join(' ');
+    const r = izracunaj(izraz, Q.brojevi);
+    const isk = new Set(mb.tok.filter((t) => t.b != null).map((t) => t.b));
+    const zadnjiBroj = mb.tok.length && mb.tok[mb.tok.length - 1].b != null;
+    $i.innerHTML = `<p class="opis-igre">Od ponuđenih brojeva i računskih znakova složite traženi broj (svaki broj najviše jednom). Tačan broj: 4 boda, a najbrži dobijaju bonus.</p>
+      <div class="mb sl"><div class="mb-cilj-k"><small>TRAŽENI BROJ</small><div class="mb-cilj">${Q.cilj}</div></div>
+      <div class="mb-brojevi">${Q.brojevi.map((n, i) => `<button class="sl-p ${isk.has(i) ? 'iskor' : ''}" data-b="${i}" ${isk.has(i) || zadnjiBroj ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+      <div class="mb-op">${['+', '-', '×', '÷', '(', ')'].map((o) => `<button data-o="${o}">${o === '-' ? '−' : o}</button>`).join('')}<button data-x="n" aria-label="Obriši zadnje">⌫</button><button data-x="c" aria-label="Obriši sve">C</button></div>
+      <div class="sl-ekran"><div class="mb-izraz">${esc(izraz) || '<span class="sivo">Složite izraz…</span>'}</div><div class="mb-vr"><span>${!izraz ? 'Izraz' : r.ok ? 'Izraz je ispravan' : 'Izraz nije završen'}</span></div></div>
+      <button class="puno" id="mbS" ${r.ok ? '' : 'disabled'}>Pošalji</button></div>`;
+    $i.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => { mb.tok.push({ b: +b.dataset.b }); crtaj(); }; });
+    $i.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { mb.tok.push({ o: b.dataset.o }); crtaj(); }; });
+    $i.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { if (b.dataset.x === 'n') mb.tok.pop(); else mb.tok = []; crtaj(); }; });
+    $('mbS').onclick = () => {
+      const raz = Math.abs(r.v - Q.cilj);
+      $i.innerHTML = `<div class="mb sl"><div class="mb-cilj-k"><small>TRAŽENI BROJ</small><div class="mb-cilj">${Q.cilj}</div></div></div>
+        <div class="rez ${raz === 0 ? 'dobro' : 'lose'}">${raz === 0 ? '🎯 Pogođeno! 4 boda' : `Vaš rezultat: <b>${r.v}</b> — ${raz} od cilja. Ako niko ne pogodi, najbliži dobija 2 boda.`}
+        <br><span class="sivo">Vaš izraz: ${esc(izraz)}</span><b class="v">Jedno rješenje: ${esc(Q.rjesenje)}</b></div>`;
+      ponovo(pokreniMojBroj);
+    };
+  };
+  crtaj();
+}
+
+// ---------- Spojnice ----------
+function pokreniSpojnice() {
+  const Q = igra('spojnice');
+  $('znacka').textContent = 'Igre · Spojnice';
+  const lijevo = Q.parovi.map((p) => p[0]);
+  const desno = [...Q.parovi.map((p) => p[1])].sort((a, b) => a.localeCompare(b));
+  const st = { sel: null, pok: {} }; // pok[i] = { d, ok }
+  const crtaj = () => {
+    const zauzeto = new Set(Object.values(st.pok).filter((x) => x.ok).map((x) => x.d));
+    const tacnih = Object.values(st.pok).filter((x) => x.ok).length, pokusano = Object.keys(st.pok).length;
+    $i.innerHTML = `<p class="opis-igre"><b>${esc(Q.naslov)}.</b> Dodirnite pojam lijevo, pa njegov par desno. Jedan pokušaj po pojmu — 1 bod po tačnom paru.</p>
+      <div class="sp sl"><div>${lijevo.map((l, i) => { const p = st.pok[i]; return `<button class="sp-l sl-p ${p ? (p.ok ? 'ok' : 'ne') : ''} ${st.sel === i ? 'sel' : ''}" data-l="${i}" ${p ? 'disabled' : ''}>${esc(l)}${p ? `<small>${p.ok ? '✓' : '✗'} ${esc(p.d)}</small>` : ''}</button>`; }).join('')}</div>
+      <div>${desno.map((d) => `<button class="sp-d sl-p ${zauzeto.has(d) ? 'ok' : ''}" data-d="${esc(d)}" ${zauzeto.has(d) || st.sel == null ? 'disabled' : ''}>${esc(d)}</button>`).join('')}</div></div>
+      <p class="centar"><b class="zlatno">${tacnih}</b> tačnih · pokušano ${pokusano}/${lijevo.length}</p>`;
+    $i.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { st.sel = +b.dataset.l; crtaj(); }; });
+    $i.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => {
+      const i = st.sel; if (i == null) return;
+      st.pok[i] = { d: b.dataset.d, ok: Q.parovi[i][1] === b.dataset.d }; st.sel = null; crtaj();
+      if (Object.keys(st.pok).length === lijevo.length) {
+        const r = document.createElement('div'); r.className = 'rez ' + (tacnih === lijevo.length ? 'dobro' : 'lose');
+        const t = Object.values(st.pok).filter((x) => x.ok).length;
+        r.innerHTML = `${t === lijevo.length ? '🎉 Sve tačno!' : 'Gotovo!'} <b class="v">${t} od ${lijevo.length} = ${t} ${t === 1 ? 'bod' : t > 1 && t < 5 ? 'boda' : 'bodova'}</b>
+          <span class="sivo mali">Na kviz veče oni koji spoje sve tačno dobijaju i bonus za brzinu.</span>`;
+        $i.append(r); ponovo(pokreniSpojnice);
+      }
+    }; });
+  };
+  crtaj();
+}
+
+// ---------- Asocijacija ----------
+function pokreniAsoc() {
+  const Q = igra('asocijacija');
+  $('znacka').textContent = 'Igre · Asocijacija';
+  const st = { otv: new Set(), rij: {}, cilj: 'konacno', kazna: 0, poruka: '' };
+  const kraj = () => !!st.rij.konacno;
+  const crtaj = () => {
+    const lock = Date.now() < st.kazna;
+    const polje = (k, r) => {
+      const kp = `${k}-${r}`;
+      if (st.otv.has(kp) || st.rij[`k${k}`] || kraj()) return `<span class="sl-p ${st.rij[`k${k}`] ? 'ok' : 'otv'}">${esc(Q.kolone[k].polja[r])}</span>`;
+      return `<button class="sl-p as-p" data-p="${kp}" ${lock ? 'disabled' : ''}>${SLOVA[k]}${r + 1}</button>`;
+    };
+    const rj = (k) => st.rij[`k${k}`] ? `<span class="sl-p rj ok">${esc(Q.kolone[k].rjesenje)}</span>`
+      : kraj() ? `<span class="sl-p rj otv">${esc(Q.kolone[k].rjesenje)}</span>`
+      : `<button class="sl-p rj ${st.cilj === `k${k}` ? 'sel' : 'upit'}" data-cilj="k${k}" ${lock ? 'disabled' : ''}>${SLOVA[k]} ?</button>`;
+    const imeCilja = st.cilj === 'konacno' ? 'konačno rješenje' : `kolona ${SLOVA[+st.cilj.slice(1)]}`;
+    $i.innerHTML = `<p class="opis-igre">Otvarajte polja i pogađajte rješenja kolona, pa konačno rješenje. Što manje otvorenih polja — više bodova. Pogrešan odgovor zaključa tablu na ${PAUZA_ASOC / 1000} s.</p>
+      ${st.poruka}
+      <div class="as2 sl"><div class="as2-g">${[0, 1, 2, 3].map((r) => polje(0, r) + polje(1, r)).join('')}${rj(0)}${rj(1)}</div>
+      <div class="as2-k">${kraj() ? `<span class="sl-p ok">${esc(Q.konacno)}</span>` : `<button class="sl-p zlato ${st.cilj === 'konacno' ? '' : 'upit'}" data-cilj="konacno" ${lock ? 'disabled' : ''}>Konačno ?</button>`}</div>
+      <div class="as2-g">${rj(2)}${rj(3)}${[3, 2, 1, 0].map((r) => polje(2, r) + polje(3, r)).join('')}</div></div>
+      ${kraj() ? '' : `<div class="as-cilj">Upisujete: <b>${imeCilja}</b></div><form class="as-forma" id="af"><input type="text" id="au" maxlength="60" placeholder="${st.cilj === 'konacno' ? 'Konačno rješenje' : SLOVA[+st.cilj.slice(1)] + ' = ?'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${lock ? 'disabled' : ''}><button ${lock ? 'disabled' : ''}>POŠALJI</button></form>`}`;
+    $i.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { st.otv.add(b.dataset.p); st.poruka = ''; crtaj(); }; });
+    $i.querySelectorAll('[data-cilj]').forEach((b) => { b.onclick = () => { st.cilj = b.dataset.cilj; crtaj(); const u = $('au'); if (u) u.focus(); }; });
+    if ($('af')) $('af').onsubmit = (e) => {
+      e.preventDefault();
+      const t = $('au').value.trim(); if (!t) return;
+      const ok = st.cilj === 'konacno' ? ocijeni(t, { prihvati: Q.prihvatiKonacno, o: Q.konacno }) === 1
+        : ocijeni(t, { prihvati: Q.kolone[+st.cilj.slice(1)].prihvati, o: Q.kolone[+st.cilj.slice(1)].rjesenje }) === 1;
+      if (ok) {
+        st.rij[st.cilj] = true;
+        if (st.cilj === 'konacno') {
+          const nerij = [0, 1, 2, 3].filter((k) => !st.rij[`k${k}`]).length, n = st.otv.size;
+          const kol = [0, 1, 2, 3].filter((k) => st.rij[`k${k}`]).reduce((s, k) => s + ([0, 1, 2, 3].filter((r) => st.otv.has(`${k}-${r}`)).length <= 2 ? 2 : 1), 0);
+          const b = kol + (n <= 6 ? 4 : n <= 10 ? 3 : 2) + nerij * 2;
+          st.poruka = `<div class="rez dobro">🏆 Konačno rješenje: <b class="v">${esc(Q.konacno)}</b>Otvorili ste ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'polje' : 'polja'} — ${String(b).replace('.', ',')} bodova (bez bonusa za brzinu). Neriješene kolone donose po 2 boda.</div>`;
+        } else { st.cilj = 'konacno'; st.poruka = '<div class="rez dobro">✅ Tačno! Kolona je otvorena.</div>'; }
+      } else {
+        st.kazna = Date.now() + PAUZA_ASOC;
+        st.poruka = `<div class="rez lose">❌ Pogrešno — tabla je zaključana ${PAUZA_ASOC / 1000} s.</div>`;
+        setTimeout(() => { if (akt === 'asocijacija') crtaj(); }, PAUZA_ASOC + 50);
+      }
+      crtaj();
+      if (kraj()) ponovo(pokreniAsoc);
+    };
+  };
+  crtaj();
+}
+
+// ---------- Sef ----------
+function pokreniSef() {
+  const Q = igra('sef');
+  $('znacka').textContent = 'Igre · Otključaj sef';
+  const st = { redovi: [], unos: [] };
+  const crtaj = () => {
+    const otkljucan = st.redovi.some((r) => r.f.n === 4), gotovo = otkljucan || st.redovi.length >= SEF_POKUSAJA;
+    const lamp = (f) => `<div class="sef-l">${'<i class="z"></i>'.repeat(f.n)}${'<i class="y"></i>'.repeat(f.s)}${'<i></i>'.repeat(4 - f.n - f.s)}</div>`;
+    const redovi = [];
+    for (let r = 0; r < SEF_POKUSAJA; r++) {
+      const red = st.redovi[r];
+      if (red) redovi.push(`<div class="sef-red"><div class="sef-s">${red.k.map((x) => `<span class="sl-simb">${SIMBOLI[x]}</span>`).join('')}</div>${lamp(red.f)}</div>`);
+      else if (r === st.redovi.length && !gotovo) redovi.push(`<div class="sef-red aktivan"><div class="sef-s">${[0, 1, 2, 3].map((j) => st.unos[j] != null ? `<button class="sl-simb sef-slot-pun" data-slot="${j}" aria-label="Ukloni ${SIMBOLI_IME[st.unos[j]]}">${SIMBOLI[st.unos[j]]}</button>` : `<button class="sef-slot" data-slot="${j}" aria-label="Prazno mjesto ${j + 1}"></button>`).join('')}</div><div class="sef-l"><i></i><i></i><i></i><i></i></div></div>`);
+      else redovi.push(`<div class="sef-red"><div class="sef-s"><span class="prazno"></span><span class="prazno"></span><span class="prazno"></span><span class="prazno"></span></div><div class="sef-l"><i></i><i></i><i></i><i></i></div></div>`);
+    }
+    $i.innerHTML = `<p class="opis-igre">Pogodite šifru od 4 simbola (mogu se ponavljati). 🟢 simbol na pravom mjestu · 🟡 simbol postoji, ali na drugom mjestu. Imate ${SEF_POKUSAJA} pokušaja.</p>
+      <div class="sef">${redovi.join('')}</div>
+      ${gotovo ? `<div class="rez ${otkljucan ? 'dobro' : 'lose'}">${otkljucan ? `🔓 Sef otključan u ${st.redovi.length}. pokušaju! <b class="v">${st.redovi.length <= 3 ? '6 bodova' : st.redovi.length <= 5 ? '4 boda' : '2 boda'}</b>` : '🔒 Sef je ostao zaključan.'}
+        <div class="sef-sifra" style="justify-content:flex-start;margin:8px 0 0">${Q.sifra.map((i) => `<span class="sl-simb">${SIMBOLI[i]}</span>`).join('')}</div></div>`
+      : `<div class="sef-paleta">${SIMBOLI.map((x, i) => `<button class="sl-simb" data-s="${i}" aria-label="${SIMBOLI_IME[i]}">${x}</button>`).join('')}</div>
+        <button class="puno" id="sp" ${st.unos.filter((x) => x != null).length === 4 ? '' : 'disabled'}>Probaj šifru</button>`}`;
+    $i.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { const j = [0, 1, 2, 3].find((x) => st.unos[x] == null); if (j != null) { st.unos[j] = +b.dataset.s; crtaj(); } }; });
+    $i.querySelectorAll('[data-slot]').forEach((b) => { b.onclick = () => { st.unos[+b.dataset.slot] = null; crtaj(); }; });
+    if ($('sp')) $('sp').onclick = () => { const k = st.unos.slice(0, 4); st.redovi.push({ k, f: sefPovratno(k, Q.sifra) }); st.unos = []; crtaj(); };
+    if (gotovo) ponovo(pokreniSef);
+  };
+  crtaj();
+}
+
+// ---------- Natoči pivo ----------
+function pokreniPivo() {
+  $('znacka').textContent = 'Natoči pivo';
+  $i.innerHTML = `<p class="opis-igre">Držite slavinu: pivo do zlatne linije, pjena do ruba čaše. Na kviz veče svaka ekipa toči samo jednom — najbolje natočeno pivo dobija <b>turu na račun kuće</b>. Ovdje vježbajte koliko hoćete!</p>
+    <iframe class="pivo-okvir" src="natoci-pivo.html" title="Natoči pivo — vježba"></iframe>`;
+}
+
+otvori('pitanje');
+</script>
+</body>
+</html>

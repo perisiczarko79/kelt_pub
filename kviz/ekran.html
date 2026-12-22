@@ -112,8 +112,8 @@
 </script>
 <script type="module">
 document.body.setAttribute('data-ok', '1');
-import { pokreniPromo, zaustaviPromo } from './promo.js';
-import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA } from './kviz-zajednicko.js';
+import { pokreniPromo, zaustaviPromo, pokreniPauzu } from './promo.js';
+import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA, iskoci, pratiIzlaske } from './kviz-zajednicko.js';
 
 demoTraka();
 
@@ -160,6 +160,12 @@ db.slusaj(P.aktivna(), (g) => {
   odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.skrivene(g), (v) => { skrivene = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.poredak(g), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); crtaj(); }));
+  // ekipa izašla iz aplikacije tokom pitanja → kratko iskoči na TV-u
+  const noviIzlazak = pratiIzlaske();
+  odjave.push(db.slusaj(P.izlasci(g), (v) => noviIzlazak(v, (eid) => {
+    const e = ekipe[eid]; if (!e || skrivene[eid]) return;
+    iskoci(`👀 Ekipa <b>${esc(e.ime)}</b> je izašla iz aplikacije!<br><span style="font-weight:600;font-size:.7em">Telefon na sto — voditelj sve vidi 😉</span>`, { trajanje: 8000, velicina: '1.9em' });
+  })));
 });
 
 let pracen = null, asocZ = {}, asocR = {}, asocP = {};
@@ -203,6 +209,8 @@ function crtaj() {
   document.getElementById('vrhDesno').textContent = igraId ? `${brojEkipa()} ekipa` : '';
   // dok voditelj ne pokrene igru, TV vrti promotivnu animaciju
   if (!igraId || !stanje) { pokreniPromo(); return postavi(''); }
+  // pauza poslije runde: reklama + odbrojavanje i šale u traci
+  if (stanje.faza === 'poredak' && stanje.pauzaDo) { pokreniPauzu(stanje.pauzaDo, () => db.sad()); return postavi(''); }
   zaustaviPromo();
   const s = stanje;
   switch (s.faza) {
@@ -222,7 +230,7 @@ function crtaj() {
         <div class="podnaslov">${s.dzokerDozvoljen ? '🃏 Sad je trenutak da igrate džoker na telefonu' : 'Džoker ne važi u ovoj rundi'}</div>`);
     case 'pitanje': {
       const n = Object.keys(odgovoriTek).length;
-      const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${s.bodovi > 1 && !s.tip ? ` · ${s.bodovi} boda` : ''}</span>
+      const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${s.bodovi > 2 && !s.tip ? ` · ${s.bodovi} boda` : ''}${s.bonusBrzine ? ' · ⚡ bonus za brzinu' : ''}</span>
         <span class="sat" id="sat"></span></div>`;
       const traka = '<div class="traka-vremena" id="traka"><div></div></div>';
       let tijelo;
@@ -252,20 +260,21 @@ function crtaj() {
       const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span></div>`;
       if (s.tip === 'sef') return postavi(meta + `<div class="igra-naslov">Šifra sefa</div>
         <div class="sef-sifra-tv">${(s.sifra || []).map((i) => `<span class="sl-simb">${SIMBOLI[i]}</span>`).join('')}</div>
-        <div class="podnaslov">${s.prvi ? `Prvi otključao: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Otključalo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
-      if (s.tip === 'asocijacija') return postavi(meta + mrezaTV(null, s.kolone, s.odgovor) + `<div class="podnaslov centar">${s.prvi ? `Prvi: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Konačno pogodilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
+        <div class="podnaslov">${s.prvi ? `Prvi otključao: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Otključalo: <b class="zlatno">${s.tacnih}</b> ekipa</div>${brziTV(s)}`);
+      if (s.tip === 'asocijacija') return postavi(meta + mrezaTV(null, s.kolone, s.odgovor) + `<div class="podnaslov centar">${s.prvi ? `Prvi: <b class="zlatno">${esc(s.prvi)}</b> · ` : ''}Konačno pogodilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>${brziTV(s, 'Najbrži do konačnog')}`);
       if (s.tip === 'pivo') return postavi(`<div class="pobjednik"><div class="trofej">🍺</div>
         <div class="podnaslov">Tura na račun kuće ide ekipi</div>
         <div class="naslov zlatno">${s.prvi ? esc(s.prvi) : '—'}</div>
         <ol class="poredak" style="max-width:40em;margin:1em auto 0">${(s.rang || []).map((x, i) => `<li><span class="m">${i + 1}.</span><span class="i">${esc(x.ime)}</span>
           <span class="bar"><div style="width:${x.ocjena}%"></div></span><span class="b">${x.ocjena}%</span></li>`).join('')}</ol></div>`);
       if (s.tip === 'spojnice') return postavi(meta + `<div class="pitanje" style="font-size:1.8em;margin:.1em 0 .4em">${esc(s.tekst)}</div>
-        <div class="sp-t rj">${(s.parovi || []).map(([l, d]) => `<span class="sl-p ok">${esc(l)} <b>${esc(d)}</b></span>`).join('')}</div>`);
+        <div class="sp-t rj">${(s.parovi || []).map(([l, d]) => `<span class="sl-p ok">${esc(l)} <b>${esc(d)}</b></span>`).join('')}</div>${brziTV(s, 'Najbrži sa svim parovima')}`);
       if (s.tip === 'mojbroj') return postavi(meta + `<div class="igra-naslov">Moj broj</div><div class="odgovor">${esc(s.odgovor)}</div>
-        <div class="podnaslov">Bodove osvojilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
+        <div class="podnaslov">Bodove osvojilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>${brziTV(s, 'Najbrži tačni')}`);
       return postavi(meta + `<div class="pitanje" style="font-size:2.2em">${esc(s.tekst)}</div>
         <div class="odgovor">${esc(s.odgovor)}</div>${s.objasnjenje ? `<div class="objasnjenje">ℹ️ ${esc(s.objasnjenje)}</div>` : ''}
-        <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>`);
+        <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>
+        ${brziTV(s)}`);
     }
     case 'poredak': {
       const max = Math.max(1, ...poredak.map((x) => x.bodovi));
@@ -286,6 +295,12 @@ function crtaj() {
         <div class="podnaslov" style="margin-top:1em">Hvala svima — vidimo se na sljedećem kvizu!</div></div>`);
     }
   }
+}
+
+// red „⚡ Najbrži“ (bonus za brzinu) — pitanja iz oblasti i igre
+function brziTV(s, naslov = 'Najbrži') {
+  if (!(s.brzi || []).length) return '';
+  return `<div class="podnaslov" style="color:var(--krem)">⚡ ${naslov}: ${s.brzi.map((x) => `<b class="zlatno">${esc(x.ime)}</b> +${fmt(x.bonus)} <span class="sivo">(${Number(x.sek).toFixed(2).replace('.', ',')} s)</span>`).join(' · ')}</div>`;
 }
 
 // Natoči pivo: ko je natočio i koliko (najbolji prvi)
@@ -356,7 +371,7 @@ function sat() {
   const el = document.getElementById('sat');
   if (el) { el.textContent = fmtSek(sek); el.classList.toggle('malo', sek <= 5); }
   const t = document.getElementById('traka');
-  if (t) { t.firstElementChild.style.width = (100 * ost / ((stanje.trajanje || 30) * 1000)) + '%'; t.classList.toggle('malo', sek <= 5); }
+  if (t) { t.firstElementChild.style.width = Math.min(100, 100 * ost / (stanje.pocetak ? stanje.kraj - stanje.pocetak : (stanje.trajanje || 30) * 1000)) + '%'; t.classList.toggle('malo', sek <= 5); }
 }
 
 function nacrtajQR() {
