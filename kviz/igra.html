@@ -138,15 +138,6 @@ const ls = DEMO ? {
 
 demoTraka();
 const db = await baza();
-// ----- traka „nema veze“: odgovori čekaju dok se veza ne vrati -----
-let naVezi = true;
-if (!DEMO) db.slusaj('.info/connected', (v) => {
-  naVezi = v !== false;
-  let t = document.getElementById('nemaVeze');
-  if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor će se poslati kad se veza vrati'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:10px;font-size:.9rem'; document.body.append(t); }
-  if (naVezi && t) t.remove();
-  zadnjiPrikaz = ''; prikazi();
-});
 document.getElementById('btnPravila').onclick = () => {
   document.getElementById('pravilaTekst').innerHTML = pravilaHtml();
   document.getElementById('pravilaSloj').classList.remove('skriveno');
@@ -160,6 +151,17 @@ let odjave = [], odjavePitanja = [];
 let tajmer = null, zadnjiPrikaz = '';
 
 const odjaviSve = (niz) => { niz.forEach((f) => { try { f(); } catch (e) {} }); niz.length = 0; };
+
+// traka „nema veze“ — poslije deklaracija, jer slušač može javiti odmah (prije je bacao ReferenceError za zadnjiPrikaz)
+let naVezi = true;
+if (!DEMO) db.slusaj('.info/connected', (v) => {
+  naVezi = v !== false;
+  let t = document.getElementById('nemaVeze');
+  if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor će se poslati kad se veza vrati'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:10px;font-size:.9rem'; document.body.append(t); }
+  if (naVezi && t) t.remove();
+  // prikaz tek kad se cijela stranica učita (prikazi koristi varijable deklarisane niže)
+  setTimeout(() => { zadnjiPrikaz = ''; prikazi(); }, 0);
+});
 
 db.slusaj(P.aktivna(), (g) => {
   if (g === igraId) return;
