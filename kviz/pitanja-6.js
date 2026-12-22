@@ -75,10 +75,10 @@ export const RUNDE = [
       {"p": "U kom pojasu vegetacije se najčešće nalazi permafrost — tlo koje je stalno zamrznuto?", "o": "Tundra", "prihvati": ["tundra", "tundri", "tundre"], "objasnjenje": "Permafrost ima i u tajgi, ali je najrašireniji u tundri."},
       {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi pola boda)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]]},
       {"p": "Kmerski jezik se govori u više država, ali je službeni samo u jednoj. U kojoj?", "o": "Kambodža", "prihvati": ["kambodža", "kambodza", "cambodia", "kampučija"]},
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
+      {"p": "Koji grad Evropske unije ima najviše stanovnika u granicama samog grada?", "o": "Berlin", "prihvati": ["berlin"], "objasnjenje": "Oko 3,8 miliona; Pariz je veći samo kad se računa cijelo šire gradsko područje."},
+      {"p": "Koja država ima najdužu kopnenu granicu na svijetu, preko 22.000 km?", "o": "Kina", "prihvati": ["kina", "china", "narodna republika kina"], "objasnjenje": "Graniči sa 14 država — kao i Rusija."},
+      {"p": "Sa kojom državom Švajcarska ima najdužu granicu?", "o": "Italija", "prihvati": ["italija", "italijom", "italy"], "objasnjenje": "Oko 740 km, dobrim dijelom kroz Alpe."},
+      {"p": "Koji je najstariji grad u Francuskoj, koji su oko 600. godine p.n.e. osnovali Grci?", "o": "Marsej", "prihvati": ["marsej", "marseille", "marselj", "masalija"], "objasnjenje": "Grci su ga zvali Masalija."},
       { p: '', o: '' },
     ]
   },
@@ -161,7 +161,7 @@ export const RUNDE = [
     bezDzokera: true,
     pitanja: [
       {"p": "Svi znaju gdje se prave Mercedes, Audi i Folksvagen. A u kom gradu se pravio istočnonjemački Vartburg?", "o": "Ajzenah (Eisenach)", "prihvati": ["ajzenah", "eisenach", "ajzenach", "ajsenah"], "bodovi": 2, "objasnjenje": "Auto je dobio ime po dvorcu Vartburg iznad Ajzenaha."},
-      { p: '', o: '', bodovi: 2 },
+      {"p": "U kojoj evropskoj državi je pivo bilo zabranjeno od 1915. sve do 1989. godine?", "o": "Island", "prihvati": ["island", "iceland"], "bodovi": 2, "objasnjenje": "Zabrana je ukinuta 1. marta 1989 — Islanđani taj dan i danas slave kao Dan piva."},
       { p: '', o: '', bodovi: 2 },
       { p: '', o: '', bodovi: 2 },
       { p: '', o: '', bodovi: 2 }
@@ -174,4 +174,7 @@ export const RUNDE = [
 // { p: 'Koji od ponuđenih gradova NIJE glavni grad?', ponudjeni: ['Kito', 'Karakas', 'Medeljin', 'Bogota'], o: 'Medeljin' }
 // { p: 'S kojim sastavom je Doris Dragović snimila album „Tigrica“ prije solo karijere?', ponudjeni: ['Magazin', 'Novi fosili', 'More', 'Stijene'], o: 'More' }
 // { p: 'Kako se zove električna gitara koju je Brajan Mej napravio s ocem i svirao je u Kvinu?', ponudjeni: ['Lucille', 'Red Special', 'Frankenstrat', 'Black Beauty'], o: 'Red Special' }
+// { p: 'Pisac O. Henri skovao je izraz „banana republika“ prema boravku u kojoj državi?', ponudjeni: ['Ekvadoru', 'Hondurasu', 'Liberiji', 'Boliviji'], o: 'Hondurasu' }
+// { p: 'U kojoj od ovih država arapski NIJE službeni jezik?', ponudjeni: ['Iran', 'Irak', 'Egipat', 'Sirija'], o: 'Iran' }
+// { p: 'Iz koje kuhinje je jelo baati?', ponudjeni: ['Korejske', 'Indijske', 'Japanske', 'Kineske'], o: 'Indijske' }  (možda preteško)
 // { p: 'Čime se bavio Antoan Lavoazje?', ponudjeni: ['Biologijom', 'Matematikom', 'Fizikom', 'Hemijom'], o: 'Hemijom' }
