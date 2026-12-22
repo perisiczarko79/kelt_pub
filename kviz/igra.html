@@ -58,32 +58,35 @@
   .parovi-rj { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; font-size: .95rem; }
   /* Asocijacije */
   .as2 { display: grid; gap: 6px; }
-  .as2-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
-  .as2-g .sl-p { min-height: 40px; font-size: 1rem; word-break: break-word; }
+  .as2-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  .as2-g .sl-p { min-height: 44px; font-size: 1rem; word-break: break-word; }
   .as2-g .rj { min-height: 44px; font-size: 1.05rem; letter-spacing: .03em; }
   .as2-k { display: flex; justify-content: center; margin: 2px 0; }
   .as2-k .sl-p { min-width: 62%; min-height: 50px; font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; }
   .as-forma { display: flex; gap: 8px; margin-top: 10px; }
+  input.prazan-unos { border-color: var(--crvena) !important; box-shadow: 0 0 0 3px rgba(224,96,79,.35); }
   .as-forma input { padding: 12px; font-size: max(16px, 1.05rem); }
   .as-forma button { font-family: var(--sl-font); padding: 10px 16px; font-weight: 800; }
   .as-cilj { font-size: .85rem; color: var(--siva); margin-top: 8px; }
   .as-cilj b { color: var(--zlatna-svijetla); }
   /* Sef */
   .sef { display: grid; gap: 6px; margin: 6px 0 12px; padding: 10px 6px; border-radius: 16px; background: var(--zelena-tamna); border: 2px solid var(--zelena-svijetla); justify-items: center; }
-  .sef-red { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 12px; }
+  /* polja prate širinu ekrana: na 360 px i šire 50 px kao prije, na uskim/uvećanim ekranima manja, da tabla ne izlazi desno */
+  .sef { --sef-p: clamp(22px, calc((100vw - 154px) / 4), 50px); }
+  .sef-red { display: flex; align-items: center; gap: clamp(6px, calc((100vw - 290px) / 4), 12px); padding: 4px clamp(4px, calc((100vw - 300px) / 8), 8px); border-radius: 12px; }
   .sef-red.aktivan { background: rgba(240,201,94,.14); outline: 2px solid var(--zlatna-svijetla); }
   .sef-s { display: flex; gap: 6px; }
-  .sef-s span, .sef-slot { width: 50px; height: 50px; border-radius: 10px; display: grid; place-items: center; font-size: 32px; padding: 0; }
+  .sef-s span, .sef-slot { width: var(--sef-p); height: var(--sef-p); border-radius: 10px; display: grid; place-items: center; font-size: calc(var(--sef-p) * .64); padding: 0; }
   .sef-s .prazno { background: #0f2c1e; border: 2px solid #24463a; }
   .sef-slot { background: var(--zelena); border: 2px dashed var(--zlatna-svijetla); }
-  .sef-slot-pun { width: 50px; height: 50px; font-size: 32px; }
+  .sef-slot-pun { width: var(--sef-p); height: var(--sef-p); font-size: calc(var(--sef-p) * .64); }
   .sef-l { display: grid; grid-template-columns: repeat(2, 16px); gap: 5px; }
   .sef-l i { width: 16px; height: 16px; border-radius: 50%; background: var(--zelena-tamna); border: 2px solid #24463a; box-sizing: border-box; }
   .sef-l i.z { background: #34c759; border-color: #ffffff55; box-shadow: 0 0 8px #34c759; }
   .sef-l i.y { background: #ffd60a; border-color: #ffffff55; box-shadow: 0 0 8px #ffd60a; }
   .sef-l em { color: var(--zlatna); font-style: normal; }
   .sef-paleta { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-  .sef-paleta button { height: 52px; font-size: 30px; }
+  .sef-paleta button { height: 52px; font-size: min(30px, 8vw); padding: 0; }
   .sef-sifra { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
   .sef-sifra span { width: 56px; height: 56px; font-size: 38px; }
   .as-rj { background: var(--tacno); color: #062; font-weight: 800; text-align: center; border-radius: 8px; padding: 8px 4px; word-break: break-word; }
@@ -108,7 +111,7 @@
   <header>
     <div class="marka"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div>
     <div class="desno"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
-      <button id="btnPravila" type="button" style="padding:6px 10px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
+      <button id="btnPravila" type="button" style="min-height:44px;padding:8px 14px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
   </header>
   <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))">
     <div style="position:sticky;top:calc(-16px - env(safe-area-inset-top));z-index:1;max-width:520px;margin:calc(-16px - env(safe-area-inset-top)) auto 10px;padding:calc(12px + env(safe-area-inset-top)) 0 8px;background:rgba(6,18,12,.97)">
@@ -134,7 +137,7 @@
 </script>
 <script type="module">
 document.body.setAttribute('data-ok', '1');
-import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml } from './kviz-zajednicko.js';
+import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
 budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
 // U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
@@ -172,6 +175,29 @@ window.addEventListener('popstate', () => {
   obavijest('Ostanite u igri 🙂 Za izlazak zatvorite karticu pregledača.');
 });
 const $s = document.getElementById('sadrzaj');
+
+// prazan odgovor: ne šalje se, ali gost vidi zašto (crveni okvir, fokus, kratka poruka u polju)
+function prazanUnos(inp) {
+  if (!inp) return;
+  const stari = inp.dataset.ph || inp.placeholder; inp.dataset.ph = stari;
+  inp.value = ''; inp.placeholder = 'Upišite odgovor pa pošaljite'; inp.classList.add('prazan-unos'); inp.focus();
+  setTimeout(() => { inp.classList.remove('prazan-unos'); inp.placeholder = stari; }, 1800);
+}
+
+// tastatura: kad se otvori, pomjeri stranicu toliko da se vidi i dugme za slanje (iPhone SE, krupna slova),
+// ali tako da polje za upis ostane vidljivo; visualViewport zna stvarnu visinu iznad tastature (i na iPhoneu)
+function pokaziDugme() {
+  const inp = document.activeElement;
+  if (!inp || inp.tagName !== 'INPUT' || !inp.form) return;
+  const b = inp.form.querySelector('button'); if (!b) return;
+  const vv = window.visualViewport;
+  const vrh = vv ? vv.offsetTop : 0, dno = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  const rb = b.getBoundingClientRect(), ri = inp.getBoundingClientRect();
+  const treba = Math.min(rb.bottom + 10 - dno, ri.top - vrh - 8);
+  if (treba > 2) window.scrollBy(0, treba);
+}
+document.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT') { setTimeout(pokaziDugme, 120); setTimeout(pokaziDugme, 450); } });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(pokaziDugme, 60));
 
 let igraId = null, ekipaId = null, ekipe = {}, stanje = null, poredak = [];
 let mojDzoker = null, mojOdgovor = null, mojaOcjena = null;
@@ -346,7 +372,7 @@ function prikazi() {
         <p>Prijavljeno ekipa: <b>${brojEkipa}</b></p>
         <p class="sivo">Kviz počinje uskoro. Držite ovu stranicu otvorenom.</p>
         <p class="sivo mali">Igrate s ovog telefona od početka do kraja — ne mijenjajte telefon ni pregledač.</p>
-        <p class="upozorenje">Tokom pitanja ne izlazite iz ove stranice — voditelj vidi ko je izašao.</p>`);
+        <p class="upozorenje">Tokom pitanja ne izlazite iz ove stranice i ne zaključavajte telefon — voditelj vidi ko je izašao.</p>`);
 
     case 'najava': {
       let dz = '';
@@ -487,7 +513,7 @@ function prikaziTekst(glava) {
   f.onsubmit = async (e) => {
     e.preventDefault();
     const t = document.getElementById('unos').value.trim();
-    if (!t) return;
+    if (!t) return prazanUnos(document.getElementById('unos'));
     f.querySelector('button').disabled = true;
     try { await posalji({ tekst: t, vrijeme: db.sad() }); }
     catch (err) { obavijest('Odgovor nije primljen (vrijeme je možda isteklo).'); f.querySelector('button').disabled = false; }
@@ -628,7 +654,7 @@ function prikaziAsocijaciju(glava, ostalo) {
       e.preventDefault();
       if (zakljucano()) return;
       const inp = f.querySelector('input'); const t = inp.value.trim();
-      if (!t) return;
+      if (!t) return prazanUnos(inp);
       inp.value = ''; tabla.cekam = f.dataset.k; zadnjiPrikaz = ''; prikazi();
       try { await db.postavi(`${P.pokusaji(igraId)}/${s.kljuc}/${ekipaId}/${noviId(6)}`, { dio: f.dataset.k, tekst: t, vrijeme: db.sad() }); }
       catch (err) { tabla.cekam = null; obavijest('Nije primljeno (vrijeme je možda isteklo).'); }
@@ -740,7 +766,9 @@ function prikaziPrijavu() {
     if (stanje && stanje.faza !== 'cekanje') { zadnjiPrikaz = ''; return prikazi(); }
     const ime = document.getElementById('imeEkipe').value.trim().replace(/\s+/g, ' ');
     if (ime.length < 2) return obavijest('Upišite ime ekipe (bar 2 slova).');
-    const zauzeto = Object.values(ekipe).some((x) => x.ime.toLowerCase() === ime.toLowerCase());
+    // „Кафанска Екипа“ = „kafanska ekipa“, „Čvarci“ = „Cvarci“ (na TV-u se čitaju isto); prazno poslije normalizacije (npr. samo emoji) poredi doslovno
+    const isto = (a, b) => { const na = normalizuj(a), nb = normalizuj(b); return na && nb ? na === nb : a.toLowerCase() === b.toLowerCase(); };
+    const zauzeto = Object.values(ekipe).some((x) => isto(x.ime, ime));
     if (zauzeto) return obavijest('To ime je zauzeto — izaberite drugo.');
     const id = noviId();
     const btn = e.target.querySelector('button'); btn.disabled = true;
