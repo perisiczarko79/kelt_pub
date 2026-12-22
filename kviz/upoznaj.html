@@ -54,12 +54,6 @@
   .runde li.igre { background: linear-gradient(90deg, rgba(217,169,59,.22), rgba(0,0,0,.2)); }
   .runde li small { display: block; color: var(--siva); }
   /* probaj */
-  .izbor { display: grid; gap: 8px; margin: 8px 0; }
-  .izbor button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; font: inherit; font-size: 1.05rem; font-weight: 700; color: var(--krem); background: rgba(0,0,0,.3); border: 2px solid rgba(217,169,59,.5); border-radius: 12px; text-align: left; }
-  .izbor .s { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--zlatna); color: var(--zelena-tamna); font-weight: 900; flex: none; }
-  .izbor button:disabled { opacity: .45; }
-  .izbor button.ok { opacity: 1; background: rgba(76,194,122,.25); border-color: var(--tacno); } .izbor button.ok .s { background: var(--tacno); }
-  .izbor button.los { opacity: 1; background: rgba(224,96,79,.22); border-color: var(--crvena); } .izbor button.los .s { background: var(--crvena); color: #fff; }
   .tabovi { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
   .tabovi button { flex: none; padding: 9px 14px; border-radius: 99px; background: rgba(0,0,0,.3); color: var(--krem); border: 1px solid rgba(217,169,59,.35); font-weight: 700; font-size: .92rem; }
   .tabovi button.akt { background: var(--zlatna); color: var(--zelena-tamna); border-color: var(--zlatna); }
@@ -252,8 +246,7 @@
       <div class="bod"><b>2</b><span>boda za svaki tačan odgovor</span></div>
       <div class="bod"><b>1</b><span>bod kad pitanje traži dvije stvari, a vi pogodite jednu</span></div>
       <div class="bod"><b>4</b><span>boda nosi svako pitanje u finalu i zadnje pitanje runde veze</span></div>
-      <div class="bod"><b>0</b><span>za netačan odgovor — ništa se ne oduzima (osim u rundi „Plus ili minus“)</span></div>
-      <div class="bod" style="grid-column:1/-1"><b>➕➖ +2 / −2</b><span>runda „Plus ili minus“: ponuđena 4 odgovora — tačno +2, netačno −2, bez odgovora 0. Džoker duplira i plus i minus.</span></div>
+      <div class="bod"><b>0</b><span>za netačan odgovor — ništa se ne oduzima</span></div>
       <div class="bod" style="grid-column:1/-1"><b>⚡ +1,5 · +1 · +0,5</b><span>bonus za brzinu: dobijaju ga prve tri ekipe koje tačno odgovore, po vremenu slanja odgovora (ne važi u rundi veza i finalu)</span></div>
     </div>
 
@@ -313,7 +306,7 @@ const PITANJA = [RUNDE[0].pitanja[0], RUNDE[0].pitanja[2], RUNDE[0].pitanja[1], 
 
 const TABOVI = [
   ['pitanje', '❓ Pitanje'], ['mojbroj', '🔢 Moj broj'], ['spojnice', '🔗 Spojnice'],
-  ['plusminus', '➕➖ Plus ili minus'], ['asocijacija', '🧩 Asocijacija'], ['sef', '🔐 Sef'], ['pivo', '🍺 Natoči pivo']
+  ['asocijacija', '🧩 Asocijacija'], ['sef', '🔐 Sef'], ['pivo', '🍺 Natoči pivo']
 ];
 let akt = 'pitanje';
 $('tabovi').innerHTML = TABOVI.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join('');
@@ -322,7 +315,7 @@ function otvori(k) {
   akt = k;
   $('tabovi').querySelectorAll('button').forEach((b) => b.classList.toggle('akt', b.dataset.tab === k));
   clearInterval(sat);
-  ({ pitanje: pokreniPitanje, plusminus: pokreniPlusMinus, mojbroj: pokreniMojBroj, spojnice: pokreniSpojnice, asocijacija: pokreniAsoc, sef: pokreniSef, pivo: pokreniPivo })[k]();
+  ({ pitanje: pokreniPitanje, mojbroj: pokreniMojBroj, spojnice: pokreniSpojnice, asocijacija: pokreniAsoc, sef: pokreniSef, pivo: pokreniPivo })[k]();
 }
 const ponovo = (fn, tekst = 'Igraj ponovo') => { const b = document.createElement('button'); b.className = 'puno ponovo sporedno'; b.type = 'button'; b.textContent = tekst; b.onclick = fn; $i.append(b); };
 
@@ -348,45 +341,6 @@ function pokreniPitanje() {
     ponovo(() => { pIdx++; pokreniPitanje(); }, 'Sljedeće pitanje →');
   };
   $('f').onsubmit = (e) => { e.preventDefault(); const t = $('u').value.trim(); if (t) zavrsi(t); };
-  sat = setInterval(() => {
-    const ost = Math.max(0, kraj - Date.now());
-    if (!$('sek')) return clearInterval(sat);
-    $('sek').textContent = Math.ceil(ost / 1000);
-    $('traka').firstElementChild.style.width = (ost / 300) + '%';
-    $('traka').classList.toggle('malo', ost < 10000);
-    if (!ost) zavrsi('');
-  }, 200);
-}
-
-// ---------- Plus ili minus (ponuđeni odgovori) ----------
-const PM = [
-  { p: 'Koji je hemijski simbol za zlato?', ponudjeni: ['Ag', 'Au', 'Zn', 'Fe'], o: 'Au', objasnjenje: 'Od latinskog aurum.' },
-  { p: 'Koliko srca ima hobotnica?', ponudjeni: ['1', '2', '3', '8'], o: '3' },
-  { p: 'Koja planeta je najbliža Suncu?', ponudjeni: ['Venera', 'Merkur', 'Mars', 'Zemlja'], o: 'Merkur' },
-  { p: 'Koliko igrača jedne ekipe je na terenu u fudbalu?', ponudjeni: ['9', '10', '11', '12'], o: '11' }
-];
-let pmIdx = 0;
-function pokreniPlusMinus() {
-  const q = PM[pmIdx % PM.length];
-  $('znacka').textContent = `Plus ili minus ${pmIdx % PM.length + 1}/${PM.length}`;
-  const kraj = Date.now() + 30000;
-  $i.innerHTML = `<p class="opis-igre">Ponuđena su 4 odgovora — tapnite jedan. <b>Tačno +2</b>, <b>netačno −2</b>, bez odgovora 0. Ako niste sigurni, bolje preskočite!</p>
-    <div class="info"><span class="sivo mali">Imate 30 sekundi</span><span class="sekunde" id="sek">30</span></div>
-    <div class="traka-vremena" id="traka"><div></div></div>
-    <div class="pitanje-tekst">${esc(q.p)}</div>
-    <div class="izbor">${q.ponudjeni.map((p, i) => `<button type="button" data-i="${i}"><span class="s">${SLOVA[i]}</span><span>${esc(p)}</span></button>`).join('')}</div>
-    <p class="sivo mali">Tap šalje odgovor odmah — nema mijenjanja.</p>`;
-  const zavrsi = (izbor) => {
-    clearInterval(sat);
-    const ok = izbor === q.o;
-    $i.innerHTML = `<div class="pitanje-tekst">${esc(q.p)}</div>
-      <div class="izbor">${q.ponudjeni.map((p, i) => `<button type="button" disabled class="${p === q.o ? 'ok' : p === izbor ? 'los' : ''}"><span class="s">${SLOVA[i]}</span><span>${esc(p)}</span></button>`).join('')}</div>
-      <div class="rez ${ok ? 'dobro' : 'lose'}">${!izbor ? '⏰ Bez odgovora: 0 bodova' : ok ? '✅ Tačno! +2 boda (najbrži dobijaju i bonus za brzinu)' : '❌ Netačno: −2 boda'}
-      ${izbor ? `<br><span class="sivo">Vaš odgovor: ${esc(izbor)}</span>` : ''}<b class="v">Tačan odgovor: ${esc(q.o)}</b>
-      ${q.objasnjenje ? `<span class="sivo mali">${esc(q.objasnjenje)}</span><br>` : ''}<span class="sivo mali">Sa džokerom se duplira sve: +4 ili −4.</span></div>`;
-    ponovo(() => { pmIdx++; pokreniPlusMinus(); }, 'Sljedeće pitanje →');
-  };
-  $i.querySelectorAll('.izbor [data-i]').forEach((b) => { b.onclick = () => zavrsi(q.ponudjeni[+b.dataset.i]); });
   sat = setInterval(() => {
     const ost = Math.max(0, kraj - Date.now());
     if (!$('sek')) return clearInterval(sat);
