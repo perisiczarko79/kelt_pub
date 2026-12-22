@@ -53,14 +53,16 @@ Obično pitanje:
 
 Igre (`tip`):
 
+Bodovi u tabeli su oni koje ekipe dobiju (već ×2, vidi `MNOZILAC`). U `pitanja-N.js` se za Moj broj i dalje piše `bodovi: 2`.
+
 | Tip | Polja | Bodovanje |
 |---|---|---|
-| `mojbroj` | `cilj`, `brojevi` (6), `rjesenje` | tačno 2; najbliži 1 ako niko ne pogodi |
-| `spojnice` | `naslov`, `parovi` [[lijevo, desno]…], `bodPoParu` | 0,5 po paru |
-| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 1 (0,5 ako 3–4 otvorena polja); konačno 2 / 1,5 / 1 po otvorenim poljima; pogrešan odgovor zaključa tablu 5 s |
-| `sef` | `sifra` (4 indeksa simbola: 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda — kao u Skočku) | 1–3 pokušaja 3, 4–5 → 2, 6. → 1 |
+| `mojbroj` | `cilj`, `brojevi` (6), `rjesenje` | tačno 4; najbliži 2 ako niko ne pogodi |
+| `spojnice` | `naslov`, `parovi` [[lijevo, desno]…], `bodPoParu` | 1 po paru (`bodPoParu` 0,5 × 2) |
+| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 2 (1 ako 3–4 otvorena polja); konačno 4 / 3 / 2 po otvorenim poljima + 2 po neriješenoj koloni; pogrešan odgovor zaključa tablu 5 s |
+| `sef` | `sifra` (4 indeksa simbola: 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda — kao u Skočku) | 1–3 pokušaja 6, 4–5 → 4, 6. → 2 |
 
-U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+2 / +1 / +0,5** (kolona asocijacije +1 / +0,5 / +0,25). `trajanje` (sekunde) se može zadati po igri.
+U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+3 / +2 / +1** (kolona asocijacije +2 / +1 / +0,5). Bonus se čuva odvojeno od ocjene (`brzina/{kljuc}`), pa ga džoker ne duplira. `trajanje` (sekunde) se može zadati po igri.
 
 Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena).
 
@@ -104,7 +106,7 @@ Svako obično pitanje može imati `objasnjenje: '…'` — kratku zanimljivost k
 
 ## Pravila i izjednačenje
 Pravila su u `kviz-zajednicko.js` (`PRAVILA_KRATKO`, `pravilaHtml()`, `PRAVILA_NAJAVA`): TV ih smjenjuje dok se ekipe prijavljuju, telefon ima dugme „📜 Pravila“, a panel podsjetnik šta reći na početku.
-Isti broj bodova: prednost ima ekipa koja je bolje natočila pivo, zatim bolji rezultat u finalu (zadnja runda), inače dijele mjesto (polje `izj` u poretku).
+Isti broj bodova: prednost ima bolji rezultat u finalu (zadnja runda), zatim bolje natočeno pivo, inače dijele mjesto (polje `izj` u poretku).
 
 ## Popravke po pregledu koda (decembar 2026)
 - Ocjenjivanje: ćirilica, prijedlozi i padeži („Na Durmitoru“, „U Ženevi“), stroži uslovi za pun bod (višak riječi, više brojeva, kucanje tek od 6 slova), polje `ne: [...]` za zamke, decimale/litre u `raspon`.
@@ -112,7 +114,7 @@ Isti broj bodova: prednost ima ekipa koja je bolje natočila pivo, zatim bolji r
 - Jedan telefon po ekipi od početka do kraja: prijave se zatvaraju kad kviz počne (faza nije `cekanje`), i u aplikaciji i u `pravila-baze.json`.
 - Traka „nema interneta“ na telefonu; čuvar za stare pregledače; autokorekcija isključena.
 - Otkucaj panela (`stanje.otkucaj`): ako panel stane, telefoni i TV pokažu „Čekamo voditelja“, a vrijeme se produži.
-- Izjednačenje: finale, pa pivo, pa dijele mjesto (`mjesto` u poretku). Asocijacija: konačno donosi i neriješene kolone po 1 bod.
+- Izjednačenje: finale, pa pivo, pa dijele mjesto (`mjesto` u poretku). Asocijacija: konačno donosi i neriješene kolone po 2 boda.
 - Pivo se toči jednom: `odgovori/<k>/<e>/pocetak`; osvježavanje usred točenja = 0 %.
 - Skrivene ekipe ne utiču na bonus za brzinu; zaključana tabla važi i u panelu; džoker ne na već odigranu rundu.
 Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu.
@@ -164,3 +166,14 @@ Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne fun
 - Igre ×2: Moj broj 4 (najbliži 2), Spojnice 1 po paru, Sef 6/4/2, Asocijacija kolona 2 (1), konačno 4/3/2 + 2 po neriješenoj koloni; bonus u igrama +3/+2/+1, za kolonu +2/+1/+0,5.
 - Panel prikazuje vrijeme u desetinkama i ⚡ mjesto; TV pokazuje ko je dobio bonus (vrijeme u stotinkama), telefon u desetinkama. Isto i za igre: Moj broj (najbrži tačni), Spojnice (najbrži sa svim parovima), Sef, Asocijacija (najbrži do konačnog). U igrama je bonus već u bodovima igre.
 - `pravila-baze.json`: vrijeme koje šalje telefon (odgovori, pokušaji) mora biti između 15 s prije i 3 s poslije vremena servera — **objaviti u Firebase konzoli**.
+
+## Popravke po pregledu koda (22.12.2026)
+- Panel računa i upisuje poredak tek kad učita sve početne podatke (`POTREBNO`), pa TV ne bljesne nulama ni pogrešnim pobjednikom.
+- Panel u pozadini preko kraja pitanja: zatvaranje čeka da otkucaj prvo produži vrijeme.
+- „Ponovi pitanje“: početak svakog pokretanja se čuva u `pocetci/{kljuc}`; bonus za brzinu dobijaju samo odgovori poslije zadnjeg pokretanja.
+- Igre: u `ocjene` ide samo osnovni broj bodova, a vrijeme za bonus (`{v}`) ili gotov bonus asocijacije (`{b}`) u `brzina/{kljuc}`. Bonus za Moj broj, Spojnice i Sef računa se uživo: ručna ispravka ocjene pomjera bonus drugima. Džoker nikad ne duplira bonus.
+- `stanje.bonusi` (bonus svake ekipe za trenutno pitanje/igru) i `stanje.brzi` (prva tri) za TV i telefone.
+- Kazne asocijacije se čitaju iz baze (`kazne/`) i poslije osvježavanja panela.
+- Pravila baze: vrijeme odgovora/pokušaja/otvorenog polja mora biti poslije početka pitanja (−2 s) i najviše 3 s u budućnosti; novi čvorovi `brzina`, `pocetci`.
+- Drugi pregled (PR #32): produženje radi i kad se panel zaključa odmah po pokretanju (`ucitanOd`, `prviOtkucaj`); poništena asocijacija (ocjena 0) nema bonus; upis `brzina` ne može spriječiti upis ocjena; poređenje stanja ne zavisi od redoslijeda ključeva.
+- Poznato, nije za subotu: vrijeme za bonus šalje telefon (može se lažirati iz konzole unutar trajanja pitanja); „Ponovi“ ne skida stari bonus u asocijaciji.

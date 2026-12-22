@@ -371,7 +371,7 @@ function sat() {
   const el = document.getElementById('sat');
   if (el) { el.textContent = fmtSek(sek); el.classList.toggle('malo', sek <= 5); }
   const t = document.getElementById('traka');
-  if (t) { t.firstElementChild.style.width = (100 * ost / ((stanje.trajanje || 30) * 1000)) + '%'; t.classList.toggle('malo', sek <= 5); }
+  if (t) { t.firstElementChild.style.width = Math.min(100, 100 * ost / (stanje.pocetak ? stanje.kraj - stanje.pocetak : (stanje.trajanje || 30) * 1000)) + '%'; t.classList.toggle('malo', sek <= 5); }
 }
 
 function nacrtajQR() {
