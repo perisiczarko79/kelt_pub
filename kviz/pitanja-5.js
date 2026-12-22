@@ -71,7 +71,7 @@ export const RUNDE = [
       {"p": "Kako se zove najmanji i najzločestiji od braće Dalton?", "o": "Džo", "objasnjenje": "Braća su Džo, Vilijam, Džek i Averel; Averel je najviši i najsmušeniji.", "prihvati": ["džo", "dzo", "joe"]},
       {"p": "Kako se zove druid iz Asteriksa koji pravi čarobni napitak?", "o": "Aspiriniks (Panoramiks)", "prihvati": ["aspiriniks", "panoramiks", "getafiks", "panoramix", "getafix", "aspirinix"]},
       {"p": "Kog superheroja su glumili Erik Bana, Edvard Norton i Mark Rafalo?", "o": "Hulk", "prihvati": ["hulk", "halk"]},
-      {"p": "U kojoj državi je grad Batman, čiji je gradonačelnik 2008. prijetio tužbom zbog imena?", "o": "Turska", "objasnjenje": "Gradonačelnik je tvrdio da je film uzeo ime njegovog grada bez dozvole.", "prihvati": ["turska", "turkey"]},
+      {"p": "U kojoj državi se nalazi grad Batman, čiji je gradonačelnik prijetio tužbom autorima filma „Mračni vitez“ jer su uzeli ime njegovog grada?", "o": "Turska", "objasnjenje": "Grad je mnogo stariji od stripa; ime je dobio po rijeci Batman, pritoci Tigra.", "prihvati": ["turska", "turkey"]},
       {"p": "Koji superheroj je u svakodnevnom životu Bili Batson?", "o": "Kapetan Marvel (Šazam)", "objasnjenje": "Kad izgovori „Šazam!“, pretvara se u superheroja.", "prihvati": ["šazam", "sazam", "shazam", "kapetan marvel", "captain marvel"]},
       {"p": "Koji strip-lik je 1962. u Italiji pokrenuo „crne stripove“ (fumeti neri)?", "o": "Diabolik", "prihvati": ["diabolik", "diabolic"]},
       {"p": "Kako glasi ime doktora Hausa iz istoimene serije?", "o": "Gregori", "prihvati": ["gregori", "gregory", "greg"]},
