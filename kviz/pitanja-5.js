@@ -118,7 +118,7 @@ export const RUNDE = [
       {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
       {"p": "Koja pjesma Irvinga Berlina, u izvedbi Binga Krozbija, je najprodavaniji singl svih vremena?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
       {"p": "Koji crnogorski grad na Limu je sjedište FK Jedinstvo?", "o": "Bijelo Polje", "prihvati": ["bijelo polje", "belo polje"]},
-      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera · Beograd po bijelim zidinama · bijeli uvijek igra prvi.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
+      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
     ]
   },
   {
