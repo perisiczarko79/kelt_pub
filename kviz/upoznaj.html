@@ -22,7 +22,10 @@
 <meta name="twitter:image" content="https://kelt-pub.vercel.app/kviz/og-kviz.jpg">
 <link rel="icon" href="logo-krigla.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- font se učitava u pozadini: stranica se prikaže odmah, i na slabom internetu -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="kviz.css">
 <style>
   main { max-width: 560px; margin: 0 auto; padding: 18px 16px 60px; }

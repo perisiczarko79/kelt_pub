@@ -7,7 +7,14 @@
 <meta name="theme-color" content="#0b2318">
 <title>Kelt Pub kviz</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
+<!-- Firebase se počne skidati odmah, paralelno sa stranicom -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js" crossorigin>
+<link rel="modulepreload" href="kviz-zajednicko.js">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- font se učitava u pozadini: stranica se prikaže odmah, i na slabom internetu -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="kviz.css">
 <link rel="icon" href="ikona.png">
 <link rel="apple-touch-icon" href="ikona.png">
@@ -24,7 +31,25 @@
   /* dugo ime ekipe ili krupna slova na telefonu (Xiaomi/Huawei/Samsung) ne smiju gurnuti „Pravila“ van ekrana */
   header .ekipa b { color: var(--zlatna); display: block; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #btnPravila { flex: none; white-space: nowrap; }
-  @media (max-width: 400px) { header .marka span { display: none; } header .marka img { height: 26px; } }
+  @media (max-width: 420px) { header .marka span { display: none; } header .marka img { height: 26px; } }
+  /* prvi utisak: prijava i čekanje */
+  .dobrodoslica { text-align: center; margin-bottom: 14px; }
+  .dobrodoslica .krigla { height: 74px; display: block; margin: 0 auto 8px; filter: drop-shadow(0 4px 14px rgba(217,169,59,.35)); }
+  .dobrodoslica h2 { margin: 0 0 4px; }
+  .koraci { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; counter-reset: k; }
+  .koraci li { counter-increment: k; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; font-size: .95rem; line-height: 1.3; }
+  .koraci li::before { content: counter(k); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(217,169,59,.18); color: var(--zlatna-svijetla); font-weight: 800; }
+  .koraci li span { color: var(--siva); }
+  .cekaj-vrh { text-align: center; }
+  .cekaj-vrh .puls { font-size: 2.4rem; animation: puls 1.8s ease-in-out infinite; }
+  @keyframes puls { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.12); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .cekaj-vrh .puls { animation: none; } }
+  .ekipe-lista { margin: 14px 0; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.22); }
+  .ekipe-lista .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 132px; overflow: auto; }
+  .ekipe-lista .chips span { padding: 5px 10px; border-radius: 99px; background: rgba(245,239,224,.08); font-size: .85rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ekipe-lista .chips span.ja { background: rgba(217,169,59,.25); color: var(--zlatna-svijetla); font-weight: 700; }
+  .savjeti { display: grid; gap: 8px; margin: 0 0 12px; font-size: .9rem; line-height: 1.35; }
+  .savjeti button { all: unset; color: var(--zlatna-svijetla); text-decoration: underline; cursor: pointer; }
   .pitanje-tekst { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 14px 0 18px; }
   .info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -368,9 +393,16 @@ function prikazi() {
   const brojEkipa = Object.keys(ekipe).length;
   switch (s.faza) {
     case 'cekanje':
-      return postaviHtml(`<h2>Dobro došli, <span class="zlatno">${esc(moja.ime)}</span>!</h2>
-        <p>Prijavljeno ekipa: <b>${brojEkipa}</b></p>
-        <p class="sivo">Kviz počinje uskoro. Držite ovu stranicu otvorenom.</p>
+      return postaviHtml(`<div class="cekaj-vrh"><div class="puls">🍀</div>
+        <h2>Dobro došli, <span class="zlatno">${esc(moja.ime)}</span>!</h2>
+        <p class="sivo" style="margin:0">Prijavljeni ste. Kviz počinje uskoro — držite ovu stranicu otvorenom.</p></div>
+        <div class="ekipe-lista"><div class="sivo mali">Prijavljeno ekipa: <b style="color:var(--krem)">${brojEkipa}</b></div>
+          <div class="chips">${Object.entries(ekipe).sort((a, b) => (a[1].vrijeme || 0) - (b[1].vrijeme || 0)).map(([id, e]) => `<span class="${id === ekipaId ? 'ja' : ''}">${esc(e.ime)}</span>`).join('')}</div></div>
+        <div class="savjeti">
+          <div>📜 Dok čekate, pogledajte <button type="button" onclick="document.getElementById('btnPravila').click()">pravila i bodovanje</button>.</div>
+          <div>⚡ Prva tri tačna odgovora dobijaju bonus za brzinu.</div>
+          <div>🃏 Imate jedan džoker — duplira bodove jedne runde po izboru.</div>
+        </div>
         <p class="sivo mali">Igrate s ovog telefona od početka do kraja — ne mijenjajte telefon ni pregledač.</p>
         <p class="upozorenje">Tokom pitanja ne izlazite iz ove stranice i ne zaključavajte telefon — voditelj vidi ko je izašao.</p>`);
 
@@ -755,11 +787,17 @@ function prikaziPrijavu() {
       <p class="sivo mali">Ako je vaša ekipa već u kvizu, igrajte s telefona na kom ste se prijavili.</p>`);
   }
   if (zadnjiPrikaz.includes('id="prijava"')) return;
-  postaviHtml(`<h2>Prijava ekipe</h2>
+  postaviHtml(`<div class="dobrodoslica"><img class="krigla" src="logo-krigla.png" alt="">
+      <h2>Kviz u Kelt Pubu 🍀</h2><p class="sivo" style="margin:0">Pitanja i igre na vašem telefonu, rješenja i poredak na TV-u.</p></div>
+    <ol class="koraci">
+      <li><div><b>Upišite ime ekipe</b> <span>— jedan telefon po ekipi</span></div></li>
+      <li><div><b>Odgovarajte na telefonu</b> <span>— brzi tačni odgovori donose bonus</span></div></li>
+      <li><div><b>Pratite TV</b> <span>— pitanja, rješenja i poredak</span></div></li>
+    </ol>
     <form id="prijava" autocomplete="off">
       <input type="text" id="imeEkipe" maxlength="24" placeholder="Ime ekipe" enterkeyhint="go">
       <button class="puno" type="submit">Uđi u kviz</button>
-      <p class="sivo mali" style="margin:0">Jedan telefon po ekipi. Ime se poslije ne može mijenjati.</p>
+      <p class="sivo mali" style="margin:0">Ime se poslije ne može mijenjati.</p>
     </form>`);
   document.getElementById('prijava').onsubmit = async (e) => {
     e.preventDefault();
