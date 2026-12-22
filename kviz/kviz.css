@@ -1,5 +1,7 @@
 /* Kelt Pub kviz — Green & Gold */
+/* stranica je već tamna: browseri (Xiaomi, Huawei, Chrome „tamni režim za sajtove“) da je ne prebojavaju */
 :root {
+  color-scheme: dark;
   --zelena-tamna: #0b2318;
   --zelena: #123826;
   --zelena-svijetla: #1d5a3c;
