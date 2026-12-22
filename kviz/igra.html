@@ -208,7 +208,10 @@ document.addEventListener('visibilitychange', () => {
 function brziMoj(s) {
   const i = (s.brzi || []).findIndex((x) => x.id === ekipaId);
   if (i < 0) return '';
-  return `<br><b class="zlatno">⚡ +${fmt(s.brzi[i].bonus)} za brzinu</b> <span class="sivo mali">(${i + 1}. tačan, ${String(s.brzi[i].sek).replace('.', ',')} s)</span>`;
+  const x = s.brzi[i], sek = (Math.round(x.sek * 10) / 10).toFixed(1).replace('.', ',');
+  // u igrama je bonus već uračunat u bodove iznad, na pitanjima se dodaje
+  if (['mojbroj', 'spojnice', 'sef', 'asocijacija'].includes(s.tip)) return `<br><span class="sivo mali">od toga</span> <b class="zlatno">⚡ +${fmt(x.bonus)} za brzinu</b> <span class="sivo mali">(${i + 1}. po brzini, ${sek} s)</span>`;
+  return `<br><b class="zlatno">⚡ +${fmt(x.bonus)} za brzinu</b> <span class="sivo mali">(${i + 1}. tačan, ${sek} s)</span>`;
 }
 function zavrsio() {
   if (stanje && stanje.tip === 'asocijacija') return !!tabla.rijeseno.konacno;

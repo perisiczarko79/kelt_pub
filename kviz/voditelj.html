@@ -251,7 +251,7 @@ async function start() {
   // za TV i telefone: ko je dobio bonus za brzinu na ovom pitanju
   function brziInfo(kljuc) {
     const s = stanje, pocetak = s ? s.pocetak || (s.kraj - (s.trajanje || 30) * 1000) : 0;
-    return brziRed(kljuc).map((id, i) => ({ id, ime: ekipe[id].ime, bonus: bonusPitanja(i + 1), sek: Math.max(0, Math.round((odgovori[kljuc][id].vrijeme - pocetak) / 100) / 10) }));
+    return brziRed(kljuc).map((id, i) => ({ id, ime: ekipe[id].ime, bonus: bonusPitanja(i + 1), sek: Math.max(0, Math.round((odgovori[kljuc][id].vrijeme - pocetak) / 10) / 100) })); // stotinke (TV)
   }
   // Isti broj bodova: odlučuje bolje natočeno pivo, pa finale (zadnja runda), inače dijele mjesto.
   function pivoEkipe(id) {
@@ -508,6 +508,16 @@ async function start() {
     const m = ja.svi ? red.findIndex((x) => x.id === eid) + 1 : 0;
     return { bodovi: ja.tacni * bodPoParu(Q) + bonusBrzine(m), opis: `${ja.tacni}/${Q.parovi.length} tačnih (pokušano ${ja.pokusano})${m && m <= 3 ? ` · ${m}. po brzini (+${fmt(bonusBrzine(m))})` : ''}` };
   }
+  // Igre: prve tri ekipe koje su dobile bonus za brzinu (za TV i telefone). U Asocijaciji: redoslijed konačnog rješenja.
+  function brziIgre(Q, kljuc) {
+    const pocetak = stanje ? stanje.pocetak || (stanje.kraj - (stanje.trajanje || 30) * 1000) : 0;
+    let red = [];
+    if (Q.tip === 'mojbroj') red = Object.entries(vidljivi(odgovori[kljuc])).filter(([, o]) => { const r2 = o && o.tekst ? izracunaj(o.tekst, Q.brojevi) : {}; return r2.ok && r2.v === Q.cilj; }).map(([id, o]) => ({ id, v: o.vrijeme }));
+    if (Q.tip === 'spojnice') red = Object.keys(asoc.pokusaji).filter((id) => !skrivene[id]).map((id) => ({ id, ...stanjeSpojnica(Q, id) })).filter((x) => x.svi).map((x) => ({ id: x.id, v: x.vrijeme }));
+    if (Q.tip === 'sef' || Q.tip === 'asocijacija') { const dio = Q.tip === 'sef' ? 'sef' : 'konacno'; red = Object.entries(vidljivi(asoc.rijeseno)).filter(([, x]) => x && x[dio]).map(([id, x]) => ({ id, v: x[dio].vrijeme })); }
+    return red.filter((x) => ekipe[x.id] && typeof x.v === 'number').sort((a, b) => a.v - b.v).slice(0, 3)
+      .map((x, i) => ({ id: x.id, ime: ekipe[x.id].ime, bonus: bonusBrzine(i + 1), sek: Math.max(0, Math.round((x.v - pocetak) / 10) / 100) }));
+  }
   // Natoči pivo: poredak po procentu, pri istom procentu brži je bolji
   const rangPiva = (svi) => Object.entries(svi || {}).filter(([id, o]) => o && typeof o.ocjena === 'number' && !skrivene[id])
     .map(([id, o]) => ({ id, ime: (ekipe[id] || {}).ime || '?', ocjena: o.ocjena, vrijeme: o.vrijeme || 0 }))
@@ -541,6 +551,7 @@ async function start() {
     if (!Q.tip) { upd.odgovor = Q.o; upd.brzi = brziInfo(kljuc); }
     upd.objasnjenje = Q.objasnjenje || null; // kratko objašnjenje ispod tačnog odgovora (TV i telefoni)
     if (Q.tip === 'mojbroj') upd.odgovor = `${Q.cilj} = ${Q.rjesenje}`;
+    if (['mojbroj', 'spojnice', 'sef', 'asocijacija'].includes(Q.tip)) upd.brzi = brziIgre(Q, kljuc);
     if (Q.tip === 'pivo') {
       const rang = rangPiva(odgovori[kljuc]);
       const ima = rang[0] && rang[0].ocjena > 0;
