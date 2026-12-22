@@ -171,6 +171,7 @@ async function start() {
   document.getElementById('app').classList.remove('skriveno');
   demoTraka();
   const db = await baza();
+  const ucitanOd = db.sad(); // kad je panel otvoren — da osvježavanje panela usred pitanja ne produži vrijeme
 
   let igraId = null, stanje = null, ekipe = {}, odgovori = {}, ocjene = {}, dzokeri = {}, izlasci = {}, skrivene = {}, brzina = {}, pocetci = {};
   // poredak se računa i upisuje tek kad stignu svi početni podaci (inače TV na trenutak vidi nule ili pogrešnog pobjednika)
@@ -268,7 +269,7 @@ async function start() {
     const Q = RUNDE[r] && RUNDE[r].pitanja[q];
     if (!Q || Q.tip === 'pivo') return 0;
     if (!Q.tip) { const m = brziRed(kljuc).indexOf(id); return m >= 0 ? bonusPitanja(m + 1) : 0; }
-    if (Q.tip === 'asocijacija') return ((brzina[kljuc] || {})[id] || {}).b || 0;
+    if (Q.tip === 'asocijacija') return ((ocjene[kljuc] || {})[id] || 0) > 0 ? ((brzina[kljuc] || {})[id] || {}).b || 0 : 0; // poništena asocijacija = bez bonusa
     const m = redIgre(kljuc).indexOf(id);
     return m >= 0 ? bonusBrzine(m + 1) : 0;
   }
@@ -317,9 +318,11 @@ async function start() {
     const Qs = stanje && stanje.kljuc && RUNDE[stanje.r] && RUNDE[stanje.r].pitanja[stanje.q];
     if (stanje && stanje.faza === 'odgovor' && Qs && Qs.tip !== 'pivo') {
       const upd = brzoStanje(Qs, stanje.kljuc);
-      if (Object.keys(upd).some((k) => JSON.stringify(upd[k]) !== JSON.stringify(stanje[k] ?? (k === 'brzi' ? [] : k === 'bonusi' ? {} : null)))) db.azuriraj(P.stanje(igraId), upd);
+      if (Object.keys(upd).some((k) => isti(upd[k]) !== isti(stanje[k] ?? (k === 'brzi' ? [] : k === 'bonusi' ? {} : null)))) db.azuriraj(P.stanje(igraId), upd);
     }
   }
+  // poređenje bez obzira na redoslijed ključeva (Firebase ih vraća abecedno)
+  const isti = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((kk) => [kk, v[kk]])) : v));
   // za TV i telefone: najbrži, bonus svake ekipe i broj tačnih (pitanja: samo potpuno tačni)
   function brzoStanje(Q, kljuc) {
     const upd = { brzi: Q.tip ? brziIgre(Q, kljuc) : brziInfo(kljuc), bonusi: {} };
@@ -584,7 +587,8 @@ async function start() {
       upd[eid] = x.bodovi;
       if (Q.tip === 'mojbroj' && x.tacno && typeof o.vrijeme === 'number') brz[eid] = { v: o.vrijeme };
     }
-    if (['mojbroj', 'spojnice', 'sef', 'asocijacija'].includes(Q.tip)) await db.postavi(`${P.brzina(igraId)}/${kljuc}`, Object.keys(brz).length ? brz : null);
+    // greška ovdje (npr. stara pravila baze) ne smije spriječiti upis ocjena
+    if (['mojbroj', 'spojnice', 'sef', 'asocijacija'].includes(Q.tip)) await db.postavi(`${P.brzina(igraId)}/${kljuc}`, Object.keys(brz).length ? brz : null).catch((e) => console.error(e));
     if (Object.keys(upd).length) await db.azuriraj(`${P.ocjene(igraId)}/${kljuc}`, upd);
   }
   function prikaziOdgovor() {
@@ -626,7 +630,7 @@ async function start() {
     // između pitanja nema otkucaja: pauza se mjeri samo unutar istog pitanja
     if (!igraId || !stanje || stanje.faza !== 'pitanje') { zadnjiOtkucaj = 0; otkucajKljuc = null; return; }
     if (document.hidden) return;
-    if (otkucajKljuc !== stanje.kljuc) { otkucajKljuc = stanje.kljuc; zadnjiOtkucaj = 0; }
+    if (otkucajKljuc !== stanje.kljuc) { otkucajKljuc = stanje.kljuc; zadnjiOtkucaj = prviOtkucaj(); }
     const sad = db.sad(), pauza = zadnjiOtkucaj ? sad - zadnjiOtkucaj : 0;
     const upd = { otkucaj: sad };
     // panel je stajao (zaključan telefon, druga aplikacija) → produži vrijeme za toliko
@@ -635,6 +639,9 @@ async function start() {
     db.azuriraj(P.stanje(igraId), upd).catch(() => {});
   }, 4000);
 
+  // početak mjerenja za novo pitanje: početak pitanja, ili otvaranje panela ako je kasnije (panel zaključan odmah po pokretanju se tako računa)
+  const prviOtkucaj = () => Math.max((stanje && stanje.pocetak) || 0, ucitanOd);
+  const posljednjiOtkucaj = () => (otkucajKljuc === (stanje && stanje.kljuc) && zadnjiOtkucaj ? zadnjiOtkucaj : prviOtkucaj());
   // automatsko zatvaranje kad istekne vrijeme
   setInterval(() => {
     if (document.hidden) return;
@@ -643,7 +650,7 @@ async function start() {
       const ost = stanje.kraj - db.sad();
       const el = $('sat'); if (el) el.textContent = fmtSek(Math.max(0, Math.ceil(ost / 1000)));
       // panel je bio u pozadini preko kraja pitanja: prvo neka otkucaj produži vrijeme, pa tek onda zatvaraj
-      if (ost <= 0 && !(zadnjiOtkucaj && db.sad() - zadnjiOtkucaj > 9000)) zatvori();
+      if (ost <= 0 && !(db.sad() - posljednjiOtkucaj() > 9000)) zatvori();
       else if (stanje.tip === 'pivo' && brojE() > 0) {
         // sve ekipe natočile → zatvori 4 s poslije zadnjeg, da zadnja ekipa vidi svoj rezultat
         const o = Object.entries(odgovori[stanje.kljuc] || {}).filter(([id, x]) => !skrivene[id] && typeof x.ocjena === 'number').map(([, x]) => x.vrijeme || 0);

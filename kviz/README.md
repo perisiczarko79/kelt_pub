@@ -175,3 +175,5 @@ Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne fun
 - `stanje.bonusi` (bonus svake ekipe za trenutno pitanje/igru) i `stanje.brzi` (prva tri) za TV i telefone.
 - Kazne asocijacije se čitaju iz baze (`kazne/`) i poslije osvježavanja panela.
 - Pravila baze: vrijeme odgovora/pokušaja/otvorenog polja mora biti poslije početka pitanja (−2 s) i najviše 3 s u budućnosti; novi čvorovi `brzina`, `pocetci`.
+- Drugi pregled (PR #32): produženje radi i kad se panel zaključa odmah po pokretanju (`ucitanOd`, `prviOtkucaj`); poništena asocijacija (ocjena 0) nema bonus; upis `brzina` ne može spriječiti upis ocjena; poređenje stanja ne zavisi od redoslijeda ključeva.
+- Poznato, nije za subotu: vrijeme za bonus šalje telefon (može se lažirati iz konzole unutar trajanja pitanja); „Ponovi“ ne skida stari bonus u asocijaciji.

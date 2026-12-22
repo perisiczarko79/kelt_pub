@@ -216,7 +216,7 @@ function brziMoj(s) {
   if (!b) return '';
   const i = (s.brzi || []).findIndex((x) => x.id === ekipaId);
   const x = s.brzi && s.brzi[i];
-  const gdje = x ? ` <span class="sivo mali">(${i + 1}. ${s.tip === 'asocijacija' ? 'do konačnog' : s.tip ? 'po brzini' : 'tačan'}, ${(Math.round(x.sek * 10) / 10).toFixed(1).replace('.', ',')} s)</span>` : '';
+  const gdje = x ? ` <span class="sivo mali">(${i + 1}. ${s.tip === 'asocijacija' ? 'do konačnog' : s.tip && s.tip !== 'tekst' ? 'po brzini' : 'tačan'}, ${(Math.round(x.sek * 10) / 10).toFixed(1).replace('.', ',')} s)</span>` : '';
   return `<br><b class="zlatno">⚡ +${fmt(b)} za brzinu</b>${gdje}`;
 }
 function zavrsio() {
