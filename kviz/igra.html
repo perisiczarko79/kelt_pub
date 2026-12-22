@@ -2,6 +2,7 @@
 <html lang="sr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2318">
 <title>Kelt Pub kviz</title>
@@ -16,9 +17,14 @@
   .pauza-tel small { font-weight: 600; }
   /* iPhone: sadržaj ne smije ići pod „notch“/Dynamic Island ni pod traku za povratak na dnu */
   main { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  header .ekipa { font-size: .85rem; color: var(--siva); text-align: right; }
-  header .ekipa b { color: var(--zlatna); display: block; font-size: 1rem; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+  header .marka { flex: none; }
+  header .desno { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  header .ekipa { font-size: .85rem; color: var(--siva); text-align: right; min-width: 0; }
+  /* dugo ime ekipe ili krupna slova na telefonu (Xiaomi/Huawei/Samsung) ne smiju gurnuti „Pravila“ van ekrana */
+  header .ekipa b { color: var(--zlatna); display: block; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #btnPravila { flex: none; white-space: nowrap; }
+  @media (max-width: 400px) { header .marka span { display: none; } header .marka img { height: 26px; } }
   .pitanje-tekst { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 14px 0 18px; }
   .info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -101,7 +107,7 @@
 <main>
   <header>
     <div class="marka"><img src="logo-kelt.png" alt="Kelt Pub"><span>kviz</span></div>
-    <div style="display:flex;align-items:center;gap:10px"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
+    <div class="desno"><div class="ekipa skriveno" id="hEkipa">Ekipa<b id="hIme"></b></div>
       <button id="btnPravila" type="button" style="padding:6px 10px;font-size:.8rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)">📜 Pravila</button></div>
   </header>
   <div id="pravilaSloj" class="skriveno" style="position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.85);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))">
