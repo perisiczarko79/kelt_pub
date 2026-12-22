@@ -181,7 +181,7 @@ Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne fun
 ## Provjera veze (`veza.html`)
 https://kelt-pub.vercel.app/kviz/veza.html — otvori na telefonu za stolom ili na TV-u. Mjeri spajanje na bazu i kašnjenje (čitanje `kvizAktivna/kelt`), prekide i promet; daje 🟢/🟡/🔴. Dugme „kao 20 ekipa“ otvara 20 veza prema bazi i ~90 KB/s prometa (2× najteži dio kviza, pivo). Ništa ne upisuje u bazu.
 
-## Runda „Zaokruži“ (ponuđeni odgovori)
+## Runda „Plus ili minus“ (ponuđeni odgovori)
 - Obično pitanje (bez `tip`) s poljem `ponudjeni` (3 ili 4 odgovora); `o` mora biti jedan od ponuđenih.
 - Telefon: velika dugmad A–D, tap šalje odmah (bez mijenjanja). TV: ponuđeni odgovori u mreži 2×2; poslije rješenja tačan zeleno i uz svaki koliko ga je ekipa izabralo.
 - Bodovi: tačno +2, netačno −2, bez odgovora 0. Bonus za brzinu (+1,5/+1/+0,5) kao na pitanjima iz oblasti. Džoker duplira i plus i minus (netačno sa džokerom = −4).

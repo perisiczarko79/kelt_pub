@@ -311,7 +311,7 @@ function crtaj() {
 }
 
 // red „⚡ Najbrži“ (bonus za brzinu) — pitanja iz oblasti i igre
-// „Zaokruži“: ponuđeni odgovori; poslije rješenja tačan zeleno, uz svaki broj ekipa koje su ga izabrale
+// „Plus ili minus“: ponuđeni odgovori; poslije rješenja tačan zeleno, uz svaki broj ekipa koje su ga izabrale
 function ponudjeniTV(s, rj) {
   const r = s.raspodjela || [], uk = Math.max(1, r.reduce((a, n) => a + n, 0));
   return `<div class="ponudjeni-tv">${s.ponudjeni.map((p, i) => `<div class="po ${rj ? (p === s.odgovor ? 'ok' : 'ne') : ''}">${rj ? `<div class="bar" style="width:${Math.round((r[i] || 0) / uk * 100)}%"></div>` : ''}<span class="s">${SLOVA[i]}</span><span>${esc(p)}</span>${rj ? `<span class="n">${r[i] || 0} ${(r[i] || 0) % 10 >= 2 && (r[i] || 0) % 10 <= 4 && ((r[i] || 0) % 100 < 12 || (r[i] || 0) % 100 > 14) ? 'ekipe' : 'ekipa'}</span>` : ''}</div>`).join('')}</div>`;
