@@ -39,10 +39,10 @@ export const RUNDE = [
   {
     naziv: 'Opšte znanje',
     pitanja: [
-      { p: 'Koji je treći stepen evolucije Pokemona Čarmandera?', o: 'Čarizard', prihvati: ['carizard', 'charizard', 'čarizard'] },
       { p: 'Koje uho je sebi odsjekao Vinsent van Gog?', o: 'Lijevo', prihvati: ['lijevo', 'levo', 'lijevo uho', 'levo uvo'], ne: ['desno'] },
       { p: 'Koje povrće je glavni sastojak grčke musake?', o: 'Patlidžan', prihvati: ['patlidzan', 'plavi patlidzan', 'melancan'], ne: ['krompir'] },
-      { p: 'Kako se zove podzemni svijet u mitologiji Maja?', o: 'Šibalba', prihvati: ['sibalba', 'xibalba', 'šibalba'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -52,10 +52,26 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: 'Plus ili minus',
+    opis: 'Ponuđena su 4 odgovora — tapnite jedan. Tačno +2, netačno −2, bez odgovora 0. Džoker duplira i plus i minus.',
+    pitanja: [
+      {"p": "Život kog muzičara prikazuje film „Rocketman“ (2019)?", "ponudjeni": ["Fredi Merkjuri", "Elton Džon", "Dejvid Bouvi", "Rod Stjuart"], "o": "Elton Džon"},
+      {"p": "Koja Appleova funkcija bežično šalje fajlove između iPhonea i Maca?", "ponudjeni": ["AirPlay", "AirDrop", "Handoff", "iCloud"], "o": "AirDrop"},
+      {"p": "Kako se zove najveće jezero finske Laponije?", "ponudjeni": ["Inari", "Saimaa", "Ladoga", "Onjega"], "o": "Inari"},
+      {"p": "Andamanska i koja ostrva čine indijsku teritoriju u Bengalskom zalivu?", "ponudjeni": ["Lakadivska", "Nikobarska", "Maldivska", "Sejšelska"], "o": "Nikobarska"},
+      {"p": "Koji je treći stepen evolucije Pokemona Čarmandera?", "ponudjeni": ["Čarmelion", "Čarizard", "Dragonajt", "Blastojz"], "o": "Čarizard"},
+      {"p": "Ko je pjevao „Zvona moga grada“?", "ponudjeni": ["Oliver Dragojević", "Vice Vukov", "Ivo Robić", "Arsen Dedić"], "o": "Vice Vukov"},
+      {"p": "Kako se preziva mađarski pisac, nobelovac 2002, autor romana „Čovjek bez sudbine“?", "ponudjeni": ["Kertes", "Esterhazi", "Krasnahorkai", "Marai"], "o": "Kertes"},
+      {"p": "Kako se zove podzemni svijet u mitologiji Maja?", "ponudjeni": ["Miktlan", "Šibalba", "Tartar", "Nifelhajm"], "o": "Šibalba"},
+      {"p": "U kom sazviježđu je Sirijus, najsjajnija zvijezda noćnog neba?", "ponudjeni": ["Orion", "Veliki pas", "Mali pas", "Bik"], "o": "Veliki pas"},
+      {"p": "Ko je usred Potsdamske konferencije 1945. zamijenio Čerčila kao britanski premijer?", "ponudjeni": ["Klement Atli", "Entoni Idn", "Nevil Čemberlen", "Harold Makmilan"], "o": "Klement Atli"}
+    ]
+  },
+  {
     naziv: 'Geografija',
     pitanja: [
-      { p: 'Kako se zove najveće jezero finske Laponije?', o: 'Inari', prihvati: ['inari', 'inarijarvi'] },
-      { p: 'Uz Andamanska, koja ostrva čine indijsku teritoriju u Bengalskom zalivu?', o: 'Nikobarska ostrva', prihvati: ['nikobarska', 'nikobari', 'nicobar', 'nikobarska ostrva'] },
+      { p: '', o: '' },
+      { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -85,21 +101,6 @@ export const RUNDE = [
     ]
   },
   {
-    naziv: 'Istorija i književnost',
-    pitanja: [
-      { p: 'Ko je predstavljao Britaniju, a ko SAD na kraju Potsdamske konferencije 1945? (svako ime nosi pola boda)', o: 'Klement Atli i Hari Truman', dijelovi: [['atli', 'attlee'], ['truman']] },
-      { p: 'Kako se preziva mađarski pisac, nobelovac 2002, autor romana „Čovjek bez sudbine“?', o: 'Kertes', prihvati: ['kertes', 'kertesz', 'imre kertes'] },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-    ]
-  },
-  {
     naziv: 'Natoči pivo za ekipu',
     opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
     bezDzokera: true,
@@ -108,23 +109,8 @@ export const RUNDE = [
   {
     naziv: 'Film i muzika',
     pitanja: [
-      { p: 'Život kog muzičara prikazuje film „Rocketman“ (2019)?', o: 'Elton Džon', prihvati: ['elton dzon', 'elton john', 'elton'] },
       { p: 'Kako je kod nas preveden naslov filma s Kevinom Kostnerom iz 1995. o svijetu prekrivenom vodom?', o: 'Vodeni svijet', prihvati: ['vodeni svijet', 'vodeni svet', 'waterworld'] },
-      { p: 'Ko je pjevao „Zvona moga grada“?', o: 'Vice Vukov', prihvati: ['vukov', 'vice vukov'] },
       { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-    ]
-  },
-  {
-    naziv: 'Nauka i priroda',
-    pitanja: [
-      { p: 'Kako se zove Appleova funkcija za bežično slanje fajlova između iPhonea i Maca?', o: 'AirDrop', prihvati: ['airdrop', 'air drop', 'erdrop'] },
-      { p: 'U kom sazviježđu je Sirijus, najsjajnija zvijezda noćnog neba?', o: 'Veliki pas', prihvati: ['veliki pas', 'canis major'] },
       { p: '', o: '' },
       { p: '', o: '' },
       { p: '', o: '' },
@@ -171,7 +157,7 @@ export const RUNDE = [
   },
   {
     naziv: 'Finale',
-    opis: 'Svako pitanje nosi 2 boda. Džoker ne važi.',
+    opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
       { p: '', o: '', bodovi: 2 },
