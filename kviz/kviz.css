@@ -25,6 +25,8 @@ body {
 @supports (-webkit-touch-callout: none) { body { background-attachment: scroll; } }
 /* bez automatskog povećavanja slova u Safariju kad se telefon okrene */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iPhone uvećava stranicu kad se tapne polje s fontom manjim od 16px — zato najmanje 16px (uz maximum-scale=1 u viewportu) */
+input, select, textarea { font-size: max(16px, 1em); }
 h1, h2, h3 { margin: 0 0 .5em; line-height: 1.2; }
 .zlatno { color: var(--zlatna); }
 .sivo { color: var(--siva); }
