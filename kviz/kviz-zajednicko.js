@@ -145,7 +145,14 @@ async function firebaseBaza() {
 
 let _baza = null;
 export async function baza() {
-  if (!_baza) _baza = DEMO ? lokalnaBaza() : await firebaseBaza();
+  if (_baza) return _baza;
+  if (DEMO) return (_baza = lokalnaBaza());
+  try { _baza = await firebaseBaza(); }
+  catch (e) {
+    // Firebase se nije skinuo (slab internet): poruka i samo osvježavanje kad veza proradi, umjesto vječnog „Učitavam…“
+    if (window.kvizCuvar) { window.kvizCuvar.mreza('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'); return new Promise(() => {}); }
+    throw e;
+  }
   return _baza;
 }
 

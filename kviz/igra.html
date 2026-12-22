@@ -150,18 +150,39 @@
 </main>
 
 <script>
-  // čuvar: ako pregledač ne može pokrenuti kviz (stari iPhone/TV), za 10 s pokaži poruku umjesto vječnog „Učitavam…“
-  setTimeout(function () {
-    if (document.body && !document.body.getAttribute('data-ok')) {
-      var d = document.createElement('div');
-      d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif';
-      d.innerHTML = 'Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.';
-      document.body.appendChild(d);
+  // Čuvar učitavanja. Loš internet: poruka + dugme, a kad se veza vrati stranica se sama osvježi.
+  // Prestar pregledač: posebna poruka. Čim se kviz učita, poruka nestaje (kvizCuvar.ok()).
+  window.kvizCuvar = (function () {
+    var d = null, gotov = false, ceka = false, t = 0;
+    function pokazi(html, dugme) {
+      if (gotov) return;
+      if (!d) { d = document.createElement('div'); d.id = 'cuvar'; d.setAttribute('style', 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif'); document.body.appendChild(d); }
+      d.innerHTML = '<div>' + html + '</div>' + (dugme ? '<button type="button" onclick="location.reload()" style="padding:14px 26px;font:700 18px sans-serif;border:0;border-radius:12px;background:#d9a93b;color:#0b2318">Pokušaj ponovo</button>' : '');
     }
-  }, 10000);
+    return {
+      kreni: function () { gotov = false; clearTimeout(t); t = setTimeout(kvizCuvar.sporo, 12000); },
+      ok: function () { gotov = true; clearTimeout(t); if (d) { d.parentNode.removeChild(d); d = null; } },
+      // nešto se nije skinulo: pokušavaj u pozadini, pa osvježi stranicu čim adresa proradi
+      mreza: function (adresa) {
+        gotov = false;
+        pokazi('📶 Slab internet — povezujem se ponovo…<br><span style="font-weight:400;font-size:15px">Stranica će se sama osvježiti. Ako potraje, prebacite se na mobilne podatke ili drugi WiFi.</span>', true);
+        if (ceka) return; ceka = true;
+        (function probaj() {
+          setTimeout(function () {
+            fetch(adresa || location.href, { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); else probaj(); }, probaj);
+          }, 3000);
+        })();
+      },
+      sporo: function () {
+        if (gotov || ceka) return;
+        if (!('noModule' in document.createElement('script'))) return pokazi('Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.');
+        pokazi('⏳ Učitavanje traje duže nego obično…<br><span style="font-weight:400;font-size:15px">Provjerite internet. Ako se ovo ponavlja i kad internet radi, otvorite stranicu u novijem Chromeu ili Safariju.</span>', true);
+      }
+    };
+  })();
+  kvizCuvar.kreni();
 </script>
-<script type="module">
-document.body.setAttribute('data-ok', '1');
+<script type="module" onerror="kvizCuvar.mreza()">
 import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
 budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
@@ -175,6 +196,7 @@ const ls = DEMO ? {
 
 demoTraka();
 const db = await baza();
+kvizCuvar.ok();
 // Pravila: dugme „Nazad u igru“ je uvijek vidljivo gore i na dnu, a i tipka Nazad na telefonu
 // samo zatvara pravila — ne izbacuje iz aplikacije.
 const pravilaSloj = document.getElementById('pravilaSloj');
@@ -224,6 +246,7 @@ function pokaziDugme() {
 document.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT') { setTimeout(pokaziDugme, 120); setTimeout(pokaziDugme, 450); } });
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(pokaziDugme, 60));
 
+let aktivnaStigla = false, ekipeStigle = false; // da se prije prvih podataka ne pokaže „Kviz još nije počeo“ ili prijava ekipi koja je već u igri
 let igraId = null, ekipaId = null, ekipe = {}, stanje = null, poredak = [];
 let mojDzoker = null, mojOdgovor = null, mojaOcjena = null;
 let odjave = [], odjavePitanja = [];
@@ -232,23 +255,30 @@ let tajmer = null, zadnjiPrikaz = '';
 const odjaviSve = (niz) => { niz.forEach((f) => { try { f(); } catch (e) {} }); niz.length = 0; };
 
 // traka „nema veze“ — poslije deklaracija, jer slušač može javiti odmah (prije je bacao ReferenceError za zadnjiPrikaz)
-let naVezi = true;
+let naVezi = true, vezaT = 0;
 if (!DEMO) db.slusaj('.info/connected', (v) => {
-  naVezi = v !== false;
+  // Firebase uvijek prvo javi „nema veze“ dok se spaja: traka tek ako potraje 2,5 s, da ne trepne crveno svakom gostu
+  clearTimeout(vezaT);
+  if (v === false) vezaT = setTimeout(() => veza(false), 2500); else veza(true);
+});
+function veza(ima) {
+  naVezi = ima;
   let t = document.getElementById('nemaVeze');
   if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor će se poslati kad se veza vrati'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;font-size:.9rem'; document.body.append(t); }
   if (naVezi && t) t.remove();
   // prikaz tek kad se cijela stranica učita (prikazi koristi varijable deklarisane niže)
   setTimeout(() => { zadnjiPrikaz = ''; prikazi(); }, 0);
-});
+}
 
 db.slusaj(P.aktivna(), (g) => {
-  if (g === igraId) return;
+  const prvi = !aktivnaStigla; aktivnaStigla = true;
+  if (g === igraId) { if (prvi) setTimeout(prikazi, 0); return; }
+  ekipeStigle = false;
   odjaviSve(odjave); odjaviSve(odjavePitanja);
   igraId = g; ekipaId = null; stanje = null; ekipe = {}; poredak = []; mojDzoker = null;
   if (!igraId) { prikazi(); return; }
   ekipaId = ls.get(`kviz-ekipa-${igraId}`);
-  odjave.push(db.slusaj(P.ekipe(igraId), (v) => { ekipe = v || {}; if (ekipaId && !ekipe[ekipaId]) { /* čeka upis */ } prikazi(); }));
+  odjave.push(db.slusaj(P.ekipe(igraId), (v) => { ekipe = v || {}; ekipeStigle = true; if (ekipaId && !ekipe[ekipaId]) { /* čeka upis */ } prikazi(); }));
   odjave.push(db.slusaj(P.stanje(igraId), (v) => {
     // novo pitanje ili igra: skloni pravila, da ekipa ne gubi vrijeme
     if (v && pravilaOtvorena() && (v.kljuc !== (stanje && stanje.kljuc) || v.faza !== (stanje && stanje.faza)) && (v.faza === 'pitanje' || v.faza === 'igra')) { if (history.state && history.state.pravila) history.back(); else zatvoriPravila(); }
@@ -385,9 +415,10 @@ function prikazi() {
   hE.classList.toggle('skriveno', !moja);
   if (moja) document.getElementById('hIme').textContent = moja.ime;
 
+  if (!aktivnaStigla) return postaviHtml('<p class="centar sivo">Povezujem se…</p>');
   if (!igraId) return postaviHtml('<h2>Kviz još nije počeo</h2><p class="sivo">Stranica će se sama osvježiti kad voditelj pokrene igru.</p>');
+  if (!stanje || !ekipeStigle) return postaviHtml('<p class="centar sivo">Učitavam…</p>');
   if (!moja) return prikaziPrijavu();
-  if (!stanje) return postaviHtml('<p class="centar sivo">Učitavam…</p>');
 
   const s = stanje;
   const brojEkipa = Object.keys(ekipe).length;
