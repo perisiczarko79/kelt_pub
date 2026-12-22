@@ -553,7 +553,7 @@ export function pravilaHtml() {
     <li>Odgovor se kuca — sitne greške u kucanju i naša/strana slova se priznaju.</li></ul>
   <h3>Bodovanje</h3><ul>
     <li>Tačan odgovor <b>2 boda</b>, djelimično tačan <b>1</b> (npr. jedan od dva dijela).</li>
-    <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>. Mjeri se do desetinke sekunde. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
+    <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>. Mjeri se do stotinke sekunde. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
     <li>Zadnje pitanje Runde veze nosi <b>4 boda</b>, a svako pitanje u finalu <b>4 boda</b>.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
