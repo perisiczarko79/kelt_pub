@@ -23,11 +23,14 @@
 -->
 <div id="okvir"></div>
 <script type="module">
-import { UKLOPI } from './uklapanje.js';
+// uklapanje.js se ne uvozi na vrhu: kad se ne skine (prekid baš pri učitavanju), modul se ne izvrši i stranica ostane prazna.
+// Zato se okvir s igrom pravi odmah, a uklapanje stiže naknadno (vidi ucitajUklapanje).
 const okvir = document.getElementById('okvir'), korijen = document.documentElement;
+const ADRESA = 'igra.html' + location.search; // ?demo i ?tim=1 rade kao u igra.html
 const igra = document.createElement('iframe');
 igra.title = 'Kviz'; igra.allow = 'fullscreen; screen-wake-lock';
-igra.src = 'igra.html' + location.search; // ?demo i ?tim=1 rade kao u igra.html
+igra.src = ADRESA;
+let zadato = Date.now(), pokusaj = 0; // kad je okviru zadnji put zadata adresa; koliko proba zaredom bez igre
 okvir.append(igra);
 
 // ---------- cijeli ekran i rotacija ----------
@@ -67,29 +70,56 @@ function mjeraj() {
 if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
 mjeraj();
 
-// ---------- uklapanje ----------
-const CSS = UKLOPI + `
+// ---------- uklapanje (ako se uklapanje.js ne skine, igra radi i bez njega, a skidanje se ponavlja) ----------
+const DODATAK = `
   body.u header{margin-bottom:5px}
   body.u header .marka img{height:20px!important}
   body.u header button{min-height:32px!important;padding:3px 11px!important}
   body.u header .ekipa{font-size:0!important}
   body.u header .ekipa b{font-size:.9rem}
   body.u .sef{--sef-p:clamp(16px,min(calc((100vw - 150px)/4),calc((100vh - 9rem - 180px)/6 - 9px)),58px)} /* zaglavlje ostaje vidljivo */`;
-let sredjeno = null, pokvareno = 0;
+let CSS = null, sredjeno = null;
+function ucitajUklapanje(n) { // pregledač pamti neuspjelo skidanje modula, pa svaka nova proba ide na drugu adresu
+  import(n ? './uklapanje.js?p=' + Date.now() : './uklapanje.js').then((m) => { CSS = m.UKLOPI + DODATAK; stil(); }, () => setTimeout(() => ucitajUklapanje(n + 1), Math.min(15000, 2000 * (n + 1))));
+}
+function stil() {
+  const d = sredjeno;
+  if (!d || !CSS || d.getElementById('uklopi2')) return;
+  const st = d.createElement('style'); st.id = 'uklopi2'; st.textContent = CSS; d.head.append(st);
+}
+
+// ---------- okvir bez igre: probaj ponovo ----------
+// Chrome i Firefox kad nema interneta u okviru pokažu svoju stranicu s greškom, a Safari (iPhone) ostavi prazan okvir, bez ikakvog
+// znaka, kao i dok se igra normalno učitava. Nova proba ide tek kad je prethodna imala vremena da stigne (greška 4, 8, 16, 30 s;
+// prazan okvir 10, 20, 30 s), da se spora veza ne prekida u krug. A čim se internet vrati, odmah.
+let padalo = false, provjera = false, zadnjaProvjera = 0, bezIgre = false;
+function ponovo() { pokusaj++; zadato = Date.now(); igra.src = ADRESA; }
+function nemaIgre(greska) {
+  bezIgre = true;
+  const dugo = Date.now() - zadato;
+  if (dugo > (greska ? Math.min(30000, 4000 * 2 ** pokusaj) : Math.min(30000, 10000 * (pokusaj + 1)))) return ponovo();
+  if (provjera || Date.now() - zadnjaProvjera < 2000 || (!greska && dugo < 3000)) return;
+  provjera = true; const t = zadnjaProvjera = Date.now(); // ima li interneta? ako ga nije bilo, a sad ima: nova proba odmah
+  fetch(ADRESA, { method: 'HEAD', cache: 'no-store' }).then(() => {
+    provjera = false;
+    // i kad internet radi i brzo odgovara, a okvir je i dalje prazan: prvo učitavanje se izgubilo (Safari), nova proba odmah, ali samo jednom
+    if (padalo || (!greska && !pokusaj && Date.now() - t < 1500 && prazan())) { padalo = false; ponovo(); }
+  }, () => { provjera = false; padalo = true; });
+}
+function prazan() { try { const d = igra.contentDocument; return !!d && d.URL === 'about:blank'; } catch (e) { return false; } }
+addEventListener('online', () => { if (bezIgre) ponovo(); });
 function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama osvježi kad se vrati internet)
   let d = null;
   try { d = igra.contentDocument; } catch (e) {}
-  if (!d || (d.URL || '').startsWith('chrome-error')) { // okvir se nije učitao (nema interneta): probaj ponovo svake 4 s
-    if (!pokvareno) pokvareno = Date.now();
-    if (Date.now() - pokvareno > 4000) { pokvareno = Date.now(); igra.src = 'igra.html' + location.search; }
-    return;
-  }
-  pokvareno = 0;
+  const url = d ? d.URL || '' : '';
+  if (!d || url.startsWith('chrome-error')) return nemaIgre(true); // stranica s greškom (Chrome, Firefox)
+  if (url === 'about:blank') return nemaIgre(false); // još se učitava ili, u Safariju, nije uspjelo
+  bezIgre = false;
   if (d === sredjeno) return;
   const sad = d.getElementById('sadrzaj'), desno = d.querySelector('header .desno');
   if (!sad || !desno || !d.head) return;
-  sredjeno = d;
-  const st = d.createElement('style'); st.textContent = CSS; d.head.append(st);
+  sredjeno = d; pokusaj = 0; padalo = false;
+  stil();
   dugme = d.createElement('button'); dugme.type = 'button'; dugme.textContent = '⛶'; dugme.setAttribute('aria-label', 'Cijeli ekran');
   dugme.style.cssText = 'flex:none;min-height:44px;padding:8px 13px;font-size:1rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)';
   dugme.onclick = cijeliEkran; desno.append(dugme); osvjeziDugme();
@@ -105,6 +135,7 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
   klase();
 }
 setInterval(sredi, 150); igra.addEventListener('load', sredi); sredi();
+ucitajUklapanje(0);
 </script>
 </body>
 </html>
