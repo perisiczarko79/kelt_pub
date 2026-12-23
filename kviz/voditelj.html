@@ -228,7 +228,6 @@ async function start() {
   kvizCuvar.kreni();
   const db = await baza();
   kvizCuvar.ok();
-  const ucitanOd = db.sad(); // kad je panel otvoren — da osvježavanje panela usred pitanja ne produži vrijeme
 
   let arhiva = {}, indeks = {}; // arhiva i indeks igara (lista u „Arhiva i čišćenje“)
   let igraId = null, stanje = null, ekipe = {}, odgovori = {}, ocjene = {}, dzokeri = {}, izlasci = {}, skrivene = {}, brzina = {}, pocetci = {};
@@ -690,22 +689,30 @@ async function start() {
 
   // otkucaj: dok je panel živ, upisuje vrijeme svakih 4 s; telefoni i TV vide ako je panel stao
   let zadnjiOtkucaj = 0, otkucajKljuc = null;
+  // panel bez interneta = kao da stoji: ne otkucava i ne zatvara pitanje; kad se veza vrati, vrijeme se produži
+  let panelNaVezi = true;
+  if (!DEMO) db.slusaj('.info/connected', (v) => { panelNaVezi = v !== false; });
   setInterval(() => {
     // između pitanja nema otkucaja: pauza se mjeri samo unutar istog pitanja
     if (!igraId || !stanje || stanje.faza !== 'pitanje') { zadnjiOtkucaj = 0; otkucajKljuc = null; return; }
-    if (document.hidden) return;
+    if (document.hidden || !panelNaVezi) return;
     if (otkucajKljuc !== stanje.kljuc) { otkucajKljuc = stanje.kljuc; zadnjiOtkucaj = prviOtkucaj(); }
+    else zadnjiOtkucaj = Math.max(zadnjiOtkucaj, izBaze()); // drugi otvoren panel je možda otkucavao u međuvremenu
     const sad = db.sad(), pauza = zadnjiOtkucaj ? sad - zadnjiOtkucaj : 0;
     const upd = { otkucaj: sad };
     // panel je stajao (zaključan telefon, druga aplikacija) → produži vrijeme za toliko
     if (pauza > 9000 && stanje.kraj > zadnjiOtkucaj) upd.kraj = stanje.kraj + pauza;
     zadnjiOtkucaj = sad;
+    stanje = { ...stanje, ...upd }; // odmah i lokalno: da se pitanje ne zatvori po starom vremenu prije nego što se upis vrati iz baze
     db.azuriraj(P.stanje(igraId), upd).catch(() => {});
   }, 4000);
 
   // početak mjerenja za novo pitanje: početak pitanja, ili otvaranje panela ako je kasnije (panel zaključan odmah po pokretanju se tako računa)
-  const prviOtkucaj = () => Math.max((stanje && stanje.pocetak) || 0, ucitanOd);
-  const posljednjiOtkucaj = () => (otkucajKljuc === (stanje && stanje.kljuc) && zadnjiOtkucaj ? zadnjiOtkucaj : prviOtkucaj());
+  // Uzima se zadnji otkucaj iz baze (bilo kojeg panela): ako je panel bio zatvoren usred pitanja, vrijeme se
+  // produži kako telefoni i obećaju; obično osvježavanje (par sekundi) ne produžava ništa.
+  const izBaze = () => Math.max((stanje && stanje.pocetak) || 0, (stanje && stanje.otkucaj) || 0);
+  const prviOtkucaj = izBaze;
+  const posljednjiOtkucaj = () => (otkucajKljuc === (stanje && stanje.kljuc) && zadnjiOtkucaj ? Math.max(zadnjiOtkucaj, izBaze()) : prviOtkucaj());
   // automatsko zatvaranje kad istekne vrijeme
   setInterval(() => {
     if (document.hidden) return;
@@ -714,7 +721,7 @@ async function start() {
       const ost = stanje.kraj - db.sad();
       const el = $('sat'); if (el) el.textContent = fmtSek(Math.max(0, Math.ceil(ost / 1000)));
       // panel je bio u pozadini preko kraja pitanja: prvo neka otkucaj produži vrijeme, pa tek onda zatvaraj
-      if (ost <= 0 && !(db.sad() - posljednjiOtkucaj() > 9000)) zatvori();
+      if (ost <= 0 && panelNaVezi && !(db.sad() - posljednjiOtkucaj() > 9000)) zatvori();
       else if (stanje.tip === 'pivo' && brojE() > 0) {
         // sve ekipe natočile → zatvori 4 s poslije zadnjeg, da zadnja ekipa vidi svoj rezultat
         const o = Object.entries(odgovori[stanje.kljuc] || {}).filter(([id, x]) => !skrivene[id] && typeof x.ocjena === 'number').map(([, x]) => x.vrijeme || 0);

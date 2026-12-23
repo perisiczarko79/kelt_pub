@@ -322,6 +322,7 @@ export function varijanteOdgovora(o) {
 export function ocijeni(odgovor, pitanje) {
   const a = normalizuj(odgovor);
   if (!a) return 0;
+  if (pitanje.o != null && normalizuj(pitanje.o) === a) return 1; // cijeli službeni odgovor, i sa zagradom
   if (!pitanje.prihvati && !pitanje.dijelovi && !pitanje.raspon && pitanje.o != null) pitanje = { ...pitanje, prihvati: varijanteOdgovora(pitanje.o) };
   if ((pitanje.prihvati || []).some((p) => normalizuj(p) === a)) return 1; // tačno kao prihvaćeno (i „Palme d'Or“)
   if (/\b(ili|or)\b/.test(a)) return 0; // dva odgovora odjednom ne priznajemo automatski
