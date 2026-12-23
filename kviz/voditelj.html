@@ -144,24 +144,56 @@
 </main>
 
 <script>
-  // čuvar: ako pregledač ne može pokrenuti kviz (stari iPhone/TV), za 10 s pokaži poruku umjesto vječnog „Učitavam…“
-  setTimeout(function () {
-    if (document.body && !document.body.getAttribute('data-ok')) {
-      var d = document.createElement('div');
-      d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif';
-      d.innerHTML = 'Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.';
-      document.body.appendChild(d);
+  // Čuvar učitavanja. Loš internet: poruka + dugme, a kad se veza vrati stranica se sama osvježi.
+  // Prestar pregledač: posebna poruka. Čim se kviz učita, poruka nestaje (kvizCuvar.ok()).
+  window.kvizCuvar = (function () {
+    var d = null, gotov = false, ceka = false, t = 0;
+    function pokazi(html, dugme) {
+      if (gotov) return;
+      if (!d) { d = document.createElement('div'); d.id = 'cuvar'; d.setAttribute('style', 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif'); document.body.appendChild(d); }
+      d.innerHTML = '<div>' + html + '</div>' + (dugme ? '<button type="button" onclick="location.reload()" style="padding:14px 26px;font:700 18px sans-serif;border:0;border-radius:12px;background:#d9a93b;color:#0b2318">Pokušaj ponovo</button>' : '');
     }
-  }, 10000);
+    return {
+      kreni: function () { gotov = false; clearTimeout(t); t = setTimeout(kvizCuvar.sporo, 12000); },
+      ok: function () { gotov = true; clearTimeout(t); try { sessionStorage.removeItem('kviz-cuvar'); } catch (e) {} if (d) { d.parentNode.removeChild(d); d = null; } },
+      // nešto se nije skinulo: pokušavaj u pozadini, pa osvježi stranicu čim adresa proradi
+      // adresa: fajl (ili lista fajlova) koji se nije skinuo — proba se baš on, ne stranica (stranica je dostupna i kad fajl nije)
+      mreza: function (adresa) {
+        gotov = false;
+        pokazi('📶 Slab internet — povezujem se ponovo…<br><span style="font-weight:400;font-size:15px">Stranica će se sama osvježiti. Ako potraje, prebacite se na mobilne podatke ili drugi WiFi.</span>', true);
+        if (ceka) return; ceka = true;
+        var adrese = [].concat(adresa || location.href);
+        // ako ni poslije 4 samo-osvježavanja ne proradi (pregledač pamti prekid), proba se rjeđe — svakih 15 s, bez vrtnje u krug
+        var n = 0; try { n = +sessionStorage.getItem('kviz-cuvar') || 0; } catch (e) {}
+        (function probaj() {
+          setTimeout(function () {
+            Promise.all(adrese.map(function (a) { return fetch(a, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; }); })).then(function () {
+              try { sessionStorage.setItem('kviz-cuvar', n + 1); } catch (e) {}
+              location.reload();
+            }, probaj);
+          }, n < 4 ? 3000 : 15000);
+        })();
+      },
+      sporo: function () {
+        if (gotov || ceka) return;
+        if (!('noModule' in document.createElement('script'))) return pokazi('Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.');
+        pokazi('⏳ Učitavanje traje duže nego obično…<br><span style="font-weight:400;font-size:15px">Provjerite internet. Ako se ovo ponavlja i kad internet radi, otvorite stranicu u novijem Chromeu ili Safariju.</span>', true);
+      }
+    };
+  })();
+  kvizCuvar.kreni();
 </script>
-<script type="module">
-document.body.setAttribute('data-ok', '1');
+<script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
 import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
-import { nadjiSetove } from './setovi.js';
+import { nadjiSetove, ucitajSet } from './setovi.js';
 // svi kvizovi (pitanja.js, pitanja-2.js … — novi fajl se sam pojavi) i njihova automatska provjera
 const SVI_SETOVI = await nadjiSetove();
+// Neki kviz se nije skinuo zbog interneta: panel NE smije raditi bez njega (ocjenjivao bi po pogrešnom kvizu) — sačekaj vezu i osvježi
+const NESKINUT = SVI_SETOVI.find((x) => x.mreza);
+if (NESKINUT) { kvizCuvar.mreza(new URL(NESKINUT.fajl, location.href).href); await new Promise(() => {}); }
+kvizCuvar.ok(); // sve skinuto, čeka se PIN
 const PROVJERA = {};
 for (const x of SVI_SETOVI) PROVJERA[x.id] = x.greska ? { greske: ['Fajl ima grešku u pisanju (zarez, navodnik, zagrada…): ' + x.greska], upozorenja: [] } : provjeriSet(x.RUNDE);
 const ISPRAVAN = (x) => x && !x.greska && !PROVJERA[x.id].greske.length;
@@ -193,8 +225,9 @@ async function start() {
   document.getElementById('pin').remove();
   document.getElementById('app').classList.remove('skriveno');
   demoTraka();
+  kvizCuvar.kreni();
   const db = await baza();
-  const ucitanOd = db.sad(); // kad je panel otvoren — da osvježavanje panela usred pitanja ne produži vrijeme
+  kvizCuvar.ok();
 
   let arhiva = {}, indeks = {}; // arhiva i indeks igara (lista u „Arhiva i čišćenje“)
   let igraId = null, stanje = null, ekipe = {}, odgovori = {}, ocjene = {}, dzokeri = {}, izlasci = {}, skrivene = {}, brzina = {}, pocetci = {};
@@ -203,7 +236,7 @@ async function start() {
   let ucitano = new Set();
   let odjave = [];
   let trajanje = parseInt(ls.get('kviz-trajanje')) || CONFIG.trajanjePitanja;
-  let zatvaram = false, zadnjiPoredak = '';
+  let zatvaram = false, zadnjiPoredak = '', nepoznatSet = null, trazimSet = false;
 
   const $ = (id) => document.getElementById(id);
   $('trajanje').value = trajanje;
@@ -229,12 +262,15 @@ async function start() {
   db.slusaj(P.aktivna(), (g) => {
     if (g === igraId) return;
     odjavi();
-    igraId = g; stanje = null; ekipe = {}; odgovori = {}; ocjene = {}; dzokeri = {}; izlasci = {}; skrivene = {}; brzina = {}; pocetci = {}; zadnjiPoredak = ''; ucitano = new Set();
+    igraId = g; stanje = null; nepoznatSet = null; ekipe = {}; odgovori = {}; ocjene = {}; dzokeri = {}; izlasci = {}; skrivene = {}; brzina = {}; pocetci = {}; zadnjiPoredak = ''; ucitano = new Set();
     crtajArhivu(); // nova igra upiše indeks prije kvizAktivna — bez ovoga bi ostala u listi „Igre bez sažetka“
     if (!igraId) return crtaj();
     odjave.push(db.slusaj(P.stanje(g), (v) => {
       // panel uvijek ocjenjuje po setu koji se igra (npr. voditelj nastavi s drugog telefona)
       if (v && v.set && v.set !== SET.id && SETOVI.some((x) => x.id === v.set)) { ls.set('kviz-set', v.set); location.reload(); return; }
+      // igra po kvizu kojeg ovaj panel nema: ne ocjenjuj po pogrešnom kvizu, ponudi samo završetak igre
+      nepoznatSet = v && v.set && v.set !== SET.id ? v.set : null;
+      if (nepoznatSet) { stanje = null; crtaj(); traziSet(); return; }
       stanje = v; zatvaram = false; ucitano.add('stanje'); pratiAsoc(); racunaj(); crtaj();
     }));
     odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; ucitano.add('ekipe'); racunaj(); crtaj(); }));
@@ -365,12 +401,14 @@ async function start() {
   // sažetak večeri: datum, broj ekipa i konačni poredak (par stotina bajtova)
   async function arhiviraj(g = igraId) {
     if (!g) return;
-    const lista = g === igraId ? listaPoretka() : (await db.procitaj(P.poredak(g))) || [];
-    const ekipeIgre = g === igraId ? ekipe : (await db.procitaj(P.ekipe(g))) || {};
+    // igra po kvizu kojeg ovaj panel nema: poredak iz baze (upisao ga je panel koji je vodio igru), ne preračunat po pogrešnom kvizu
+    const lokalno = g === igraId && !nepoznatSet;
+    const lista = lokalno ? listaPoretka() : (await db.procitaj(P.poredak(g))) || [];
+    const ekipeIgre = lokalno ? ekipe : (await db.procitaj(P.ekipe(g))) || {};
     if (!Object.keys(ekipeIgre).length) return; // prazna igra — nema šta arhivirati
     const pocetak = (await db.procitaj(`${P.indeks()}/${g}`)) || (stanje && stanje.pocetak) || db.sad();
     await db.postavi(`${P.arhiva()}/${g}`, {
-      datum: pocetak, ekipa: Object.keys(ekipeIgre).length, set: g === igraId ? SET.naziv : null,
+      datum: pocetak, ekipa: Object.keys(ekipeIgre).length, set: lokalno ? SET.naziv : g === igraId && nepoznatSet ? `Kviz ${nepoznatSet}` : null,
       poredak: (Array.isArray(lista) ? lista : Object.values(lista)).map((x, i) => ({ ime: x.ime, bodovi: x.bodovi, mjesto: x.mjesto || i + 1 }))
     });
   }
@@ -651,22 +689,30 @@ async function start() {
 
   // otkucaj: dok je panel živ, upisuje vrijeme svakih 4 s; telefoni i TV vide ako je panel stao
   let zadnjiOtkucaj = 0, otkucajKljuc = null;
+  // panel bez interneta = kao da stoji: ne otkucava i ne zatvara pitanje; kad se veza vrati, vrijeme se produži
+  let panelNaVezi = true;
+  if (!DEMO) db.slusaj('.info/connected', (v) => { panelNaVezi = v !== false; });
   setInterval(() => {
     // između pitanja nema otkucaja: pauza se mjeri samo unutar istog pitanja
     if (!igraId || !stanje || stanje.faza !== 'pitanje') { zadnjiOtkucaj = 0; otkucajKljuc = null; return; }
-    if (document.hidden) return;
+    if (document.hidden || !panelNaVezi) return;
     if (otkucajKljuc !== stanje.kljuc) { otkucajKljuc = stanje.kljuc; zadnjiOtkucaj = prviOtkucaj(); }
+    else zadnjiOtkucaj = Math.max(zadnjiOtkucaj, izBaze()); // drugi otvoren panel je možda otkucavao u međuvremenu
     const sad = db.sad(), pauza = zadnjiOtkucaj ? sad - zadnjiOtkucaj : 0;
     const upd = { otkucaj: sad };
     // panel je stajao (zaključan telefon, druga aplikacija) → produži vrijeme za toliko
     if (pauza > 9000 && stanje.kraj > zadnjiOtkucaj) upd.kraj = stanje.kraj + pauza;
     zadnjiOtkucaj = sad;
+    stanje = { ...stanje, ...upd }; // odmah i lokalno: da se pitanje ne zatvori po starom vremenu prije nego što se upis vrati iz baze
     db.azuriraj(P.stanje(igraId), upd).catch(() => {});
   }, 4000);
 
   // početak mjerenja za novo pitanje: početak pitanja, ili otvaranje panela ako je kasnije (panel zaključan odmah po pokretanju se tako računa)
-  const prviOtkucaj = () => Math.max((stanje && stanje.pocetak) || 0, ucitanOd);
-  const posljednjiOtkucaj = () => (otkucajKljuc === (stanje && stanje.kljuc) && zadnjiOtkucaj ? zadnjiOtkucaj : prviOtkucaj());
+  // Uzima se zadnji otkucaj iz baze (bilo kojeg panela): ako je panel bio zatvoren usred pitanja, vrijeme se
+  // produži kako telefoni i obećaju; obično osvježavanje (par sekundi) ne produžava ništa.
+  const izBaze = () => Math.max((stanje && stanje.pocetak) || 0, (stanje && stanje.otkucaj) || 0);
+  const prviOtkucaj = izBaze;
+  const posljednjiOtkucaj = () => (otkucajKljuc === (stanje && stanje.kljuc) && zadnjiOtkucaj ? Math.max(zadnjiOtkucaj, izBaze()) : prviOtkucaj());
   // automatsko zatvaranje kad istekne vrijeme
   setInterval(() => {
     if (document.hidden) return;
@@ -675,7 +721,7 @@ async function start() {
       const ost = stanje.kraj - db.sad();
       const el = $('sat'); if (el) el.textContent = fmtSek(Math.max(0, Math.ceil(ost / 1000)));
       // panel je bio u pozadini preko kraja pitanja: prvo neka otkucaj produži vrijeme, pa tek onda zatvaraj
-      if (ost <= 0 && !(db.sad() - posljednjiOtkucaj() > 9000)) zatvori();
+      if (ost <= 0 && panelNaVezi && !(db.sad() - posljednjiOtkucaj() > 9000)) zatvori();
       else if (stanje.tip === 'pivo' && brojE() > 0) {
         // sve ekipe natočile → zatvori 4 s poslije zadnjeg, da zadnja ekipa vidi svoj rezultat
         const o = Object.entries(odgovori[stanje.kljuc] || {}).filter(([id, x]) => !skrivene[id] && typeof x.ocjena === 'number').map(([, x]) => x.vrijeme || 0);
@@ -750,6 +796,16 @@ async function start() {
     try { await arhiviraj(); } catch (e) { console.error(e); }
     await db.postavi(P.aktivna(), null);
   }
+  // aktivna igra po kvizu koji se nije skinuo: pokušavaj ga skinuti svakih 5 s, pa osvježi panel čim uspije
+  async function traziSet() {
+    if (trazimSet) return; trazimSet = true;
+    while (nepoznatSet) {
+      const x = await ucitajSet(nepoznatSet);
+      if (x && x.id === nepoznatSet) { ls.set('kviz-set', x.id); location.reload(); return; }
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+    trazimSet = false;
+  }
   $('btnZavrsi').onclick = async () => {
     if (!igraId) return obavijest('Nema aktivne igre.');
     if (stanje && !['kraj', 'cekanje'].includes(stanje.faza) && !(await potvrdi('Kviz je u toku. Završiti igru sada? Rezultat se čuva u arhivi.'))) return;
@@ -813,6 +869,12 @@ async function start() {
     const red = document.createElement('div'); red.className = 'red-dugmad';
     const glavno = (t, fn) => red.append(dugme(t, fn, 'glavno puno'));
     const sporedno = (t, fn) => red.append(dugme(t, fn, 'sporedno'));
+    if (nepoznatSet) {
+      el.innerHTML = `<b class="crveno">Aktivna igra koristi kviz „${esc(nepoznatSet)}“, koji se na ovom telefonu nije učitao.</b><p class="sivo mali">Panel ga sam pokušava skinuti i osvježiće se čim uspije. Ne završavajte igru ako kviz upravo traje — ekipe bi ostale bez igre.</p>`;
+      glavno('Osvježi panel', () => location.reload());
+      sporedno('Završi tu igru', async () => { if (await potvrdi(`Završiti igru po kvizu „${nepoznatSet}“ za SVE ekipe? Telefoni i TV prestaju s igrom; poredak iz baze se čuva u arhivi.`)) await zavrsiIgru(); });
+      el.append(red); return;
+    }
 
     if (!igraId) {
       el.innerHTML = '<h3>Nova igra</h3><p class="mali" style="margin:0">Izaberi kviz i pokreni ga. Do tada TV vrti reklamu; kad pokreneš, na TV-u se pojavi QR kod za prijavu ekipa.</p>';

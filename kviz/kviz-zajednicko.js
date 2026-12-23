@@ -145,7 +145,14 @@ async function firebaseBaza() {
 
 let _baza = null;
 export async function baza() {
-  if (!_baza) _baza = DEMO ? lokalnaBaza() : await firebaseBaza();
+  if (_baza) return _baza;
+  if (DEMO) return (_baza = lokalnaBaza());
+  try { _baza = await firebaseBaza(); }
+  catch (e) {
+    // Firebase se nije skinuo (slab internet): poruka i samo osvježavanje kad veza proradi, umjesto vječnog „Učitavam…“
+    if (window.kvizCuvar) { window.kvizCuvar.mreza('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'); return new Promise(() => {}); }
+    throw e;
+  }
   return _baza;
 }
 
@@ -315,6 +322,7 @@ export function varijanteOdgovora(o) {
 export function ocijeni(odgovor, pitanje) {
   const a = normalizuj(odgovor);
   if (!a) return 0;
+  if (pitanje.o != null && normalizuj(pitanje.o) === a) return 1; // cijeli službeni odgovor, i sa zagradom
   if (!pitanje.prihvati && !pitanje.dijelovi && !pitanje.raspon && pitanje.o != null) pitanje = { ...pitanje, prihvati: varijanteOdgovora(pitanje.o) };
   if ((pitanje.prihvati || []).some((p) => normalizuj(p) === a)) return 1; // tačno kao prihvaćeno (i „Palme d'Or“)
   if (/\b(ili|or)\b/.test(a)) return 0; // dva odgovora odjednom ne priznajemo automatski

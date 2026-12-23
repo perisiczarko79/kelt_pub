@@ -108,18 +108,46 @@
   <button id="puniEkran" class="skriveno" type="button" title="Cijeli ekran (tipka F ili dupli klik)">⛶ Cijeli ekran</button>
 
 <script>
-  // čuvar: ako pregledač ne može pokrenuti kviz (stari iPhone/TV), za 10 s pokaži poruku umjesto vječnog „Učitavam…“
-  setTimeout(function () {
-    if (document.body && !document.body.getAttribute('data-ok')) {
-      var d = document.createElement('div');
-      d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif';
-      d.innerHTML = 'Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.';
-      document.body.appendChild(d);
+  // Čuvar učitavanja. Loš internet: poruka + dugme, a kad se veza vrati stranica se sama osvježi.
+  // Prestar pregledač: posebna poruka. Čim se kviz učita, poruka nestaje (kvizCuvar.ok()).
+  window.kvizCuvar = (function () {
+    var d = null, gotov = false, ceka = false, t = 0;
+    function pokazi(html, dugme) {
+      if (gotov) return;
+      if (!d) { d = document.createElement('div'); d.id = 'cuvar'; d.setAttribute('style', 'position:fixed;inset:0;z-index:99;background:#0b2318;color:#f5efe0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.5 sans-serif'); document.body.appendChild(d); }
+      d.innerHTML = '<div>' + html + '</div>' + (dugme ? '<button type="button" onclick="location.reload()" style="padding:14px 26px;font:700 18px sans-serif;border:0;border-radius:12px;background:#d9a93b;color:#0b2318">Pokušaj ponovo</button>' : '');
     }
-  }, 10000);
+    return {
+      kreni: function () { gotov = false; clearTimeout(t); t = setTimeout(kvizCuvar.sporo, 12000); },
+      ok: function () { gotov = true; clearTimeout(t); try { sessionStorage.removeItem('kviz-cuvar'); } catch (e) {} if (d) { d.parentNode.removeChild(d); d = null; } },
+      // nešto se nije skinulo: pokušavaj u pozadini, pa osvježi stranicu čim adresa proradi
+      // adresa: fajl (ili lista fajlova) koji se nije skinuo — proba se baš on, ne stranica (stranica je dostupna i kad fajl nije)
+      mreza: function (adresa) {
+        gotov = false;
+        pokazi('📶 Slab internet — povezujem se ponovo…<br><span style="font-weight:400;font-size:15px">Stranica će se sama osvježiti. Ako potraje, prebacite se na mobilne podatke ili drugi WiFi.</span>', true);
+        if (ceka) return; ceka = true;
+        var adrese = [].concat(adresa || location.href);
+        // ako ni poslije 4 samo-osvježavanja ne proradi (pregledač pamti prekid), proba se rjeđe — svakih 15 s, bez vrtnje u krug
+        var n = 0; try { n = +sessionStorage.getItem('kviz-cuvar') || 0; } catch (e) {}
+        (function probaj() {
+          setTimeout(function () {
+            Promise.all(adrese.map(function (a) { return fetch(a, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; }); })).then(function () {
+              try { sessionStorage.setItem('kviz-cuvar', n + 1); } catch (e) {}
+              location.reload();
+            }, probaj);
+          }, n < 4 ? 3000 : 15000);
+        })();
+      },
+      sporo: function () {
+        if (gotov || ceka) return;
+        if (!('noModule' in document.createElement('script'))) return pokazi('Ovaj pregledač je prestar za kviz.<br>Otvorite stranicu u novijem Chromeu ili Safariju, ili na drugom telefonu.');
+        pokazi('⏳ Učitavanje traje duže nego obično…<br><span style="font-weight:400;font-size:15px">Provjerite internet. Ako se ovo ponavlja i kad internet radi, otvorite stranicu u novijem Chromeu ili Safariju.</span>', true);
+      }
+    };
+  })();
+  kvizCuvar.kreni();
 </script>
-<script type="module">
-document.body.setAttribute('data-ok', '1');
+<script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'promo.js'])">
 import { pokreniPromo, zaustaviPromo, pokreniPauzu } from './promo.js';
 import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA, iskoci, pratiIzlaske } from './kviz-zajednicko.js';
 
@@ -150,6 +178,7 @@ const budi = () => { document.body.classList.remove('mir'); clearTimeout(mirT); 
 addEventListener('pointermove', budi); budi();
 
 const db = await baza();
+kvizCuvar.ok();
 const $sc = document.getElementById('scena');
 const igraUrl = new URL('igra.html', location.href).href;
 
