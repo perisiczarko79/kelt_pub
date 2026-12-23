@@ -280,8 +280,8 @@ function veza(ima) {
   let t = document.getElementById('nemaVeze');
   if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor stiže ako se veza vrati prije kraja vremena'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;font-size:.9rem'; document.body.append(t); }
   if (naVezi && t) t.remove();
-  // prikaz tek kad se cijela stranica učita (prikazi koristi varijable deklarisane niže)
-  setTimeout(() => { zadnjiPrikaz = ''; prikazi(); }, 0);
+  // prikaz tek kad se cijela stranica učita (prikazi koristi varijable deklarisane niže); polje za upis ostaje isto
+  setTimeout(prikazi, 0);
 }
 
 db.slusaj(P.aktivna(), (g) => {
@@ -474,8 +474,10 @@ function prikazi() {
 
     case 'pitanje': {
       const ostalo = preostalo();
+      // sekunde upisuje osvjeziVrijeme(), NE stoje u HTML-u: panel svake 4 s javi da je živ, pa bi se zbog drugačijeg broja
+      // sekundi cijeli prikaz pravio ispočetka usred kucanja (treperenje, tastatura briše upisano)
       const glava = `<div class="info"><span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${mojDzoker === s.r ? ' · 🃏' : ''}</span>
-        <span class="sekunde" id="sek">${fmtSek(ostalo)}</span></div>
+        <span class="sekunde" id="sek"></span></div>
         <div class="traka-vremena" id="traka"><div></div></div>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>`;
       const tip = s.tip || 'tekst';
