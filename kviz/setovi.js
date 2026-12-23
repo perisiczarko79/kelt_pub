@@ -33,7 +33,9 @@ const citljiv = async (f) => { try { return (await fetch(new URL(f, import.meta.
 export async function nadjiSetove() {
   const setovi = [];
   let promasaja = 0;
-  for (let n = 1; n <= 60 && promasaja < 2; n++) {
+  // solo.html igra samo Kviz 1: pitanja za naredne kvizove se gostu ne skidaju na telefon
+  const zadnji = new URLSearchParams(location.search).get('demo') === 'solo' ? 1 : 60;
+  for (let n = 1; n <= zadnji && promasaja < 2; n++) {
     const f = fajl(n);
     // 404 = tog kviza nema; prekid interneta NIJE isto: probaj još 3 puta, pa javi panelu (mreza: true)
     const st = await stanjeFajla(f);

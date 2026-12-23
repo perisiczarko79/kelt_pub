@@ -143,6 +143,11 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Reklama: za nove snimke ekrana privremeno kopiraj `promo/pitanja-promo.js` kao sljedeći `pitanja-N.js`, pa ga obriši.
 
 
+## Solo kviz: solo.html
+- https://kelt-pub.vercel.app/kviz/solo.html — cijeli Kviz 1 za jednog igrača, bez voditelja: 20 s po pitanju, igre traju 3/4 vremena, bez bonusa za brzinu, rezultat i poziv na kviz na kraju.
+- Koristi prave `igra.html` i `voditelj.html` u okvirima (`?demo=solo`); `solo.html` umjesto voditelja pritiska dugmad panela. Ako se promijeni natpis glavnog dugmeta na panelu, promijeni i `DUGME` u `solo.html`; rečenice o TV-u i ekipama se mijenjaju u `ZAMJENE`.
+- Sve ostaje u tabu (sessionStorage), ništa ne ide u bazu i ne skida se nijedan kviz osim Kviza 1. Datum u pozivu: `KVIZ` na vrhu skripte (poslije datuma se sam skloni).
+
 ## Stranica za goste: upoznaj.html
 - https://kelt-pub.vercel.app/kviz/upoznaj.html — link za reklamu (story): kako izgleda veče, 10 rundi, bodovanje, česta pitanja i proba svih igara (pitanje, Moj broj, spojnice, asocijacija, sef, točenje piva). Radi bez Firebasea, ništa ne čuva. Koristi pitanja iz Kviza 1 (probni, javni) i `pravilaHtml()`, pa su pravila uvijek ista kao u igri. Nigdje nema pravog QR koda.
 

@@ -26,6 +26,10 @@ export const DEMO =
   new URLSearchParams(location.search).has('demo') ||
   !fb.apiKey || fb.apiKey === 'UPISI' ||
   !fb.databaseURL || fb.databaseURL === 'UPISI';
+// solo.html (?demo=solo): jedan igrač, bez voditelja. Sve ostaje u tom tabu (sessionStorage), pa ne dira ni demo ni
+// podešavanja pravog panela na istom telefonu. Bonusa za brzinu nema jer nema protivnika.
+export const SOLO = DEMO && new URLSearchParams(location.search).get('demo') === 'solo';
+const spremiste = () => (SOLO ? sessionStorage : localStorage);
 
 // ---------- putanje u bazi ----------
 export const P = {
@@ -82,7 +86,7 @@ function najvisiProzor() {
 // Dijeli stanje između tabova (localStorage) i između okvira iste stranice (demo.html).
 function lokalnaBaza() {
   const K = 'kviz-demo-baza';
-  const citaj = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
+  const citaj = () => { try { return JSON.parse(spremiste().getItem(K)) || {}; } catch (e) { return {}; } };
   const vrh = najvisiProzor();
   if (!vrh.__kvizDemo) {
     const z = citaj();
@@ -94,7 +98,7 @@ function lokalnaBaza() {
   });
   const sacuvaj = () => {
     D.t = Math.max(Date.now(), D.t + 1);
-    try { localStorage.setItem(K, JSON.stringify({ t: D.t, s: D.s })); } catch (e) {}
+    try { spremiste().setItem(K, JSON.stringify({ t: D.t, s: D.s })); } catch (e) {}
     obavijesti();
   };
   // promjene iz drugih tabova; okviri iste stranice dijele D pa njihove (starije) poruke preskačemo
@@ -171,9 +175,9 @@ export function esc(s) {
 }
 
 export const ls = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  get(k) { try { return spremiste().getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { spremiste().setItem(k, v); } catch (e) {} },
+  del(k) { try { spremiste().removeItem(k); } catch (e) {} }
 };
 
 // ---------- dijalozi u stranici (alert/confirm ne rade svuda) ----------
@@ -393,12 +397,12 @@ export const MNOZILAC = 2;
 export const osnovniBodovi = (Q) => (Q.bodovi || (Q.tip === 'mojbroj' ? 2 : 1)) * MNOZILAC;
 export const bodPoParu = (Q) => (Q.bodPoParu || 0.5) * MNOZILAC;
 // bonus za brzinu u igrama (Moj broj, Spojnice, Sef, konačno u Asocijaciji): prvi, drugi, treći
-export const bonusBrzine = (mjesto) => [0, 3, 2, 1][mjesto] || 0;
+export const bonusBrzine = (mjesto) => (SOLO ? 0 : [0, 3, 2, 1][mjesto] || 0);
 // bonus za brzinu na pitanjima iz oblasti (samo potpuno tačni; ne u Rundi veza ni finalu; džoker ga ne duplira)
 export const BONUS_PITANJA = [0, 1.5, 1, 0.5];
 export const bonusPitanja = (mjesto) => BONUS_PITANJA[mjesto] || 0;
 // runde bez bonusa za brzinu na pitanjima: finale (zadnja), Runda veza, ili runda s bezBonusa: true
-export const rundaBezBonusa = (RUNDE, r) => r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
+export const rundaBezBonusa = (RUNDE, r) => SOLO || r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
 // mjesto ekipe među onima koje ispunjavaju uslov, po vremenu (1 = prvi), 0 ako ne ispunjava
 export function mjestoPoBrzini(svi, eid, uslov) {
   const red = Object.entries(svi || {}).filter(([id, o]) => o && typeof o.vrijeme === 'number' && uslov(o, id)).sort((a, b) => a[1].vrijeme - b[1].vrijeme).map(([id]) => id);
@@ -456,7 +460,7 @@ export function bodoviAsocijacije(rijeseno, eid) {
     const x = r[`k${k}`]; if (!x) continue;
     const m = redoslijed(rijeseno, `k${k}`).indexOf(eid) + 1;
     osnovno += x.otvKol <= 2 ? 2 : 1;
-    bonus += [0, 2, 1, 0.5][m] || 0;
+    bonus += SOLO ? 0 : [0, 2, 1, 0.5][m] || 0;
     opis.push(`${SLOVA[k]} ✓${m <= 3 ? ` ${m}.` : ''}`);
   }
   if (r.konacno) {
