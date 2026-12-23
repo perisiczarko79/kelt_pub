@@ -41,7 +41,8 @@
   #traka { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #0b2318; border-top: 1px solid rgba(217,169,59,.4); }
   #traka .stanje { flex: 1 1 auto; min-width: 0; font-size: .85rem; line-height: 1.3; color: var(--siva); overflow-wrap: anywhere; }
   #traka .stanje b { color: var(--krem); font-size: 1.05rem; }
-  #dalje { flex: none; min-width: min(9.5em, 42vw); min-height: 50px; padding: 10px 16px; }
+  #dalje { flex: none; min-width: min(9.5em, 42vw); min-height: 50px; padding: 10px 16px; transition: opacity .2s; }
+  #dalje.odmor { opacity: .55; } /* prvih ODMOR ms poslije promjene dodir ne djeluje: igrač to vidi */
   #dalje.tiho { background: transparent; color: var(--krem); border: 1px solid rgba(245,239,224,.35); min-height: 44px; min-width: min(7em, 32vw); font-size: .9rem; }
   #traka .ik { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.15rem; background: rgba(0,0,0,.3); color: var(--krem); border: 1px solid rgba(217,169,59,.5); }
   #traka .ik.skriveno { display: none; }
@@ -252,7 +253,7 @@ let cekam = '', od = 0, preskok = '', dugmeZa = '';
 let zeli = '';
 // kad je dugme na traci dobilo novo značenje: dodir u sljedećih ODMOR ms je drugi dio dvostrukog dodira
 // i ne smije pogoditi novo dugme (npr. „Preskoči“ sljedećeg pitanja)
-let promjena = 0;
+let promjena = 0, odmorT = 0;
 const ODMOR = 800;
 function otkucaj() {
   if (telefon && !telefon.dataset.spreman) uljepsaj();
@@ -301,7 +302,10 @@ let dugmeZnaci = '';
 function traka(tekst, lijevo = '', tiho = false) {
   const znaci = tekst + '|' + I.stanje.faza + (I.stanje.kljuc || I.stanje.r), kljuc = znaci + '|' + lijevo;
   if (dugmeZa === kljuc) return; dugmeZa = kljuc;
-  if (dugmeZnaci !== znaci) { dugmeZnaci = znaci; promjena = Date.now(); $('dalje').disabled = false; }
+  if (dugmeZnaci !== znaci) {
+    dugmeZnaci = znaci; promjena = Date.now(); $('dalje').disabled = false;
+    $('dalje').classList.add('odmor'); clearTimeout(odmorT); odmorT = setTimeout(() => $('dalje').classList.remove('odmor'), ODMOR);
+  }
   $('traka').classList.toggle('skriveno', !tekst);
   $('dalje').textContent = tekst; $('dalje').classList.toggle('tiho', tiho);
   $('stanjeT').innerHTML = lijevo;
