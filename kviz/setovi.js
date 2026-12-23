@@ -44,8 +44,20 @@ export async function nadjiSetove() {
       const m = await uvezi(f);
       setovi.push({ id: String(n), naziv: m.NAZIV || `Kviz ${n}`, fajl: f, RUNDE: m.RUNDE });
     } catch (e) {
-      setovi.push({ id: String(n), naziv: `Kviz ${n}`, fajl: f, greska: String(e && e.message || e), mreza: !(e instanceof SyntaxError || e instanceof ReferenceError) && !(await citljiv(f)) });
+      const uPisanju = e instanceof SyntaxError || e instanceof ReferenceError;
+      // fajl se čita, a import je pao: pregledač je zapamtio prekid — još jednom, s potpuno novom adresom,
+      // da se dobar kviz zbog trenutnog prekida ne proglasi „greškom u pisanju“ (panel bi ga izbacio)
+      let m = null;
+      if (!uPisanju && (await citljiv(f))) { try { m = await import(`${f}?p=${Date.now()}`); } catch (e2) { e = e2; } }
+      if (m) setovi.push({ id: String(n), naziv: m.NAZIV || `Kviz ${n}`, fajl: f, RUNDE: m.RUNDE });
+      else setovi.push({ id: String(n), naziv: `Kviz ${n}`, fajl: f, greska: String(e && e.message || e), mreza: !uPisanju && !(await citljiv(f)) });
     }
   }
   return setovi;
+}
+
+// Jedan kviz po broju, svježe skinut (panel ga traži kad aktivna igra koristi kviz koji se pri učitavanju nije skinuo)
+export async function ucitajSet(id) {
+  const n = parseInt(id); if (!(n >= 1)) return null;
+  try { const m = await import(`${fajl(n)}?p=${Date.now()}`); return m.RUNDE ? { id: String(n), RUNDE: m.RUNDE } : null; } catch (e) { return null; }
 }

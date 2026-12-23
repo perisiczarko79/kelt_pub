@@ -155,16 +155,23 @@
     }
     return {
       kreni: function () { gotov = false; clearTimeout(t); t = setTimeout(kvizCuvar.sporo, 12000); },
-      ok: function () { gotov = true; clearTimeout(t); if (d) { d.parentNode.removeChild(d); d = null; } },
+      ok: function () { gotov = true; clearTimeout(t); try { sessionStorage.removeItem('kviz-cuvar'); } catch (e) {} if (d) { d.parentNode.removeChild(d); d = null; } },
       // nešto se nije skinulo: pokušavaj u pozadini, pa osvježi stranicu čim adresa proradi
+      // adresa: fajl (ili lista fajlova) koji se nije skinuo — proba se baš on, ne stranica (stranica je dostupna i kad fajl nije)
       mreza: function (adresa) {
         gotov = false;
         pokazi('📶 Slab internet — povezujem se ponovo…<br><span style="font-weight:400;font-size:15px">Stranica će se sama osvježiti. Ako potraje, prebacite se na mobilne podatke ili drugi WiFi.</span>', true);
         if (ceka) return; ceka = true;
+        var adrese = [].concat(adresa || location.href);
+        // ako ni poslije 4 samo-osvježavanja ne proradi (pregledač pamti prekid), proba se rjeđe — svakih 15 s, bez vrtnje u krug
+        var n = 0; try { n = +sessionStorage.getItem('kviz-cuvar') || 0; } catch (e) {}
         (function probaj() {
           setTimeout(function () {
-            fetch(adresa || location.href, { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); else probaj(); }, probaj);
-          }, 3000);
+            Promise.all(adrese.map(function (a) { return fetch(a, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; }); })).then(function () {
+              try { sessionStorage.setItem('kviz-cuvar', n + 1); } catch (e) {}
+              location.reload();
+            }, probaj);
+          }, n < 4 ? 3000 : 15000);
         })();
       },
       sporo: function () {
@@ -176,11 +183,11 @@
   })();
   kvizCuvar.kreni();
 </script>
-<script type="module" onerror="kvizCuvar.mreza()">
+<script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
 import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
-import { nadjiSetove } from './setovi.js';
+import { nadjiSetove, ucitajSet } from './setovi.js';
 // svi kvizovi (pitanja.js, pitanja-2.js … — novi fajl se sam pojavi) i njihova automatska provjera
 const SVI_SETOVI = await nadjiSetove();
 // Neki kviz se nije skinuo zbog interneta: panel NE smije raditi bez njega (ocjenjivao bi po pogrešnom kvizu) — sačekaj vezu i osvježi
@@ -230,7 +237,7 @@ async function start() {
   let ucitano = new Set();
   let odjave = [];
   let trajanje = parseInt(ls.get('kviz-trajanje')) || CONFIG.trajanjePitanja;
-  let zatvaram = false, zadnjiPoredak = '', nepoznatSet = null;
+  let zatvaram = false, zadnjiPoredak = '', nepoznatSet = null, trazimSet = false;
 
   const $ = (id) => document.getElementById(id);
   $('trajanje').value = trajanje;
@@ -264,7 +271,7 @@ async function start() {
       if (v && v.set && v.set !== SET.id && SETOVI.some((x) => x.id === v.set)) { ls.set('kviz-set', v.set); location.reload(); return; }
       // igra po kvizu kojeg ovaj panel nema: ne ocjenjuj po pogrešnom kvizu, ponudi samo završetak igre
       nepoznatSet = v && v.set && v.set !== SET.id ? v.set : null;
-      if (nepoznatSet) { stanje = null; crtaj(); return; }
+      if (nepoznatSet) { stanje = null; crtaj(); traziSet(); return; }
       stanje = v; zatvaram = false; ucitano.add('stanje'); pratiAsoc(); racunaj(); crtaj();
     }));
     odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; ucitano.add('ekipe'); racunaj(); crtaj(); }));
@@ -395,12 +402,14 @@ async function start() {
   // sažetak večeri: datum, broj ekipa i konačni poredak (par stotina bajtova)
   async function arhiviraj(g = igraId) {
     if (!g) return;
-    const lista = g === igraId ? listaPoretka() : (await db.procitaj(P.poredak(g))) || [];
-    const ekipeIgre = g === igraId ? ekipe : (await db.procitaj(P.ekipe(g))) || {};
+    // igra po kvizu kojeg ovaj panel nema: poredak iz baze (upisao ga je panel koji je vodio igru), ne preračunat po pogrešnom kvizu
+    const lokalno = g === igraId && !nepoznatSet;
+    const lista = lokalno ? listaPoretka() : (await db.procitaj(P.poredak(g))) || [];
+    const ekipeIgre = lokalno ? ekipe : (await db.procitaj(P.ekipe(g))) || {};
     if (!Object.keys(ekipeIgre).length) return; // prazna igra — nema šta arhivirati
     const pocetak = (await db.procitaj(`${P.indeks()}/${g}`)) || (stanje && stanje.pocetak) || db.sad();
     await db.postavi(`${P.arhiva()}/${g}`, {
-      datum: pocetak, ekipa: Object.keys(ekipeIgre).length, set: g === igraId ? SET.naziv : null,
+      datum: pocetak, ekipa: Object.keys(ekipeIgre).length, set: lokalno ? SET.naziv : g === igraId && nepoznatSet ? `Kviz ${nepoznatSet}` : null,
       poredak: (Array.isArray(lista) ? lista : Object.values(lista)).map((x, i) => ({ ime: x.ime, bodovi: x.bodovi, mjesto: x.mjesto || i + 1 }))
     });
   }
@@ -780,6 +789,16 @@ async function start() {
     try { await arhiviraj(); } catch (e) { console.error(e); }
     await db.postavi(P.aktivna(), null);
   }
+  // aktivna igra po kvizu koji se nije skinuo: pokušavaj ga skinuti svakih 5 s, pa osvježi panel čim uspije
+  async function traziSet() {
+    if (trazimSet) return; trazimSet = true;
+    while (nepoznatSet) {
+      const x = await ucitajSet(nepoznatSet);
+      if (x && x.id === nepoznatSet) { ls.set('kviz-set', x.id); location.reload(); return; }
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+    trazimSet = false;
+  }
   $('btnZavrsi').onclick = async () => {
     if (!igraId) return obavijest('Nema aktivne igre.');
     if (stanje && !['kraj', 'cekanje'].includes(stanje.faza) && !(await potvrdi('Kviz je u toku. Završiti igru sada? Rezultat se čuva u arhivi.'))) return;
@@ -844,9 +863,9 @@ async function start() {
     const glavno = (t, fn) => red.append(dugme(t, fn, 'glavno puno'));
     const sporedno = (t, fn) => red.append(dugme(t, fn, 'sporedno'));
     if (nepoznatSet) {
-      el.innerHTML = `<b class="crveno">Aktivna igra koristi kviz „${esc(nepoznatSet)}“, kojeg ovaj panel nema.</b><p class="sivo mali">Osvježite stranicu. Ako se ponavlja, to je stara probna igra — završite je.</p>`;
+      el.innerHTML = `<b class="crveno">Aktivna igra koristi kviz „${esc(nepoznatSet)}“, koji se na ovom telefonu nije učitao.</b><p class="sivo mali">Panel ga sam pokušava skinuti i osvježiće se čim uspije. Ne završavajte igru ako kviz upravo traje — ekipe bi ostale bez igre.</p>`;
       glavno('Osvježi panel', () => location.reload());
-      sporedno('Završi tu igru', async () => { if (await potvrdi('Završiti ovu igru?')) await db.postavi(P.aktivna(), null); });
+      sporedno('Završi tu igru', async () => { if (await potvrdi(`Završiti igru po kvizu „${nepoznatSet}“ za SVE ekipe? Telefoni i TV prestaju s igrom; poredak iz baze se čuva u arhivi.`)) await zavrsiIgru(); });
       el.append(red); return;
     }
 

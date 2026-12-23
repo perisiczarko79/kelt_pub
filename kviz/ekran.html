@@ -119,16 +119,23 @@
     }
     return {
       kreni: function () { gotov = false; clearTimeout(t); t = setTimeout(kvizCuvar.sporo, 12000); },
-      ok: function () { gotov = true; clearTimeout(t); if (d) { d.parentNode.removeChild(d); d = null; } },
+      ok: function () { gotov = true; clearTimeout(t); try { sessionStorage.removeItem('kviz-cuvar'); } catch (e) {} if (d) { d.parentNode.removeChild(d); d = null; } },
       // nešto se nije skinulo: pokušavaj u pozadini, pa osvježi stranicu čim adresa proradi
+      // adresa: fajl (ili lista fajlova) koji se nije skinuo — proba se baš on, ne stranica (stranica je dostupna i kad fajl nije)
       mreza: function (adresa) {
         gotov = false;
         pokazi('📶 Slab internet — povezujem se ponovo…<br><span style="font-weight:400;font-size:15px">Stranica će se sama osvježiti. Ako potraje, prebacite se na mobilne podatke ili drugi WiFi.</span>', true);
         if (ceka) return; ceka = true;
+        var adrese = [].concat(adresa || location.href);
+        // ako ni poslije 4 samo-osvježavanja ne proradi (pregledač pamti prekid), proba se rjeđe — svakih 15 s, bez vrtnje u krug
+        var n = 0; try { n = +sessionStorage.getItem('kviz-cuvar') || 0; } catch (e) {}
         (function probaj() {
           setTimeout(function () {
-            fetch(adresa || location.href, { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); else probaj(); }, probaj);
-          }, 3000);
+            Promise.all(adrese.map(function (a) { return fetch(a, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; }); })).then(function () {
+              try { sessionStorage.setItem('kviz-cuvar', n + 1); } catch (e) {}
+              location.reload();
+            }, probaj);
+          }, n < 4 ? 3000 : 15000);
         })();
       },
       sporo: function () {
@@ -140,7 +147,7 @@
   })();
   kvizCuvar.kreni();
 </script>
-<script type="module" onerror="kvizCuvar.mreza()">
+<script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'promo.js'])">
 import { pokreniPromo, zaustaviPromo, pokreniPauzu } from './promo.js';
 import { baza, P, esc, demoTraka, budanEkran, PRAVILA_KRATKO, SLOVA, fmtSek, trkaAsocijacije, trkaSefa, SIMBOLI, SEF_POKUSAJA, iskoci, pratiIzlaske } from './kviz-zajednicko.js';
 
