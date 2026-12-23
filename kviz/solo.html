@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2318">
+<title>Kelt kviz — odigraj cijeli kviz sam</title>
+<meta name="description" content="Cijeli Kelt kviz na tvom telefonu: 10 rundi, igre, točenje piva. Bez prijave i bez čekanja. Koliko možeš skupiti?">
+<meta property="og:title" content="Kelt kviz — koliko možeš skupiti?">
+<meta property="og:description" content="Odigraj cijeli kviz sam na telefonu: 10 rundi, igre i točenje piva.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kelt-pub.vercel.app/kviz/solo.html">
+<meta property="og:image" content="https://kelt-pub.vercel.app/kviz/og-kviz.jpg">
+<link rel="icon" href="ikona.png">
+<link rel="apple-touch-icon" href="ikona.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="kviz.css">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  .logo-s { display: block; width: 100%; max-width: 230px; margin: 0 auto 14px; }
+  h1 { font-size: 1.7rem; line-height: 1.15; margin: 0 0 8px; text-align: center; }
+  .uvod { text-align: center; margin: 0 0 16px; color: var(--siva); }
+  .kartica { margin-bottom: 14px; }
+  .kartica h2 { font-size: 1.15rem; margin: 0 0 10px; color: var(--zlatna-svijetla); }
+  .kor { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+  .kor li { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); align-items: start; line-height: 1.4; }
+  .kor li > span { font-size: 1.15rem; }
+  details summary { cursor: pointer; font-weight: 700; padding: 6px 0; min-height: 32px; }
+  .tekst h3 { color: var(--zlatna); font-size: 1rem; margin: 14px 0 4px; }
+  .tekst ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .92rem; line-height: 1.4; }
+  #prijava { display: grid; gap: 12px; }
+  #igra { position: fixed; left: 0; right: 0; top: 0; height: 100%; display: flex; flex-direction: column; background: var(--zelena-tamna); }
+  #igra iframe { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; display: block; }
+  /* panel radi u pozadini; ne smije biti display:none, jer pregledač tada može uspavati njegove tajmere */
+  #panel { position: fixed; left: -10px; top: 0; width: 5px; height: 5px; border: 0; opacity: 0; pointer-events: none; }
+  #traka { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #0b2318; border-top: 1px solid rgba(217,169,59,.4); }
+  #traka .stanje { flex: 1 1 auto; min-width: 0; font-size: .85rem; line-height: 1.3; color: var(--siva); }
+  #traka .stanje b { color: var(--krem); font-size: 1.05rem; }
+  #dalje { flex: none; min-width: 9.5em; min-height: 50px; padding: 10px 16px; }
+  #dalje.tiho { background: transparent; color: var(--krem); border: 1px solid rgba(245,239,224,.35); min-height: 44px; min-width: 7em; font-size: .9rem; }
+  .skor { text-align: center; font-size: 4rem; font-weight: 800; line-height: 1; color: var(--zlatna-svijetla); margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .skor small { font-size: 1.4rem; color: var(--siva); font-weight: 600; }
+  .runde { display: grid; gap: 9px; }
+  .runde > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: .95rem; }
+  .runde b { font-variant-numeric: tabular-nums; }
+  .runde i { grid-column: 1 / -1; height: 6px; border-radius: 9px; background: rgba(0,0,0,.35); overflow: hidden; }
+  .runde i::after { content: ''; display: block; height: 100%; width: var(--w); background: var(--zlatna); border-radius: 9px; }
+  .poziv { text-align: center; border: 2px solid var(--zlatna); }
+  .poziv .kad { font-size: 1.35rem; font-weight: 800; color: var(--zlatna-svijetla); margin: 4px 0; }
+  .dug { display: grid; gap: 10px; }
+</style>
+</head>
+<body>
+<main id="uvod">
+  <img class="logo-s" src="logo-kelt.png" alt="Kelt Pub">
+  <h1>Koliko možeš skupiti sam?</h1>
+  <p class="uvod">Cijeli Kelt kviz, bez voditelja i bez čekanja. 10 rundi, oko 25 minuta.</p>
+
+  <section class="kartica">
+    <h2>Kako se igra</h2>
+    <ol class="kor">
+      <li><span>⏱️</span><div><b>Pitanje traje 20 sekundi.</b> Ukucaj odgovor i pošalji. Može samo jednom.</div></li>
+      <li><span>✅</span><div>Čim pošalješ, vidiš <b>tačan odgovor</b> i bodove.</div></li>
+      <li><span>▶️</span><div>Sljedeće pitanje počinje tek kad pritisneš <b>Dalje</b>, pa pauzu praviš kad hoćeš.</div></li>
+      <li><span>⏭️</span><div>Ne znaš? Pritisni <b>Preskoči</b> i ne čekaš da vrijeme istekne.</div></li>
+      <li><span>🃏</span><div>Imaš <b>jedan džoker</b>. Igraš ga prije početka runde i duplira njene bodove.</div></li>
+    </ol>
+  </section>
+
+  <section class="kartica">
+    <details id="pravilaD"><summary>📜 Bodovanje i pravila igara</summary><div class="tekst" id="pravilaU"></div></details>
+  </section>
+
+  <form class="kartica" id="prijava" autocomplete="off">
+    <label for="ime"><b>Tvoje ime</b></label>
+    <input type="text" id="ime" maxlength="24" placeholder="Ime ili nadimak" enterkeyhint="go">
+    <button class="puno" type="submit" id="pocni">Počni kviz</button>
+  </form>
+</main>
+
+<div id="igra" class="skriveno">
+  <div id="traka" class="skriveno"><div class="stanje" id="stanjeT"></div><button type="button" id="dalje"></button></div>
+</div>
+
+<main id="kraj" class="skriveno"></main>
+
+<!-- zajednički kod mora prepoznati solo režim prije nego što se učita -->
+<script>try { history.replaceState(null, '', location.pathname + '?demo=solo'); } catch (e) {}</script>
+<script type="module">
+// Solo kviz: pravi telefon (igra.html) i pravi panel (voditelj.html) rade u okvirima, a ova stranica pritiska dugmad
+// umjesto voditelja. Zato su pitanja, igre i ocjenjivanje isti kao na kvizu. Ništa ne ide u bazu: sve je u ovom tabu.
+import { baza, P, CONFIG, noviId, esc, obavijest, potvrdi, izracunaj, SEF_POKUSAJA, PAUZA_ASOC, osnovniBodovi, bodPoParu } from './kviz-zajednicko.js';
+import { RUNDE } from './pitanja.js';
+
+const SEKUNDI = 20;                 // po pitanju
+const IGRA_KRACE = 0.75;            // igre traju tri četvrtine vremena s pravog kviza
+const BLIZU = 10;                   // Moj broj: pola bodova do ove razlike (sam igrač bi inače uvijek bio „najbliži“)
+const KVIZ = { kad: 'Subota, 26.12. u 20h', do: new Date('2026-12-27T00:00:00+01:00') };
+const ADRESA = new URL('solo.html', location.href).href.split('?')[0];
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (Math.round((n || 0) * 100) / 100).toString().replace('.', ',');
+const mem = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+
+const PRAVILA = `<h3>Pitanja</h3><ul>
+    <li>Tačan odgovor nosi <b>2 boda</b>, djelimično tačan <b>1</b>.</li>
+    <li>Sitne greške u kucanju se priznaju, a slova č, ć, š, ž i đ nisu obavezna.</li>
+    <li>Zadnje pitanje Runde veze i svako pitanje u finalu nose <b>4 boda</b>.</li></ul>
+  <h3>🃏 Džoker</h3><ul>
+    <li>Jedan za cijeli kviz. Igraš ga dok je runda najavljena, prije prvog pitanja. Duplira bodove te runde. Ne važi u finalu.</li></ul>
+  <h3>🎮 Igre</h3><ul>
+    <li><b>Moj broj:</b> tačan broj 4 boda, do ${BLIZU} razlike 2 boda.</li>
+    <li><b>Spojnice:</b> 1 bod po tačnom paru. Za svaki pojam imaš jedan pokušaj.</li>
+    <li><b>Otključaj sef:</b> ${SEF_POKUSAJA} pokušaja. 🟢 tačan simbol na tačnom mjestu, 🟡 simbol postoji, ali na drugom mjestu. Iz 1–3 pokušaja 6 bodova, iz 4–5 četiri, iz šestog dva.</li>
+    <li><b>Asocijacija:</b> kolona 2 boda (1 ako su otvorena 3–4 njena polja). Konačno rješenje 4 boda do 6 otvorenih polja, 3 do 10, inače 2, i još po 2 boda za svaku neriješenu kolonu. Pogrešan pokušaj zaključava tablu ${PAUZA_ASOC / 1000} s.</li></ul>
+  <h3>🍺 Natoči pivo</h3><ul>
+    <li>Pivo do zlatne linije, pjena do ruba čaše. Točiš jednom i ne donosi bodove, ali se vidi na kraju.</li></ul>
+  <h3>Na pravom kvizu u Keltu</h3><ul>
+    <li>Igraju ekipe, pitanje traje 30 sekundi, a najbrži tačni odgovori donose bonus. Najbolje natočeno pivo dobija turu na račun kuće.</li></ul>`;
+$('pravilaU').innerHTML = PRAVILA;
+
+// najviše bodova po rundi
+const najvise = RUNDE.map((R) => R.pitanja.reduce((z, Q) => z + (Q.tip === 'pivo' ? 0 : Q.tip === 'spojnice' ? Q.parovi.length * bodPoParu(Q) : Q.tip === 'sef' ? 6 : Q.tip === 'asocijacija' ? 12 : osnovniBodovi(Q)), 0));
+const NAJVISE = najvise.reduce((a, b) => a + b, 0) + Math.max(...najvise.filter((x, r) => !RUNDE[r].bezDzokera)); // s džokerom na najboljoj rundi
+
+let db, g = null, ja = null, I = null, gotovo = false, telefon = null, panel = null;
+
+// ---------- početak ----------
+$('prijava').onsubmit = async (e) => {
+  e.preventDefault();
+  const ime = $('ime').value.trim().replace(/\s+/g, ' ');
+  if (ime.length < 2) return obavijest('Upiši ime (bar 2 slova).');
+  $('pocni').disabled = true; $('pocni').textContent = 'Pripremam…';
+  $('ime').blur();
+  await kreni(ime);
+};
+
+async function kreni(ime) {
+  db = await baza();
+  mem.set('kviz-trajanje', SEKUNDI); mem.set('kviz-set', '1');
+  g = await db.procitaj(P.aktivna());
+  if (!g) {
+    const id = noviId();
+    g = 'solo-' + noviId(5); // ekipa se upiše odmah, pa telefon preskače prijavu
+    await db.postavi(P.igra(g), { stanje: { faza: 'cekanje', pocetak: db.sad(), set: '1' }, ekipe: { [id]: { ime, vrijeme: db.sad() } } });
+    await db.postavi(P.aktivna(), g);
+    mem.set(`kviz-ekipa-${g}`, id);
+  }
+  ja = mem.get(`kviz-ekipa-${g}`);
+  db.slusaj(P.igra(g), (v) => { I = v; });
+  $('uvod').classList.add('skriveno'); $('igra').classList.remove('skriveno');
+  panel = document.createElement('iframe'); panel.id = 'panel'; panel.title = 'Voditelj (automatski)'; panel.tabIndex = -1; panel.setAttribute('aria-hidden', 'true');
+  panel.src = 'voditelj.html?demo=solo'; document.body.append(panel);
+  telefon = document.createElement('iframe'); telefon.title = 'Kviz'; telefon.src = 'igra.html?demo=solo';
+  $('igra').prepend(telefon);
+  mjeraj(); scrollTo(0, 0);
+  setInterval(() => { try { otkucaj(); } catch (e) { console.error(e); } }, 100);
+}
+
+// tastatura: okvir se smanji na vidljivi dio ekrana, pa dugme za slanje ostane iznad nje
+function mjeraj() {
+  const v = window.visualViewport; if (!v || !$('igra')) return;
+  $('igra').style.height = v.height + 'px'; $('igra').style.top = v.offsetTop + 'px';
+}
+if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
+
+// ---------- umjesto voditelja ----------
+const DUGME = { cekanje: /^Najavi rundu 1/, najava: /^Pokreni pitanje/, pitanje: /zatvori/i, zatvoreno: /^Prikaži odgovor/, odgovor: /^(Sljedeće pitanje|Prikaži poredak)/, poredak: /^Najavi rundu/ };
+let pritisnuto = '', kad = 0;
+function voditelj() { // pritisni veliko dugme na panelu, jednom po fazi (ponovo tek ako za 1,5 s nije uspjelo)
+  const s = I.stanje, kljuc = `${s.faza}/${s.r}/${s.q}`;
+  if (pritisnuto === kljuc && Date.now() - kad < 1500) return;
+  const d = panel.contentDocument, pin = d && d.getElementById('pinForma');
+  if (pin) { // čeka se dok panel ne skine pitanja; tek tada prima PIN
+    if (!pin.onsubmit || d.getElementById('cuvar') || Date.now() - kad < 400) return;
+    kad = Date.now(); d.getElementById('pinUnos').value = CONFIG.pinVoditelja; pin.querySelector('button').click(); return;
+  }
+  try { sessionStorage.removeItem('kviz-pin'); } catch (e) {} // da taj tab poslije ne otvori pravi panel bez PIN-a
+  const b = d && [...d.querySelectorAll('#akcija .glavno')].find((x) => DUGME[s.faza] && DUGME[s.faza].test(x.textContent.trim()));
+  if (!b) return;
+  pritisnuto = kljuc; kad = Date.now(); b.click();
+}
+
+function zavrsio(s) { // igrač je dao sve što može na ovom pitanju
+  const o = (((I.odgovori || {})[s.kljuc]) || {})[ja], rj = (((I.rijeseno || {})[s.kljuc]) || {})[ja] || {};
+  if (s.tip === 'asocijacija') return !!rj.konacno;
+  if (s.tip === 'sef') return !!rj.sef || Object.keys((((I.presude || {})[s.kljuc]) || {})[ja] || {}).length >= SEF_POKUSAJA;
+  if (s.tip === 'pivo') return !!o && o.ocjena != null;
+  return !!o;
+}
+
+function bodoviRunde(r) {
+  let z = 0;
+  for (const [k, v] of Object.entries(I.ocjene || {})) if (+k.split('-')[0] === r && v && typeof v[ja] === 'number') z += v[ja];
+  return (I.dzokeri || {})[ja] === r ? z * 2 : z;
+}
+const ukupno = () => RUNDE.reduce((z, R, r) => z + bodoviRunde(r), 0);
+
+let cekam = '', od = 0, preskok = '', dugmeZa = '';
+function otkucaj() {
+  if (telefon && !telefon.dataset.spreman) uljepsaj();
+  if (I && I.stanje && I.stanje.tip === 'pivo') popraviPivo();
+  if (!I || !I.stanje || gotovo) return;
+  const s = I.stanje, k = `${s.faza}/${s.r}/${s.q}`;
+  if (cekam !== k) { cekam = k; od = 0; }
+  if (s.faza === 'cekanje' || s.faza === 'poredak') { traka(''); return voditelj(); }
+  if (s.faza === 'najava') return traka('Počni rundu ▶', `Runda <b>${s.r + 1}</b> od ${RUNDE.length}`);
+  if (s.faza === 'pitanje') {
+    if (s.tip !== 'tekst' && !s.solo) { // igra: kraće vrijeme
+      const t = Math.round(s.trajanje * IGRA_KRACE / 5) * 5;
+      db.azuriraj(P.stanje(g), { solo: true, trajanje: t, kraj: s.pocetak + t * 1000 }); return;
+    }
+    if (preskok === s.kljuc) { traka(''); return voditelj(); }
+    if (zavrsio(s)) {
+      traka('');
+      if (!od) od = Date.now();
+      if (Date.now() - od > (s.tip === 'pivo' ? 3500 : 700)) voditelj();
+      return;
+    }
+    return traka('Preskoči', `Bodovi: <b>${fmt(ukupno())}</b>`, true);
+  }
+  if (s.faza === 'zatvoreno') {
+    traka(''); if (!od) od = Date.now();
+    if (s.tip === 'mojbroj') { // „najbliži“ nema smisla kad igra jedan: pola bodova samo ako je broj blizu
+      const Q = RUNDE[s.r].pitanja[s.q], o = (((I.odgovori || {})[s.kljuc]) || {})[ja], oc = (((I.ocjene || {})[s.kljuc]) || {})[ja];
+      if (o && oc == null && Date.now() - od < 1500) return;
+      const x = o && izracunaj(o.tekst, Q.brojevi);
+      if (oc && x && x.ok && Math.abs(x.v - Q.cilj) > BLIZU) { db.postavi(`${P.ocjene(g)}/${s.kljuc}/${ja}`, 0); return; }
+    }
+    if (Date.now() - od > 250) voditelj(); // ocjene su upisane
+    return;
+  }
+  if (s.faza === 'odgovor') {
+    const zadnje = s.q === RUNDE[s.r].pitanja.length - 1;
+    traka(!zadnje ? 'Dalje ▶' : s.r === RUNDE.length - 1 ? 'Moj rezultat 🏁' : 'Sljedeća runda ▶',
+      zadnje && najvise[s.r] ? `Runda: <b>${fmt(bodoviRunde(s.r))}</b><br>Ukupno: <b>${fmt(ukupno())}</b>` : `Bodovi: <b>${fmt(ukupno())}</b>`);
+  }
+}
+
+function traka(tekst, lijevo = '', tiho = false) {
+  const kljuc = tekst + '|' + lijevo + '|' + I.stanje.faza + (I.stanje.kljuc || I.stanje.r);
+  if (dugmeZa === kljuc) return; dugmeZa = kljuc;
+  $('traka').classList.toggle('skriveno', !tekst);
+  $('dalje').textContent = tekst; $('dalje').disabled = false; $('dalje').classList.toggle('tiho', tiho);
+  $('stanjeT').innerHTML = lijevo;
+}
+$('dalje').onclick = async () => {
+  const s = I.stanje;
+  if (s.faza === 'pitanje') {
+    if (s.tip !== 'tekst' && !(await potvrdi('Završiti ovu igru? Bodovi koje imaš ostaju.', 'Završi'))) return;
+    if (I.stanje.kljuc === s.kljuc) preskok = s.kljuc;
+    return;
+  }
+  if (s.faza === 'odgovor' && s.r === RUNDE.length - 1 && s.q === RUNDE[s.r].pitanja.length - 1) return kraj();
+  $('dalje').disabled = true; preskok = ''; voditelj();
+};
+
+// ---------- tekstovi na telefonu ----------
+// igra.html se ne mijenja: rečenice o TV-u, voditelju i drugim ekipama se ovdje zamijene prije nego što se prikažu
+const ZAMJENE = [
+  [/^Čekamo ostale ekipe\.$/, ''],
+  [/Vrijeme je isteklo\. Voditelj pregleda odgovore…/, 'Provjeravam odgovor…'],
+  [/Odgovor nije stigao na vrijeme.*/, 'Vrijeme je isteklo.'],
+  [/Pauza za šank: svaka ekipa jednom toči.*/, 'Pauza za šank: jednom točiš pivo na telefonu — pivo do zlatne linije, pjena do ruba. Bez bodova u kvizu.'],
+  [/^Natoči pivo za ekipu$/, 'Natoči pivo'],
+  [/^Niste poslali odgovor\.$/, 'Bez odgovora.'], [/^Niste odgovorili\.$/, 'Bez odgovora.'], [/^Niste natočili pivo\.$/, 'Pivo nije natočeno.'],
+  [/^Vi ste napisali:/, 'Tvoj odgovor:'], [/^Vi:/, 'Ti:'], [/\(vi: /, '(ti: '], [/^✓ vi$/, '✓ ti'],
+  [/Riješili ste: /, 'Riješeno: '], [/Niste riješili ništa\./, 'Ništa nije riješeno.'], [/otvorili ste (\d+) polja/, 'otvorenih polja: $1'],
+  [/Imate jedan džoker za cijeli kviz\. Igrate li ga na ovu rundu\?/, 'Imaš jedan džoker za cijeli kviz. Igraš li ga na ovu rundu?'],
+  [/Džoker ste već iskoristili/, 'Džoker je već iskorišten'], [/Spremite se!/, 'Spremi se!'],
+  [/provjerite prije slanja/, 'provjeri prije slanja'], [/^Vaše pivo:/, 'Tvoje pivo:'],
+  [/Dodirnite/, 'Dodirni'], [/dodirnite/, 'dodirni'], [/otvorite/, 'otvoriš'], [/pa upišite/, 'pa upiši'], [/^Složite/, 'Složi'], [/Imate (\d) pokušaj/, 'Imaš $1 pokušaj'], [/Potrošili ste svih/, 'Potrošeno svih']
+];
+function prevedi(korijen) {
+  const d = korijen.ownerDocument, h = d.createTreeWalker(korijen, NodeFilter.SHOW_TEXT);
+  for (let n; (n = h.nextNode());) {
+    const t = n.nodeValue; if (!t.trim()) continue;
+    const x = t.trim(), y = ZAMJENE.reduce((z, [a, b]) => z.replace(a, b), x);
+    if (y !== x) n.nodeValue = t.replace(x, () => y);
+  }
+  korijen.querySelectorAll('p').forEach((p) => { if (/^Prvi (pogodio|otključao):/.test(p.textContent)) p.remove(); });
+  const unos = korijen.querySelector('#unos'); if (unos && unos.placeholder === 'Vaš odgovor') unos.placeholder = 'Tvoj odgovor';
+  const s = I && I.stanje;
+  if (s && s.tip === 'pivo' && s.faza === 'odgovor') {
+    const o = (((I.odgovori || {})[s.kljuc]) || {})[ja], p = o ? o.ocjena || 0 : null;
+    const html = `<span class="znacka">Natoči pivo</span><div class="rezultat">${p == null ? '⏱️' : '🍺'}</div>
+      <p class="centar">${p == null ? 'Pivo nije natočeno.' : `Tvoje pivo: <b class="zlatno">${p}%</b>`}</p><p class="centar sivo">Na pravom kvizu najbolje natočeno pivo dobija turu na račun kuće.</p>`;
+    if (!korijen.querySelector('[data-solo]')) korijen.innerHTML = `<div data-solo>${html}</div>`;
+  }
+  korijen.style.visibility = s && (s.faza === 'poredak' || s.faza === 'cekanje') ? 'hidden' : '';
+}
+function uljepsaj() {
+  const d = telefon.contentDocument, sad = d && d.getElementById('sadrzaj');
+  if (!sad || !d.getElementById('btnPravila').onclick) return; // stranica se još učitava
+  telefon.dataset.spreman = 1;
+  const st = d.createElement('style');
+  st.textContent = '#hEkipa{font-size:0!important}#hEkipa b{font-size:.95rem}main{padding-bottom:24px!important}'; d.head.append(st);
+  new MutationObserver(() => prevedi(sad)).observe(sad, { childList: true, subtree: true });
+  prevedi(sad);
+  // pravila za solo igru umjesto pravila za ekipe (naš klik ide poslije onog iz igra.html)
+  d.getElementById('btnPravila').addEventListener('click', () => setTimeout(() => { d.getElementById('pravilaTekst').innerHTML = '<h2 style="margin-top:0">📜 Pravila</h2>' + PRAVILA; }, 0));
+}
+function popraviPivo() {
+  const o = telefon.contentDocument.getElementById('pivoOkvir'), pd = o && o.contentDocument;
+  if (!pd) return;
+  pd.querySelectorAll('h2, p').forEach((x) => {
+    if (x.dataset.solo) return;
+    if (/^🍺 Natoči pivo za ekipu$/.test(x.textContent.trim())) { x.dataset.solo = 1; x.textContent = '🍺 Natoči pivo'; }
+    else if (/^Imate jedno točenje/.test(x.textContent.trim())) { x.dataset.solo = 1; x.innerHTML = '<b>Točiš samo jednom.</b> Na pravom kvizu najbolje pivo večeri dobija turu na račun kuće.'; }
+  });
+  const p = pd.querySelector('#kRez');
+  if (p && p.childElementCount && !p.dataset.solo) { p.dataset.solo = 1; p.innerHTML = '<p style="color:var(--siva);margin:8px 0 0">Kviz se odmah nastavlja…</p>'; }
+}
+
+// ---------- kraj ----------
+function kraj() {
+  gotovo = true;
+  const uk = ukupno(), ime = I.ekipe[ja].ime, dz = (I.dzokeri || {})[ja];
+  const rP = RUNDE.findIndex((R) => R.pitanja.some((q) => q.tip === 'pivo')), oP = rP < 0 ? null : (((I.odgovori || {})[`${rP}-0`]) || {})[ja];
+  const pivo = oP && oP.ocjena != null ? oP.ocjena : null;
+  $('igra').remove(); panel.remove();
+  const uskoro = Date.now() < KVIZ.do.getTime();
+  $('kraj').innerHTML = `<img class="logo-s" src="logo-kelt.png" alt="Kelt Pub">
+    <section class="kartica"><p class="centar" style="margin:0">${esc(ime)}, tvoj rezultat je</p>
+      <div class="skor">${fmt(uk)}<small> / ${NAJVISE}</small></div>
+      ${pivo != null ? `<p class="centar" style="margin:0">🍺 Pivo natočeno <b class="zlatno">${pivo}%</b></p>` : ''}</section>
+    <section class="kartica poziv"><h2 style="margin:0">A sad s ekipom, uživo</h2>
+      <div class="kad">${uskoro ? KVIZ.kad : 'Kviz veče u Kelt Pubu'}</div>
+      <p style="margin:0">Kelt Pub, Foča. Nova pitanja, bonus za brzinu i tura za najbolje pivo. Skupi ekipu!</p></section>
+    <div class="dug"><button class="puno" id="podijeli">Izazovi prijatelje</button></div>
+    <section class="kartica" style="margin-top:14px"><h2>Po rundama</h2><div class="runde">${RUNDE.map((R, r) => !najvise[r] ? '' : `<div><span>${esc(R.naziv)}${dz === r ? ' 🃏' : ''}</span><b>${fmt(bodoviRunde(r))} / ${najvise[r] * (dz === r ? 2 : 1)}</b><i style="--w:${Math.round(100 * bodoviRunde(r) / najvise[r] / (dz === r ? 2 : 1))}%"></i></div>`).join('')}</div>
+      ${dz != null ? '<p class="sivo mali" style="margin:10px 0 0">🃏 Džoker: bodovi te runde su duplirani.</p>' : ''}</section>
+    <div class="dug"><button class="puno sporedno" id="ponovo">Igraj ispočetka</button></div>`;
+  $('kraj').classList.remove('skriveno'); scrollTo(0, 0);
+  $('podijeli').onclick = async () => {
+    const text = `Moj rezultat na Kelt kvizu: ${fmt(uk)} od ${NAJVISE} bodova. Možeš li bolje?`;
+    if (navigator.share) { try { await navigator.share({ title: 'Kelt kviz', text, url: ADRESA }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(`${text} ${ADRESA}`); obavijest('Tekst i link su kopirani. Zalijepi ih u poruku.'); } catch (e) { obavijest(`${text} ${ADRESA}`); }
+  };
+  $('ponovo').onclick = async () => {
+    if (!(await potvrdi('Početi ispočetka? Ovaj rezultat se briše.', 'Ispočetka'))) return;
+    try { sessionStorage.removeItem('kviz-demo-baza'); } catch (e) {}
+    location.href = ADRESA;
+  };
+}
+
+// osvježena stranica: nastavi gdje je stalo
+(async () => {
+  const b = await baza(), a = await b.procitaj(P.aktivna());
+  if (a && mem.get(`kviz-ekipa-${a}`)) kreni();
+})();
+</script>
+</body>
+</html>
