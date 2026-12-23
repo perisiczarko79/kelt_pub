@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2318">
+<meta name="robots" content="noindex">
+<title>Kelt Pub kviz</title>
+<link rel="icon" href="ikona.png">
+<link rel="apple-touch-icon" href="ikona.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b2318; }
+  #okvir { position: fixed; left: 0; right: 0; top: 0; height: 100%; }
+  #okvir iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<!--
+  Prava igra preko cijelog ekrana. U okviru je obična igra.html, bez ikakve izmjene: ista baza, ista ekipa na telefonu.
+  Ova stranica samo: 1) uključi cijeli ekran i zaključa rotaciju, 2) smanji okvir kad se otvori tastatura, 3) uklopi igre u ekran.
+  Ako nešto zapne, ekipa na istom telefonu otvori igra.html i nastavlja gdje je stala.
+-->
+<div id="okvir"></div>
+<script type="module">
+import { UKLOPI } from './uklapanje.js';
+const okvir = document.getElementById('okvir'), korijen = document.documentElement;
+const igra = document.createElement('iframe');
+igra.title = 'Kviz'; igra.allow = 'fullscreen; screen-wake-lock';
+igra.src = 'igra.html' + location.search; // ?demo i ?tim=1 rade kao u igra.html
+okvir.append(igra);
+
+// ---------- cijeli ekran i rotacija ----------
+const moze = !!(korijen.requestFullscreen || korijen.webkitRequestFullscreen) && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const uCijelom = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function uspravno() { // samo telefoni; tablet može i položen
+  if (Math.min(screen.width, screen.height) >= 600) return;
+  try { const p = screen.orientation.lock('portrait'); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function cijeliEkran() {
+  if (!moze || uCijelom()) return;
+  try { const p = korijen.requestFullscreen ? korijen.requestFullscreen({ navigationUI: 'hide' }) : korijen.webkitRequestFullscreen(); if (p && p.then) p.then(uspravno, () => {}); } catch (e) {}
+}
+let dugme = null;
+const osvjeziDugme = () => { if (dugme) dugme.style.display = moze && !uCijelom() ? '' : 'none'; };
+['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { osvjeziDugme(); mjeraj(); }));
+
+// ---------- tastatura: okvir se smanji na vidljivi dio, pa polje i dugme ostanu iznad nje ----------
+let visina = 0, sirina = 0, mjeriT = 0;
+const chromeAndroid = /Android/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|Firefox|EdgA|OPR/.test(navigator.userAgent);
+function mjeraj() {
+  const v = window.visualViewport; if (!v) return;
+  if (sirina !== v.width) { sirina = v.width; visina = 0; }
+  visina = Math.max(visina, v.height);
+  // Chrome u cijelom ekranu preko dna stavi traku (ključ, kartica) od 64 px, a ne uračuna je u visinu
+  const traka = v.height < visina * 0.72 && uCijelom() && chromeAndroid ? 66 : 0;
+  okvir.style.height = v.height - traka + 'px'; okvir.style.top = v.offsetTop + 'px';
+  clearTimeout(mjeriT); mjeriT = setTimeout(() => {
+    try {
+      const u = igra.contentDocument.activeElement, w = igra.contentWindow;
+      if (!u || u.tagName !== 'INPUT' || !u.form) return;
+      const dno = u.form.querySelector('button').getBoundingClientRect().bottom + 10 - w.innerHeight;
+      if (dno > 2) w.scrollBy(0, dno);
+    } catch (e) {}
+  }, 80);
+}
+if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
+mjeraj();
+
+// ---------- uklapanje ----------
+const CSS = UKLOPI + `
+  body.u header{margin-bottom:5px}
+  body.u header .marka img{height:20px!important}
+  body.u header button{min-height:32px!important;padding:3px 11px!important}
+  body.u header .ekipa{font-size:0!important}
+  body.u header .ekipa b{font-size:.9rem}
+  body.u .sef{--sef-p:clamp(16px,min(calc((100vw - 150px)/4),calc((100vh - 9rem - 180px)/6 - 9px)),58px)} /* zaglavlje ostaje vidljivo */`;
+let sredjeno = null, pokvareno = 0;
+function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama osvježi kad se vrati internet)
+  let d = null;
+  try { d = igra.contentDocument; } catch (e) {}
+  if (!d || (d.URL || '').startsWith('chrome-error')) { // okvir se nije učitao (nema interneta): probaj ponovo svake 4 s
+    if (!pokvareno) pokvareno = Date.now();
+    if (Date.now() - pokvareno > 4000) { pokvareno = Date.now(); igra.src = 'igra.html' + location.search; }
+    return;
+  }
+  pokvareno = 0;
+  if (d === sredjeno) return;
+  const sad = d.getElementById('sadrzaj'), desno = d.querySelector('header .desno');
+  if (!sad || !desno || !d.head) return;
+  sredjeno = d;
+  const st = d.createElement('style'); st.textContent = CSS; d.head.append(st);
+  dugme = d.createElement('button'); dugme.type = 'button'; dugme.textContent = '⛶'; dugme.setAttribute('aria-label', 'Cijeli ekran');
+  dugme.style.cssText = 'flex:none;min-height:44px;padding:8px 13px;font-size:1rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)';
+  dugme.onclick = cijeliEkran; desno.append(dugme); osvjeziDugme();
+  d.addEventListener('submit', (e) => { if (e.target.id === 'prijava') cijeliEkran(); }, true); // „Uđi u kviz“
+  const klase = () => {
+    const sl = sad.querySelector('.mb,.sp,.sef,.as2'), tece = !!sad.querySelector('.sekunde'), t = d.body.classList;
+    t.toggle('u', !!sl && tece);
+    t.toggle('asoc', !!sad.querySelector('.as2'));
+    t.toggle('o', !tece && !!sad.querySelector('.sef,.parovi-rj,.mreza-t'));
+    sad.querySelectorAll('.sef-red').forEach((x) => x.classList.toggle('prazan', !x.querySelector('.sl-simb')));
+  };
+  new MutationObserver(klase).observe(sad, { childList: true, subtree: true });
+  klase();
+}
+setInterval(sredi, 150); igra.addEventListener('load', sredi); sredi();
+</script>
+</body>
+</html>
