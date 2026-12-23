@@ -55,7 +55,8 @@
   .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
   .poslano { background: rgba(76, 194, 122, .15); border: 1px solid var(--tacno); border-radius: 12px; padding: 14px; }
   .poslano b { display: block; font-size: 1.2rem; margin-top: 4px; word-break: break-word; }
-  .veliko { font-size: 2.4rem; font-weight: 800; margin: 6px 0; }
+  .veliko, .pitanje-tekst { overflow-wrap: anywhere; }
+  .veliko { font-size: min(2.4rem, 11.5vw); font-weight: 800; margin: 6px 0; }
   .rezultat { font-size: 3rem; text-align: center; margin: 8px 0; }
   .odg { font-size: 1.5rem; font-weight: 800; color: var(--zlatna-svijetla); margin: 6px 0 16px; }
   .ponuda-dzoker { margin-top: 16px; border: 2px dashed var(--zlatna); border-radius: 12px; padding: 14px; }
@@ -129,6 +130,9 @@
   .rang li { display: flex; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.25); }
   .rang li.ja { outline: 2px solid var(--zlatna); }
   .rang .i { flex: 1; font-weight: 700; }
+  /* spojnice: kolone uvijek jednake; duga riječ (Raskoljnikov) se smanji i prelomi umjesto da pređe preko susjedne */
+  .sp > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .sp .sl-p { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: min(1.02rem, 4.6vw); }
 </style>
 </head>
 <body>
