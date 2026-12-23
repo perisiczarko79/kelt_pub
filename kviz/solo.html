@@ -18,6 +18,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="kviz.css">
 <style>
+  /* dodir na riječ ne smije označiti tekst ni otvoriti Googleovu pretragu (Chrome „Dodirni za pretragu“); kucanje radi normalno */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input { -webkit-user-select: text; user-select: text; }
   main { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
   .logo-s { display: block; width: 100%; max-width: 230px; margin: 0 auto 14px; }
   h1 { font-size: 1.7rem; line-height: 1.15; margin: 0 0 8px; text-align: center; }
