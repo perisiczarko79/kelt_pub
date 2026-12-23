@@ -33,9 +33,13 @@ const citljiv = async (f) => { try { return (await fetch(new URL(f, import.meta.
 export async function nadjiSetove() {
   const setovi = [];
   let promasaja = 0;
-  // solo.html igra samo Kviz 1: pitanja za naredne kvizove se gostu ne skidaju na telefon
-  const zadnji = new URLSearchParams(location.search).get('demo') === 'solo' ? 1 : 60;
-  for (let n = 1; n <= zadnji && promasaja < 2; n++) {
+  // solo.html: skida se samo kviz koji je igrač izabrao; pitanja za naredne kvizove ne smiju na telefon gosta
+  let prvi = 1, zadnji = 60;
+  if (new URLSearchParams(location.search).get('demo') === 'solo') {
+    prvi = 1; try { prvi = parseInt(sessionStorage.getItem('kviz-set')) || 1; } catch (e) {}
+    zadnji = prvi;
+  }
+  for (let n = prvi; n <= zadnji && promasaja < 2; n++) {
     const f = fajl(n);
     // 404 = tog kviza nema; prekid interneta NIJE isto: probaj još 3 puta, pa javi panelu (mreza: true)
     const st = await stanjeFajla(f);
