@@ -43,6 +43,9 @@
   #traka .ik { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.15rem; background: rgba(0,0,0,.3); color: var(--krem); border: 1px solid rgba(217,169,59,.5); }
   #traka .ik.skriveno { display: none; }
   #igra.tast #traka { display: none; } /* tastatura otvorena: sav prostor ide polju za upis */
+  #okreni { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; text-align: center; background: #0b2318; font-size: 1.4rem; font-weight: 800; }
+  #okreni.skriveno { display: none; }
+  #okreni span { display: block; font-size: 3rem; }
   .skor { text-align: center; font-size: 4rem; font-weight: 800; line-height: 1; color: var(--zlatna-svijetla); margin: 6px 0; font-variant-numeric: tabular-nums; }
   .skor small { font-size: 1.4rem; color: var(--siva); font-weight: 600; }
   .runde { display: grid; gap: 9px; }
@@ -88,6 +91,7 @@
 </div>
 
 <main id="kraj" class="skriveno"></main>
+<div id="okreni" class="skriveno"><div><span>📱</span>Okreni telefon uspravno</div></div>
 
 <!-- zajednički kod mora prepoznati solo režim prije nego što se učita -->
 <script>try { history.replaceState(null, '', location.pathname + '?demo=solo'); } catch (e) {}</script>
@@ -158,7 +162,7 @@ async function kreni(ime) {
   panel.src = 'voditelj.html?demo=solo'; document.body.append(panel);
   telefon = document.createElement('iframe'); telefon.title = 'Kviz'; telefon.src = 'igra.html?demo=solo';
   $('igra').prepend(telefon);
-  mjeraj(); scrollTo(0, 0);
+  mjeraj(); polozen(); scrollTo(0, 0);
   setInterval(() => { try { otkucaj(); } catch (e) { console.error(e); } }, 100);
 }
 
@@ -173,17 +177,26 @@ function mjeraj() {
 }
 if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
 
-// ---------- cijeli ekran (Android; iPhone ga u pregledaču ne dozvoljava) ----------
+// ---------- cijeli ekran (Android i Safari na novijim iPhoneima; Chrome na iPhoneu ne) ----------
 const el = document.documentElement, moze = !!(el.requestFullscreen || el.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const uCijelom = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function cijeliEkran() {
   if (!moze || uCijelom()) return;
-  try { const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  try { const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen(); if (p && p.then) p.then(uspravno, () => {}); } catch (e) {}
 }
+// uspravno: pregledač dozvoljava zaključavanje samo u cijelom ekranu (Android); ostali dobiju poruku „Okreni telefon“
+function uspravno() { try { const p = screen.orientation.lock('portrait'); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 const dugmeCijeli = () => $('cijeli') && $('cijeli').classList.toggle('skriveno', !moze || uCijelom());
 $('cijeli').onclick = cijeliEkran;
 ['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, dugmeCijeli));
 dugmeCijeli();
+function polozen() { // po položaju telefona, ne po obliku prozora: otvorena tastatura napravi prozor širim nego višim
+  const o = screen.orientation && screen.orientation.type;
+  const lezi = o ? o.startsWith('landscape') : Math.abs(window.orientation || 0) === 90;
+  $('okreni').classList.toggle('skriveno', !(lezi && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 && !$('igra')?.classList.contains('skriveno') && $('igra')));
+}
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', polozen);
+['orientationchange', 'resize'].forEach((d) => addEventListener(d, () => setTimeout(polozen, 150)));
 $('pravM').onclick = () => telefon.contentDocument.getElementById('btnPravila').click();
 
 // ---------- umjesto voditelja ----------
