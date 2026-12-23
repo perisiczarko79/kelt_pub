@@ -55,7 +55,8 @@
   .sekunde { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
   .poslano { background: rgba(76, 194, 122, .15); border: 1px solid var(--tacno); border-radius: 12px; padding: 14px; }
   .poslano b { display: block; font-size: 1.2rem; margin-top: 4px; word-break: break-word; }
-  .veliko { font-size: 2.4rem; font-weight: 800; margin: 6px 0; }
+  .veliko, .pitanje-tekst { overflow-wrap: anywhere; }
+  .veliko { font-size: min(2.4rem, 11.5vw); font-weight: 800; margin: 6px 0; }
   .rezultat { font-size: 3rem; text-align: center; margin: 8px 0; }
   .odg { font-size: 1.5rem; font-weight: 800; color: var(--zlatna-svijetla); margin: 6px 0 16px; }
   .ponuda-dzoker { margin-top: 16px; border: 2px dashed var(--zlatna); border-radius: 12px; padding: 14px; }
@@ -129,6 +130,9 @@
   .rang li { display: flex; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.25); }
   .rang li.ja { outline: 2px solid var(--zlatna); }
   .rang .i { flex: 1; font-weight: 700; }
+  /* spojnice: kolone uvijek jednake; duga riječ (Raskoljnikov) se smanji i prelomi umjesto da pređe preko susjedne */
+  .sp > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .sp .sl-p { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: min(1.02rem, 4.6vw); }
 </style>
 </head>
 <body>
@@ -271,7 +275,7 @@ if (!DEMO) db.slusaj('.info/connected', (v) => {
 function veza(ima) {
   naVezi = ima;
   let t = document.getElementById('nemaVeze');
-  if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor će se poslati kad se veza vrati'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;font-size:.9rem'; document.body.append(t); }
+  if (!naVezi && !t) { t = document.createElement('div'); t.id = 'nemaVeze'; t.textContent = '📵 Nema interneta — odgovor stiže ako se veza vrati prije kraja vremena'; t.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:60;background:#e0604f;color:#fff;font-weight:700;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;font-size:.9rem'; document.body.append(t); }
   if (naVezi && t) t.remove();
   // prikaz tek kad se cijela stranica učita (prikazi koristi varijable deklarisane niže)
   setTimeout(() => { zadnjiPrikaz = ''; prikazi(); }, 0);
@@ -489,7 +493,7 @@ function prikazi() {
     case 'zatvoreno':
       return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
-        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : (mojOdgovor || (s.tip === 'spojnice' && Object.keys(tabla.pok || {}).length)) ? poslanoHtml(s, mojOdgovor || {}) : '<p class="sivo">Niste poslali odgovor.</p>'}
+        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : (mojOdgovor || (s.tip === 'spojnice' && Object.keys(tabla.pok || {}).length)) ? poslanoHtml(s, mojOdgovor || {}) : `<p class="sivo">${odbijen === s.kljuc ? 'Odgovor nije stigao na vrijeme (prekid interneta). Recite voditelju — može ga ručno priznati.' : 'Niste poslali odgovor.'}</p>`}
         <p class="sivo">Vrijeme je isteklo. Voditelj pregleda odgovore…</p>`);
 
     case 'odgovor': {
@@ -500,12 +504,12 @@ function prikazi() {
         <div class="pitanje-tekst">${esc(s.tekst)}</div>${rjesenjeHtml(s)}
         <div class="rezultat">${pobjeda ? '🍺' : mojOdgovor ? '🍀' : '⏱️'}</div>
         <p class="centar">${pobjeda ? '<b class="zlatno">Vaša tura je na račun kuće — javite se na šank!</b>' : mojOdgovor ? `Vaše pivo: <b>${mojOdgovor.ocjena}%</b>` : 'Niste natočili pivo.'}</p>`);
-      const ikona = s.tip === 'sef' ? (tabla.rijeseno.sef ? '🔓' : '🔒') : s.tip === 'asocijacija' ? (b > 0 ? '✅' : '❌') : !igrao ? '⏱️' : b >= (s.bodovi || 1) ? '✅' : b > 0 ? '🌗' : '❌';
+      const ikona = s.tip === 'sef' ? (tabla.rijeseno.sef ? '🔓' : '🔒') : s.tip === 'asocijacija' ? (b > 0 ? '✅' : '❌') : !igrao && !(b > 0) ? '⏱️' : b >= (s.bodovi || 1) ? '✅' : b > 0 ? '🌗' : '❌';
       return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
         ${rjesenjeHtml(s)}
         <div class="rezultat">${ikona}</div>
-        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : 'Niste odgovorili.<br>'}
+        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : b > 0 ? 'Voditelj vam je priznao odgovor.<br>' : 'Niste odgovorili.<br>'}
         ${(() => { const dz = mojDzoker === s.r && b > 0, u = dz ? b * 2 : b; return `<span class="zlatno"><b>+${fmt(u)}</b> ${rijecBod(u)}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>`);
     }
 
@@ -573,20 +577,24 @@ function rjesenjeHtml(s) {
   return `<div class="sivo mali">Tačan odgovor</div><div class="odg">${esc(s.odgovor)}</div>${s.objasnjenje ? `<p class="sivo" style="margin-top:-8px">ℹ️ ${esc(s.objasnjenje)}</p>` : ''}`;
 }
 
+let nacrt = { kljuc: null, t: '' }, odbijen = null; // upisan a neposlan odgovor; pitanje na kom je baza odbila zakašnjeli odgovor
 function prikaziTekst(glava) {
   const s = stanje;
   postaviHtml(glava + `<form id="forma" data-aktivno autocomplete="off">
     <input type="text" id="unos" maxlength="100" placeholder="Vaš odgovor" enterkeyhint="send">
     <button class="puno" type="submit">Pošalji odgovor</button>
     <p class="sivo mali" style="margin:0">Šalje se samo jednom — provjerite prije slanja.${stanje && stanje.bonusBrzine ? '<br>⚡ Prva tri tačna odgovora dobijaju bonus +1,5 · +1 · +0,5' : ''}</p></form>`);
-  const f = document.getElementById('forma');
+  const f = document.getElementById('forma'), kljuc = s.kljuc, polje = document.getElementById('unos');
+  // započet odgovor ostaje i kad vrijeme istekne pa se produži
+  if (nacrt.kljuc === kljuc && !polje.value) polje.value = nacrt.t;
+  polje.oninput = () => { nacrt = { kljuc, t: polje.value }; };
   f.onsubmit = async (e) => {
     e.preventDefault();
     const t = document.getElementById('unos').value.trim();
     if (!t) return prazanUnos(document.getElementById('unos'));
     f.querySelector('button').disabled = true;
     try { await posalji({ tekst: t, vrijeme: db.sad() }); }
-    catch (err) { obavijest('Odgovor nije primljen (vrijeme je možda isteklo).'); f.querySelector('button').disabled = false; }
+    catch (err) { odbijen = kljuc; zadnjiPrikaz = ''; prikazi(); obavijest('Odgovor nije stigao na vrijeme. Recite voditelju — može ga ručno priznati.'); }
   };
 }
 
@@ -665,6 +673,8 @@ function asocSazetak() {
   return `<p class="centar mali">${d.length ? 'Riješili ste: ' + d.join(' · ') : 'Niste riješili ništa.'} · otvorili ste ${tabla.trazeno.size || Object.keys(tabla.polja).filter((x) => x.includes('-')).length} polja</p>`;
 }
 const zakljucano = () => tabla.kazna && db.sad() < tabla.kazna;
+// poslan pokušaj bez presude (panel kasni): sljedeći tek kad stigne, inače bi pao na zaključanu tablu koju ekipa ne vidi
+const cekaPresudu = () => Object.keys(tabla.pok || {}).some((id) => (tabla.presude || {})[id] == null);
 
 let asCilj = { kljuc: null, k: 'konacno' };
 function prikaziAsocijaciju(glava, ostalo) {
@@ -689,7 +699,7 @@ function prikaziAsocijaciju(glava, ostalo) {
   const red2 = (k1, k2, red) => polje(k1, red) + polje(k2, red);
   const imeCilja = asCilj.k === 'konacno' ? 'konačno rješenje' : `kolona ${SLOVA[+asCilj.k.slice(1)]}`;
   const traka = lock ? `<div class="as-lock">❌ Pogrešno! Tabla je zaključana još <b id="lockSek">${Math.ceil((tabla.kazna - db.sad()) / 1000)}</b> s</div>`
-    : tabla.cekam ? '<div class="as-info">Provjeravam…</div>' : '';
+    : aktivno && (tabla.cekam || cekaPresudu()) ? '<div class="as-info">⏳ Provjeravam odgovor… sačekajte pa pokušajte sljedeći.</div>' : '';
   postaviHtml(glava + `<div ${aktivno ? 'data-aktivno' : ''} class="sl">
     ${kraj ? `<div class="poslano">🏆 Konačno rješenje: <b>${esc(kraj.tekst)}</b></div><p class="sivo mali">Čekamo ostale ekipe.</p>`
       : `<p class="sivo mali" style="margin-top:0">Dodirnite polje da ga otvorite. Za rješenje dodirnite <b>A ?</b>, <b>B ?</b>… ili <b>KONAČNO</b>, pa upišite. Pogrešan odgovor zaključa tablu na ${PAUZA_ASOC / 1000} s.</p>`}
@@ -722,7 +732,7 @@ function prikaziAsocijaciju(glava, ostalo) {
   $s.querySelectorAll('.as-forma').forEach((f) => {
     f.onsubmit = async (e) => {
       e.preventDefault();
-      if (zakljucano()) return;
+      if (zakljucano() || cekaPresudu()) return;
       const inp = f.querySelector('input'); const t = inp.value.trim();
       if (!t) return prazanUnos(inp);
       inp.value = ''; tabla.cekam = f.dataset.k; zadnjiPrikaz = ''; prikazi();
@@ -792,7 +802,7 @@ function prikaziSef(glava, ostalo) {
 function cekaVoditelja() {
   const stao = stanje && stanje.faza === 'pitanje' && stanje.otkucaj && db.sad() - stanje.otkucaj > 12000;
   let t = document.getElementById('cekaVoditelja');
-  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — vrijeme će se produžiti'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font-size:1rem'; document.body.append(t); }
+  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — kviz se odmah nastavlja'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font-size:1rem'; document.body.append(t); }
   if (!stao && t) t.remove();
 }
 setInterval(cekaVoditelja, 1000);
