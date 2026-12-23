@@ -173,10 +173,13 @@ async function kreni(ime) {
 let visina = 0, sirina = 0, mjeriT = 0;
 function mjeraj() {
   const v = window.visualViewport; if (!v || !$('igra')) return;
-  $('igra').style.height = v.height + 'px'; $('igra').style.top = v.offsetTop + 'px';
   if (sirina !== v.width) { sirina = v.width; visina = 0; }
   visina = Math.max(visina, v.height);
-  $('igra').classList.toggle('tast', v.height < visina * 0.72);
+  const tast = v.height < visina * 0.72;
+  // Chrome na Androidu u cijelom ekranu preko dna stranice stavi traku (ključ, kartica) visoku 64 px, a ne uračuna je u visinu
+  const traka = tast && uCijelom() && /Android/i.test(navigator.userAgent) ? 66 : 0;
+  $('igra').style.height = v.height - traka + 'px'; $('igra').style.top = v.offsetTop + 'px';
+  $('igra').classList.toggle('tast', tast);
   // tastatura se otvara u koracima: poslije svakog dovedi dugme za slanje iznad nje
   clearTimeout(mjeriT); mjeriT = setTimeout(() => {
     const d = telefon && telefon.contentDocument, u = d && d.activeElement;
