@@ -31,7 +31,7 @@ export const RUNDE = [
       {"p": "Koji je prvi otkriveni asteroid (Pjaci, 1801)?", "o": "Ceres", "objasnjenje": "Danas se vodi kao patuljasta planeta.", "prihvati": ["ceres", "cerera"]},
       {"p": "Po kom italijansko-američkom fizičaru je nazvan hemijski element s atomskim brojem 100?", "o": "Enriko Fermi", "objasnjenje": "Element se zove fermijum.", "prihvati": ["fermi", "enriko fermi", "enrico fermi"]},
       {"p": "Koja velika divlja životinja ubija najviše ljudi u Africi?", "o": "Nilski konj", "objasnjenje": "Na kopnu je brz i agresivan, ne samo u vodi.", "prihvati": ["nilski konj", "vodenkonj", "hipopotamus", "nilskog konja"]},
-      {"p": "Koja ptica nese najmanja jaja u odnosu na veličinu svog tijela?", "o": "Noj", "objasnjenje": "Nojevo jaje je najveće, ali je u odnosu na nojevo tijelo najmanje.", "prihvati": ["noj", "nojevi"]}
+      {"p": "Koja ptica nosi najmanja jaja u odnosu na veličinu svog tijela?", "o": "Noj", "objasnjenje": "Nojevo jaje je najveće, ali je u odnosu na nojevo tijelo najmanje.", "prihvati": ["noj", "nojevi"]}
     ]
   },
   {
