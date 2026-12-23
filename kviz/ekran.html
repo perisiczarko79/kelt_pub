@@ -396,7 +396,7 @@ function mrezaTV(otvorena, kolone, konacno) {
 function cekaVoditelja() {
   const stao = stanje && stanje.faza === 'pitanje' && stanje.otkucaj && db.sad() - stanje.otkucaj > 12000;
   let t = document.getElementById('cekaVoditelja');
-  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — vrijeme će se produžiti'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px;font-size:1.6em'; document.body.append(t); }
+  if (stao && !t) { t = document.createElement('div'); t.id = 'cekaVoditelja'; t.textContent = '⏸ Čekamo voditelja — kviz se odmah nastavlja'; t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#d9a93b;color:#0b2318;font-weight:800;text-align:center;padding:12px;font-size:1.6em'; document.body.append(t); }
   if (!stao && t) t.remove();
 }
 setInterval(cekaVoditelja, 1000);
