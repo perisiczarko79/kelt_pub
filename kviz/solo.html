@@ -170,13 +170,23 @@ async function kreni(ime) {
 }
 
 // tastatura: okvir se smanji na vidljivi dio ekrana, pa dugme za slanje ostane iznad nje
-let visina = 0, sirina = 0;
+let visina = 0, sirina = 0, mjeriT = 0;
 function mjeraj() {
   const v = window.visualViewport; if (!v || !$('igra')) return;
-  $('igra').style.height = v.height + 'px'; $('igra').style.top = v.offsetTop + 'px';
   if (sirina !== v.width) { sirina = v.width; visina = 0; }
   visina = Math.max(visina, v.height);
-  $('igra').classList.toggle('tast', v.height < visina * 0.72);
+  const tast = v.height < visina * 0.72;
+  // Chrome na Androidu u cijelom ekranu preko dna stranice stavi traku (ključ, kartica) visoku 64 px, a ne uračuna je u visinu
+  const traka = tast && uCijelom() && /Android/i.test(navigator.userAgent) ? 66 : 0;
+  $('igra').style.height = v.height - traka + 'px'; $('igra').style.top = v.offsetTop + 'px';
+  $('igra').classList.toggle('tast', tast);
+  // tastatura se otvara u koracima: poslije svakog dovedi dugme za slanje iznad nje
+  clearTimeout(mjeriT); mjeriT = setTimeout(() => {
+    const d = telefon && telefon.contentDocument, u = d && d.activeElement;
+    if (!u || u.tagName !== 'INPUT' || !u.form) return;
+    const b = u.form.querySelector('button'), w = telefon.contentWindow, dno = b.getBoundingClientRect().bottom + 10 - w.innerHeight;
+    if (dno > 2) w.scrollBy(0, dno);
+  }, 80);
 }
 if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
 
@@ -205,15 +215,18 @@ $('pravM').onclick = () => telefon.contentDocument.getElementById('btnPravila').
 // ---------- umjesto voditelja ----------
 const DUGME = { cekanje: /^Najavi rundu 1/, najava: /^Pokreni pitanje/, pitanje: /zatvori|^Završi (sef|asocijaciju)/i, zatvoreno: /^Prikaži odgovor/, odgovor: /^(Sljedeće pitanje|Prikaži poredak)/, poredak: /^Najavi rundu/ };
 let pritisnuto = '', kad = 0;
+let pinKad = 0;
+function prijaviPanel() { // vraća true dok panel još nije spreman; radi se stalno, i kad se stranica osvježi usred pitanja
+  const d = panel.contentDocument, pin = d && d.getElementById('pinForma');
+  if (!pin) { if (d && d.querySelector('#akcija .glavno')) { try { sessionStorage.removeItem('kviz-pin'); } catch (e) {} return false; } return true; } // da taj tab poslije ne otvori pravi panel bez PIN-a
+  if (!pin.onsubmit || d.getElementById('cuvar') || Date.now() - pinKad < 400) return true;
+  pinKad = Date.now(); d.getElementById('pinUnos').value = CONFIG.pinVoditelja; pin.querySelector('button').click();
+  return true;
+}
 function voditelj() { // pritisni veliko dugme na panelu, jednom po fazi (ponovo tek ako za 1,5 s nije uspjelo)
   const s = I.stanje, kljuc = `${s.faza}/${s.r}/${s.q}`;
   if (pritisnuto === kljuc && Date.now() - kad < 1500) return;
-  const d = panel.contentDocument, pin = d && d.getElementById('pinForma');
-  if (pin) { // čeka se dok panel ne skine pitanja; tek tada prima PIN
-    if (!pin.onsubmit || d.getElementById('cuvar') || Date.now() - kad < 400) return;
-    kad = Date.now(); d.getElementById('pinUnos').value = CONFIG.pinVoditelja; pin.querySelector('button').click(); return;
-  }
-  try { sessionStorage.removeItem('kviz-pin'); } catch (e) {} // da taj tab poslije ne otvori pravi panel bez PIN-a
+  const d = panel.contentDocument;
   const b = d && [...d.querySelectorAll('#akcija .glavno')].find((x) => DUGME[s.faza] && DUGME[s.faza].test(x.textContent.trim()));
   if (!b) return;
   pritisnuto = kljuc; kad = Date.now(); b.click();
@@ -237,6 +250,7 @@ const ukupno = () => RUNDE.reduce((z, R, r) => z + bodoviRunde(r), 0);
 let cekam = '', od = 0, preskok = '', dugmeZa = '';
 function otkucaj() {
   if (telefon && !telefon.dataset.spreman) uljepsaj();
+  if (prijaviPanel() && I && I.stanje && I.stanje.faza === 'cekanje') return;
   if (I && I.stanje && I.stanje.tip === 'pivo') popraviPivo();
   if (!I || !I.stanje || gotovo) return;
   const s = I.stanje, k = `${s.faza}/${s.r}/${s.q}`;
@@ -248,6 +262,7 @@ function otkucaj() {
       const t = Math.round(s.trajanje * IGRA_KRACE / 5) * 5;
       db.azuriraj(P.stanje(g), { solo: true, trajanje: t, kraj: s.pocetak + t * 1000 }); return;
     }
+    if (db.sad() > s.kraj + 1200) { traka(''); return voditelj(); } // vrijeme isteklo, a panel nije sam zatvorio pitanje
     if (preskok === s.kljuc) { traka(''); return voditelj(); }
     if (zavrsio(s)) {
       traka('');
@@ -315,6 +330,7 @@ const ZAMJENE = [
 const IGRE = ['mojbroj', 'spojnice', 'sef', 'asocijacija'];
 const UKLOPI = `
   #hEkipa{font-size:0!important}#hEkipa b{font-size:.95rem}main{padding-bottom:24px!important}
+  #cekaVoditelja{display:none!important} /* voditelja nema */
   body.u main{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;padding:8px 10px!important}
   body.u header{display:none}
   body.u #sadrzaj{flex:1 1 auto;display:flex;flex-direction:column;padding:10px 12px}
@@ -334,7 +350,8 @@ const UKLOPI = `
   body.u.asoc .sl>p.sivo{margin-top:7px!important}
   body.u .sl:has(.as-lock)>p.sivo,body.u .sl:has(.as-info)>p.sivo{display:none}
   body.u .as-lock,body.u .as-info{margin-top:7px}
-  body.u .as-forma{margin-top:7px}
+  /* uvijek na dnu vidljivog dijela: tastatura (i traka s ključem i karticom iznad nje) ne može ga prekriti */
+  body.u .as-forma{position:sticky;bottom:0;z-index:5;margin:7px -12px -10px;padding:0 12px 10px;background:#123826}
   body.u .as-forma input{padding:9px 12px}
   body.u .as-lock,body.u .as-info{padding:6px;margin-bottom:6px;font-size:.9rem}
   body.u .sp{flex:1 1 auto;margin:0}
