@@ -40,6 +40,9 @@
   #traka .stanje b { color: var(--krem); font-size: 1.05rem; }
   #dalje { flex: none; min-width: 9.5em; min-height: 50px; padding: 10px 16px; }
   #dalje.tiho { background: transparent; color: var(--krem); border: 1px solid rgba(245,239,224,.35); min-height: 44px; min-width: 7em; font-size: .9rem; }
+  #traka .ik { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.15rem; background: rgba(0,0,0,.3); color: var(--krem); border: 1px solid rgba(217,169,59,.5); }
+  #traka .ik.skriveno { display: none; }
+  #igra.tast #traka { display: none; } /* tastatura otvorena: sav prostor ide polju za upis */
   .skor { text-align: center; font-size: 4rem; font-weight: 800; line-height: 1; color: var(--zlatna-svijetla); margin: 6px 0; font-variant-numeric: tabular-nums; }
   .skor small { font-size: 1.4rem; color: var(--siva); font-weight: 600; }
   .runde { display: grid; gap: 9px; }
@@ -81,7 +84,7 @@
 </main>
 
 <div id="igra" class="skriveno">
-  <div id="traka" class="skriveno"><div class="stanje" id="stanjeT"></div><button type="button" id="dalje"></button></div>
+  <div id="traka" class="skriveno"><div class="stanje" id="stanjeT"></div><button type="button" id="cijeli" class="ik skriveno" aria-label="Cijeli ekran">⛶</button><button type="button" id="pravM" class="ik skriveno" aria-label="Pravila">📜</button><button type="button" id="dalje"></button></div>
 </div>
 
 <main id="kraj" class="skriveno"></main>
@@ -131,6 +134,7 @@ $('prijava').onsubmit = async (e) => {
   e.preventDefault();
   const ime = $('ime').value.trim().replace(/\s+/g, ' ');
   if (ime.length < 2) return obavijest('Upiši ime (bar 2 slova).');
+  cijeliEkran(); // mora odmah na dodir, prije bilo kakvog čekanja
   $('pocni').disabled = true; $('pocni').textContent = 'Pripremam…';
   $('ime').blur();
   await kreni(ime);
@@ -159,14 +163,31 @@ async function kreni(ime) {
 }
 
 // tastatura: okvir se smanji na vidljivi dio ekrana, pa dugme za slanje ostane iznad nje
+let visina = 0, sirina = 0;
 function mjeraj() {
   const v = window.visualViewport; if (!v || !$('igra')) return;
   $('igra').style.height = v.height + 'px'; $('igra').style.top = v.offsetTop + 'px';
+  if (sirina !== v.width) { sirina = v.width; visina = 0; }
+  visina = Math.max(visina, v.height);
+  $('igra').classList.toggle('tast', v.height < visina * 0.72);
 }
 if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
 
+// ---------- cijeli ekran (Android; iPhone ga u pregledaču ne dozvoljava) ----------
+const el = document.documentElement, moze = !!(el.requestFullscreen || el.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const uCijelom = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function cijeliEkran() {
+  if (!moze || uCijelom()) return;
+  try { const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+const dugmeCijeli = () => $('cijeli') && $('cijeli').classList.toggle('skriveno', !moze || uCijelom());
+$('cijeli').onclick = cijeliEkran;
+['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, dugmeCijeli));
+dugmeCijeli();
+$('pravM').onclick = () => telefon.contentDocument.getElementById('btnPravila').click();
+
 // ---------- umjesto voditelja ----------
-const DUGME = { cekanje: /^Najavi rundu 1/, najava: /^Pokreni pitanje/, pitanje: /zatvori/i, zatvoreno: /^Prikaži odgovor/, odgovor: /^(Sljedeće pitanje|Prikaži poredak)/, poredak: /^Najavi rundu/ };
+const DUGME = { cekanje: /^Najavi rundu 1/, najava: /^Pokreni pitanje/, pitanje: /zatvori|^Završi (sef|asocijaciju)/i, zatvoreno: /^Prikaži odgovor/, odgovor: /^(Sljedeće pitanje|Prikaži poredak)/, poredak: /^Najavi rundu/ };
 let pritisnuto = '', kad = 0;
 function voditelj() { // pritisni veliko dugme na panelu, jednom po fazi (ponovo tek ako za 1,5 s nije uspjelo)
   const s = I.stanje, kljuc = `${s.faza}/${s.r}/${s.q}`;
@@ -244,6 +265,7 @@ function traka(tekst, lijevo = '', tiho = false) {
   $('traka').classList.toggle('skriveno', !tekst);
   $('dalje').textContent = tekst; $('dalje').disabled = false; $('dalje').classList.toggle('tiho', tiho);
   $('stanjeT').innerHTML = lijevo;
+  $('pravM').classList.toggle('skriveno', !(I.stanje.faza === 'pitanje' && IGRE.includes(I.stanje.tip)));
 }
 $('dalje').onclick = async () => {
   const s = I.stanje;
@@ -270,9 +292,71 @@ const ZAMJENE = [
   [/Imate jedan džoker za cijeli kviz\. Igrate li ga na ovu rundu\?/, 'Imaš jedan džoker za cijeli kviz. Igraš li ga na ovu rundu?'],
   [/Džoker ste već iskoristili/, 'Džoker je već iskorišten'], [/Spremite se!/, 'Spremi se!'],
   [/provjerite prije slanja/, 'provjeri prije slanja'], [/^Vaše pivo:/, 'Tvoje pivo:'],
+  [/^Dodirnite polje da ga otvorite\. Za rješenje dodirnite$/, 'Otvaraj polja. Za rješenje dodirni'], [/^, pa upišite\. Pogrešan odgovor zaključa tablu na (\d+) s\.$/, '. Greška zaključava tablu $1 s.'],
   [/Dodirnite/, 'Dodirni'], [/dodirnite/, 'dodirni'], [/otvorite/, 'otvoriš'], [/pa upišite/, 'pa upiši'], [/^Složite/, 'Složi'], [/Imate (\d) pokušaj/, 'Imaš $1 pokušaj'], [/Potrošili ste svih/, 'Potrošeno svih']
 ];
+// Igre se u solo kvizu uklapaju u jedan ekran: zaglavlje se sklanja, a polja se rastegnu ili smanje na visinu telefona.
+const IGRE = ['mojbroj', 'spojnice', 'sef', 'asocijacija'];
+const UKLOPI = `
+  #hEkipa{font-size:0!important}#hEkipa b{font-size:.95rem}main{padding-bottom:24px!important}
+  body.u main{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;padding:8px 10px!important}
+  body.u header{display:none}
+  body.u #sadrzaj{flex:1 1 auto;display:flex;flex-direction:column;padding:10px 12px}
+  body.u .info{margin-bottom:5px}
+  body.u .traka-vremena{height:6px;flex:none}
+  body.u .pitanje-tekst{font-size:1.1rem;line-height:1.2;margin:7px 0 3px}
+  body.u .sl{flex:1 1 auto;display:flex;flex-direction:column}
+  body.u .sl>p.sivo{font-size:.8rem;line-height:1.25;margin:0 0 7px}
+  body.u .sl-p{padding-top:2px;padding-bottom:2px;line-height:1.1}
+  body.u .as2{flex:1 1 auto;display:flex;flex-direction:column;gap:7px}
+  body.u .as2-g{flex:5 1 0;grid-auto-rows:minmax(25px,1fr);gap:5px 8px}
+  body.u .as2-g .sl-p,body.u .as2-g .rj{min-height:0;font-size:1rem}
+  body.u .as2-k{flex:1 1 0;margin:0;min-height:32px;max-height:56px}
+  body.u .as2-k .sl-p{min-height:0;font-size:1.1rem}
+  body.u .as-cilj{display:none} /* isto piše u polju za upis */
+  body.u.asoc .pitanje-tekst{display:none}
+  body.u.asoc .sl>p.sivo{margin-top:7px!important}
+  body.u .sl:has(.as-lock)>p.sivo,body.u .sl:has(.as-info)>p.sivo{display:none}
+  body.u .as-lock,body.u .as-info{margin-top:7px}
+  body.u .as-forma{margin-top:7px}
+  body.u .as-forma input{padding:9px 12px}
+  body.u .as-lock,body.u .as-info{padding:6px;margin-bottom:6px;font-size:.9rem}
+  body.u .sp{flex:1 1 auto;margin:0}
+  body.u .sp>div{gap:6px;align-content:stretch;grid-auto-rows:minmax(32px,1fr)}
+  body.u .sp button{min-height:0;max-height:64px;height:100%;align-self:center}
+  body.u .sp small{margin-top:0;font-size:.68rem}
+  body.u .sl-legenda{display:none}
+  body.u .sl>p.centar{margin:6px 0 0;font-size:.9rem}
+  body.u .sef{--sef-p:clamp(20px,min(calc((100vw - 150px)/4),calc((100vh - 292px)/6 - 9px)),58px);gap:3px;padding:6px;margin:0 0 8px;flex:1 1 auto;align-content:space-evenly}
+  body.u .sef-red{padding-top:2px;padding-bottom:2px}
+  body.u .sef-l{grid-template-columns:repeat(2,12px);gap:4px}
+  body.u .sef-l i{width:12px;height:12px}
+  body.u .sef-paleta{margin-bottom:8px}
+  body.u .sef-paleta button{height:44px}
+  body.u #sefProbaj,body.u #mbSalji{padding:11px;flex:none}
+  body.u .mb-cilj-k{margin:2px 0 8px}
+  body.u .mb-cilj{font-size:clamp(2rem,8vh,3.4rem)}
+  body.u .mb-brojevi{flex:3 1 0;grid-auto-rows:minmax(38px,1fr);max-height:max(150px,25vh)}
+  body.u .mb-brojevi button{height:auto}
+  body.u .mb-op{flex:2.4 1 0;grid-auto-rows:minmax(34px,1fr);max-height:max(118px,19vh);margin-bottom:8px}
+  body.u .mb-op button{height:auto}
+  body.u .mb .sl-ekran{padding:6px 12px;margin-bottom:8px}
+  body.o main{padding-top:10px!important}
+  body.o header{margin-bottom:8px}
+  body.o #sadrzaj{padding:12px 14px}
+  body.o .pitanje-tekst{font-size:1.1rem;margin:8px 0}
+  body.o .rezultat{font-size:2.2rem;margin:4px 0}
+  body.o .sef-red.prazan{display:none}
+  body.o .sef{--sef-p:28px;gap:2px;padding:4px}
+  body.o .sef-red{padding:1px 4px}
+  body.o .sef-sifra span{width:46px;height:46px;font-size:30px}
+  body.o p{margin:6px 0}`;
 function prevedi(korijen) {
+  const st = I && I.stanje, igra = st && IGRE.includes(st.tip), tijelo = korijen.ownerDocument.body.classList;
+  tijelo.toggle('u', !!igra && st.faza === 'pitanje');
+  tijelo.toggle('asoc', !!st && st.tip === 'asocijacija');
+  tijelo.toggle('o', !!igra && (st.faza === 'odgovor' || st.faza === 'zatvoreno'));
+  korijen.querySelectorAll('.sef-red').forEach((x) => x.classList.toggle('prazan', !x.querySelector('.sl-simb')));
   const d = korijen.ownerDocument, h = d.createTreeWalker(korijen, NodeFilter.SHOW_TEXT);
   for (let n; (n = h.nextNode());) {
     const t = n.nodeValue; if (!t.trim()) continue;
@@ -281,7 +365,7 @@ function prevedi(korijen) {
   }
   korijen.querySelectorAll('p').forEach((p) => { if (/^Prvi (pogodio|otključao):/.test(p.textContent)) p.remove(); });
   const unos = korijen.querySelector('#unos'); if (unos && unos.placeholder === 'Vaš odgovor') unos.placeholder = 'Tvoj odgovor';
-  const s = I && I.stanje;
+  const s = st;
   if (s && s.tip === 'pivo' && s.faza === 'odgovor') {
     const o = (((I.odgovori || {})[s.kljuc]) || {})[ja], p = o ? o.ocjena || 0 : null;
     const html = `<span class="znacka">Natoči pivo</span><div class="rezultat">${p == null ? '⏱️' : '🍺'}</div>
@@ -294,8 +378,7 @@ function uljepsaj() {
   const d = telefon.contentDocument, sad = d && d.getElementById('sadrzaj');
   if (!sad || !d.getElementById('btnPravila').onclick) return; // stranica se još učitava
   telefon.dataset.spreman = 1;
-  const st = d.createElement('style');
-  st.textContent = '#hEkipa{font-size:0!important}#hEkipa b{font-size:.95rem}main{padding-bottom:24px!important}'; d.head.append(st);
+  const stil = d.createElement('style'); stil.textContent = UKLOPI; d.head.append(stil);
   new MutationObserver(() => prevedi(sad)).observe(sad, { childList: true, subtree: true });
   prevedi(sad);
   // pravila za solo igru umjesto pravila za ekipe (naš klik ide poslije onog iz igra.html)
@@ -320,6 +403,7 @@ function kraj() {
   const rP = RUNDE.findIndex((R) => R.pitanja.some((q) => q.tip === 'pivo')), oP = rP < 0 ? null : (((I.odgovori || {})[`${rP}-0`]) || {})[ja];
   const pivo = oP && oP.ocjena != null ? oP.ocjena : null;
   $('igra').remove(); panel.remove();
+  if (uCijelom()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   const uskoro = Date.now() < KVIZ.do.getTime();
   $('kraj').innerHTML = `<img class="logo-s" src="logo-kelt.png" alt="Kelt Pub">
     <section class="kartica"><p class="centar" style="margin:0">${esc(ime)}, tvoj rezultat je</p>
