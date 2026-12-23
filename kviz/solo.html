@@ -248,15 +248,21 @@ function bodoviRunde(r) {
 const ukupno = () => RUNDE.reduce((z, R, r) => z + bodoviRunde(r), 0);
 
 let cekam = '', od = 0, preskok = '', dugmeZa = '';
+// igrač je dodirnuo „Dalje“ / „Počni rundu“: panel to uradi čim bude spreman (poslije osvježavanja se još učitava)
+let zeli = '';
+// kad je dugme na traci dobilo novo značenje: dodir u sljedećih ODMOR ms je drugi dio dvostrukog dodira
+// i ne smije pogoditi novo dugme (npr. „Preskoči“ sljedećeg pitanja)
+let promjena = 0;
+const ODMOR = 800;
 function otkucaj() {
   if (telefon && !telefon.dataset.spreman) uljepsaj();
   if (prijaviPanel() && I && I.stanje && I.stanje.faza === 'cekanje') return;
   if (I && I.stanje && I.stanje.tip === 'pivo') popraviPivo();
   if (!I || !I.stanje || gotovo) return;
   const s = I.stanje, k = `${s.faza}/${s.r}/${s.q}`;
-  if (cekam !== k) { cekam = k; od = 0; }
+  if (cekam !== k) { cekam = k; od = 0; zeli = ''; }
   if (s.faza === 'cekanje' || s.faza === 'poredak') { traka(''); return voditelj(); }
-  if (s.faza === 'najava') return traka('Počni rundu ▶', `Runda <b>${s.r + 1}</b> od ${RUNDE.length}`);
+  if (s.faza === 'najava') { if (zeli === k) voditelj(); return traka('Počni rundu ▶', `Runda <b>${s.r + 1}</b> od ${RUNDE.length}`); }
   if (s.faza === 'pitanje') {
     if (s.tip !== 'tekst' && !s.solo) { // igra: kraće vrijeme
       const t = Math.round(s.trajanje * IGRA_KRACE / 5) * 5;
@@ -284,21 +290,25 @@ function otkucaj() {
     return;
   }
   if (s.faza === 'odgovor') {
+    if (zeli === k) voditelj();
     const zadnje = s.q === RUNDE[s.r].pitanja.length - 1;
     traka(!zadnje ? 'Dalje ▶' : s.r === RUNDE.length - 1 ? 'Moj rezultat 🏁' : 'Sljedeća runda ▶',
       zadnje && najvise[s.r] ? `Runda: <b>${fmt(bodoviRunde(s.r))}</b><br>Ukupno: <b>${fmt(ukupno())}</b>` : `Bodovi: <b>${fmt(ukupno())}</b>`);
   }
 }
 
+let dugmeZnaci = '';
 function traka(tekst, lijevo = '', tiho = false) {
-  const kljuc = tekst + '|' + lijevo + '|' + I.stanje.faza + (I.stanje.kljuc || I.stanje.r);
+  const znaci = tekst + '|' + I.stanje.faza + (I.stanje.kljuc || I.stanje.r), kljuc = znaci + '|' + lijevo;
   if (dugmeZa === kljuc) return; dugmeZa = kljuc;
+  if (dugmeZnaci !== znaci) { dugmeZnaci = znaci; promjena = Date.now(); $('dalje').disabled = false; }
   $('traka').classList.toggle('skriveno', !tekst);
-  $('dalje').textContent = tekst; $('dalje').disabled = false; $('dalje').classList.toggle('tiho', tiho);
+  $('dalje').textContent = tekst; $('dalje').classList.toggle('tiho', tiho);
   $('stanjeT').innerHTML = lijevo;
   $('pravM').classList.toggle('skriveno', !(I.stanje.faza === 'pitanje' && IGRE.includes(I.stanje.tip)));
 }
 $('dalje').onclick = async () => {
+  if (Date.now() - promjena < ODMOR) return;
   const s = I.stanje;
   if (s.faza === 'pitanje') {
     if (s.tip !== 'tekst' && !(await potvrdi('Završiti ovu igru? Bodovi koje imaš ostaju.', 'Završi'))) return;
@@ -306,7 +316,7 @@ $('dalje').onclick = async () => {
     return;
   }
   if (s.faza === 'odgovor' && s.r === RUNDE.length - 1 && s.q === RUNDE[s.r].pitanja.length - 1) return kraj();
-  $('dalje').disabled = true; preskok = ''; voditelj();
+  $('dalje').disabled = true; preskok = ''; zeli = `${s.faza}/${s.r}/${s.q}`; voditelj();
 };
 
 // ---------- tekstovi na telefonu ----------
@@ -420,6 +430,13 @@ function uljepsaj() {
 function popraviPivo() {
   const o = telefon.contentDocument.getElementById('pivoOkvir'), pd = o && o.contentDocument;
   if (!pd) return;
+  // uvod preko cijelog okvira (ne samo preko čaše), a „Za šank!“ uvijek vidljivo: na malom ekranu i s krupnim slovima
+  // kartica je viša od prostora, pa bi dugme za početak bilo ispod ruba (Toči ne radi dok se ono ne pritisne)
+  if (pd.head && !pd.getElementById('soloUvod')) {
+    const st = pd.createElement('style'); st.id = 'soloUvod';
+    st.textContent = '#uvod{position:fixed;z-index:20}#uvod #kreni{position:sticky;bottom:0;box-shadow:0 -10px 18px #123826}';
+    pd.head.append(st);
+  }
   pd.querySelectorAll('h2, p').forEach((x) => {
     if (x.dataset.solo) return;
     if (/^🍺 Natoči pivo za ekipu$/.test(x.textContent.trim())) { x.dataset.solo = 1; x.textContent = '🍺 Natoči pivo'; }
