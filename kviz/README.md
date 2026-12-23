@@ -146,6 +146,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 ## Solo kviz: solo.html
 - https://kelt-pub.vercel.app/kviz/solo.html — cijeli Kviz 1 za jednog igrača, bez voditelja: 20 s po pitanju, igre traju 3/4 vremena, bez bonusa za brzinu, rezultat i poziv na kviz na kraju.
 - Koristi prave `igra.html` i `voditelj.html` u okvirima (`?demo=solo`); `solo.html` umjesto voditelja pritiska dugmad panela. Ako se promijeni natpis glavnog dugmeta na panelu, promijeni i `DUGME` u `solo.html`; rečenice o TV-u i ekipama se mijenjaju u `ZAMJENE`.
+- Igre se uklapaju u jedan ekran (`UKLOPI` u `solo.html`), a „Počni kviz“ na Androidu otvara cijeli ekran. Test: visina 560–830 px.
 - Sve ostaje u tabu (sessionStorage), ništa ne ide u bazu i ne skida se nijedan kviz osim Kviza 1. Datum u pozivu: `KVIZ` na vrhu skripte (poslije datuma se sam skloni).
 
 ## Stranica za goste: upoznaj.html
