@@ -29,6 +29,7 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   #mozilla p { margin: 12px 0 20px; opacity: .85; }
   #mozilla input { width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(217,169,59,.5); background: #0b2318; color: #f3ead2; font: inherit; }
   #mozilla button { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px solid rgba(217,169,59,.5); background: none; color: #f3ead2; font: 700 1rem system-ui, sans-serif; }
+  #mozilla small { display: block; margin-top: 16px; font-size: .88rem; opacity: .75; }
   #mozilla #mKopiraj { margin-top: 0; padding: 15px; border: 0; background: #d9a93b; color: #0b2318; font-weight: 800; font-size: 1.08rem; }
   #okreni { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; text-align: center; background: #0b2318; color: #f3ead2; font: 800 1.4rem/1.35 system-ui, sans-serif; }
   #okreni span { display: block; font-size: 3rem; }
@@ -44,11 +45,11 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
 <div id="okvir"></div>
 <div id="podijeljen" role="alert" hidden>⚠️ Ekran je podijeljen. Vratite kviz na cijeli ekran, voditelj ovo vidi.</div>
 <div id="mozilla" hidden><div><img src="logo-kelt.png" alt="Kelt Pub"><section>
-  <h1>Za najbolji prikaz otvorite kviz u Chromeu</h1>
+  <h1>Kviz se igra u Chromeu</h1>
   <p id="mTekst" role="status">Kopirajte link, otvorite Chrome i zalijepite ga gore u polje za adresu.</p>
   <input id="mLink" readonly hidden aria-label="Link kviza">
   <button id="mKopiraj" type="button">Kopiraj link</button>
-  <button id="mOvdje" type="button">Nastavi ovdje</button>
+  <small>Nemate Chrome? Može i Samsung Internet ili drugi telefon iz ekipe.</small>
 </section></div></div>
 <div id="okreni" hidden><div><span>📱</span>Okrenite telefon uspravno<small>ili dodirnite ekran za nastavak</small></div></div>
 <script type="module">
@@ -113,13 +114,11 @@ function mjeraj() {
 if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
 mjeraj();
 
-// ---------- Mozilla na telefonu: preporuka da se kviz otvori u Chromeu ----------
-// Samo preporuka: „Nastavi ovdje“ pušta u kviz. Pokaže se jedino uz prijavu ekipe, pa ko je već u igri nikad je ne vidi.
+// ---------- Mozilla na telefonu: prijava ekipe nije moguća, kviz se otvara u Chromeu ----------
+// Pokaže se jedino umjesto prijave, pa ko je već u igri nije izbačen. igra.html iz Mozille prijavu šalje ovamo.
 const mozilla = document.getElementById('mozilla'), mLink = document.getElementById('mLink'), mTekst = document.getElementById('mTekst');
-let mozillaPita = /Firefox\//.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
-try { if (sessionStorage.getItem('kviz-mozilla-ovdje')) mozillaPita = false; } catch (e) {}
-function mozillaPrikaz(prijava) { mozilla.hidden = !(mozillaPita && prijava); }
-document.getElementById('mOvdje').onclick = () => { mozillaPita = false; try { sessionStorage.setItem('kviz-mozilla-ovdje', '1'); } catch (e) {} mozillaPrikaz(false); };
+const jeMozilla = /Firefox\//.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
+function mozillaPrikaz(prijava) { mozilla.hidden = !(jeMozilla && prijava); }
 document.getElementById('mKopiraj').onclick = async () => {
   const link = location.href.split('#')[0]; let ok = false;
   try { await navigator.clipboard.writeText(link); ok = true; } catch (e) {}
