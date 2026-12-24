@@ -154,6 +154,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Podijeljen ekran (kviz na pola, pretraga na drugoj polovini) igraču pokaže upozorenje, a panelu se javi kao izlazak iz aplikacije.
   Hvata se i ekran podijeljen prije otvaranja kviza (nizak prozor uspravnog telefona). Tastatura, okretanje, zum, traka s
   obavještenjima i izlaz iz cijelog ekrana ne dižu uzbunu.
+- Mozilla na telefonu prije prijave ekipe preporuči Chrome (kopiranje linka ili „Nastavi ovdje“). Ekipa prijavljena iz Mozille ima `preg: 'Mozilla'` i oznaku na panelu (ne na TV-u), jer se tu pretraga preko kviza ne prijavljuje.
 - Huawei Browser se sam prebaci na `igra.html` (`igra2.html?nova` ga zadrži na novoj, za probu).
 - Ista baza i ista ekipa na telefonu: ako nešto zapne, ekipa na istom telefonu i u istom pregledniku otvori `igra.html` i nastavlja. QR na TV-u i link u panelu vode na `igra2.html` (`igraUrl` u `ekran.html` i `voditelj.html`).
 

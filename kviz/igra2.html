@@ -20,6 +20,16 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   #okvir iframe { width: 100%; height: 100%; border: 0; display: block; }
   #podijeljen { position: fixed; left: 0; right: 0; top: 0; z-index: 10; padding: 10px 14px; background: #d9a93b; color: #0b2318; font: 700 16px/1.3 system-ui, sans-serif; text-align: center; }
   #podijeljen[hidden], #okreni[hidden] { display: none; }
+  #mozilla[hidden] { display: none; }
+  #mozilla { position: fixed; inset: 0; z-index: 8; overflow: auto; display: grid; place-items: center; box-sizing: border-box; padding: 20px; background: radial-gradient(circle at 50% 0, #17462f, #0b2318 70%); color: #f3ead2; font: 400 1rem/1.45 "Inter", system-ui, sans-serif; text-align: center; }
+  #mozilla > div { width: 100%; max-width: 360px; }
+  #mozilla img { height: 46px; margin-bottom: 22px; }
+  #mozilla section { border: 1px solid rgba(217,169,59,.35); border-radius: 16px; background: rgba(18,58,38,.75); padding: 24px 18px; }
+  #mozilla h1 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
+  #mozilla p { margin: 12px 0 20px; opacity: .85; }
+  #mozilla input { width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(217,169,59,.5); background: #0b2318; color: #f3ead2; font: inherit; }
+  #mozilla button { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px solid rgba(217,169,59,.5); background: none; color: #f3ead2; font: 700 1rem system-ui, sans-serif; }
+  #mozilla #mKopiraj { margin-top: 0; padding: 15px; border: 0; background: #d9a93b; color: #0b2318; font-weight: 800; font-size: 1.08rem; }
   #okreni { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; text-align: center; background: #0b2318; color: #f3ead2; font: 800 1.4rem/1.35 system-ui, sans-serif; }
   #okreni span { display: block; font-size: 3rem; }
   #okreni small { display: block; margin-top: 10px; font-size: .85rem; font-weight: 400; opacity: .7; }
@@ -33,6 +43,13 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
 -->
 <div id="okvir"></div>
 <div id="podijeljen" role="alert" hidden>⚠️ Ekran je podijeljen. Vratite kviz na cijeli ekran, voditelj ovo vidi.</div>
+<div id="mozilla" hidden><div><img src="logo-kelt.png" alt="Kelt Pub"><section>
+  <h1>Za najbolji prikaz otvorite kviz u Chromeu</h1>
+  <p id="mTekst" role="status">Kopirajte link, otvorite Chrome i zalijepite ga gore u polje za adresu.</p>
+  <input id="mLink" readonly hidden aria-label="Link kviza">
+  <button id="mKopiraj" type="button">Kopiraj link</button>
+  <button id="mOvdje" type="button">Nastavi ovdje</button>
+</section></div></div>
 <div id="okreni" hidden><div><span>📱</span>Okrenite telefon uspravno<small>ili dodirnite ekran za nastavak</small></div></div>
 <script type="module">
 // uklapanje.js se ne uvozi na vrhu: kad se ne skine (prekid baš pri učitavanju), modul se ne izvrši i stranica ostane prazna.
@@ -96,6 +113,20 @@ function mjeraj() {
 if (window.visualViewport) ['resize', 'scroll'].forEach((d) => visualViewport.addEventListener(d, mjeraj));
 mjeraj();
 
+// ---------- Mozilla na telefonu: preporuka da se kviz otvori u Chromeu ----------
+// Samo preporuka: „Nastavi ovdje“ pušta u kviz. Pokaže se jedino uz prijavu ekipe, pa ko je već u igri nikad je ne vidi.
+const mozilla = document.getElementById('mozilla'), mLink = document.getElementById('mLink'), mTekst = document.getElementById('mTekst');
+let mozillaPita = /Firefox\//.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
+try { if (sessionStorage.getItem('kviz-mozilla-ovdje')) mozillaPita = false; } catch (e) {}
+function mozillaPrikaz(prijava) { mozilla.hidden = !(mozillaPita && prijava); }
+document.getElementById('mOvdje').onclick = () => { mozillaPita = false; try { sessionStorage.setItem('kviz-mozilla-ovdje', '1'); } catch (e) {} mozillaPrikaz(false); };
+document.getElementById('mKopiraj').onclick = async () => {
+  const link = location.href.split('#')[0]; let ok = false;
+  try { await navigator.clipboard.writeText(link); ok = true; } catch (e) {}
+  if (!ok) { mLink.hidden = false; mLink.value = link; mLink.focus(); mLink.select(); try { ok = document.execCommand('copy'); } catch (e) {} if (ok) mLink.hidden = true; }
+  mTekst.textContent = ok ? '✓ Link je kopiran. Sad otvorite Chrome i zalijepite ga gore u polje za adresu.' : 'Držite prst na linku ispod, izaberite „Kopiraj“, pa ga zalijepite u Chrome.';
+};
+
 // ---------- uklapanje (ako se uklapanje.js ne skine, igra radi i bez njega, a skidanje se ponavlja) ----------
 const DODATAK = `
   body.u header{margin-bottom:5px}
@@ -157,6 +188,7 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
     ulazak = 0; cijeliEkran();
   }, true);
   const klase = () => {
+    mozillaPrikaz(!!d.getElementById('prijava'));
     const sl = sad.querySelector('.mb,.sp,.sef,.as2'), tece = !!sad.querySelector('.sekunde'), t = d.body.classList;
     t.toggle('u', !!sl && tece);
     t.toggle('asoc', !!sad.querySelector('.as2'));
