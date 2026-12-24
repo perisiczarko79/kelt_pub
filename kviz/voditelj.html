@@ -252,7 +252,7 @@ async function start() {
   };
   $('trajanje').onchange = (e) => { trajanje = Math.max(10, Math.min(180, parseInt(e.target.value) || 30)); e.target.value = trajanje; ls.set('kviz-trajanje', trajanje); };
 
-  const igraUrl = new URL('igra.html', location.href).href;
+  const igraUrl = new URL('igra2.html', location.href).href; // isto kao QR na TV-u (ekran.html)
   const ekranUrl = new URL('ekran.html', location.href).href;
   $('linkovi').innerHTML = `Telefoni ekipa: <a href="${igraUrl}" target="_blank">${esc(igraUrl)}</a><br>
     TV ekran: <a href="${ekranUrl}" target="_blank">${esc(ekranUrl)}</a>`;
