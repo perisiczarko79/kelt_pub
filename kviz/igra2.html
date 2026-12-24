@@ -18,6 +18,8 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b2318; }
   #okvir { position: fixed; left: 0; right: 0; top: 0; height: 100%; }
   #okvir iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #podijeljen { position: fixed; left: 0; right: 0; top: 0; z-index: 10; padding: 10px 14px; background: #d9a93b; color: #0b2318; font: 700 16px/1.3 system-ui, sans-serif; text-align: center; }
+  #podijeljen[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -27,6 +29,7 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   Ako nešto zapne, ekipa na istom telefonu otvori igra.html i nastavlja gdje je stala.
 -->
 <div id="okvir"></div>
+<div id="podijeljen" role="alert" hidden>⚠️ Ekran je podijeljen. Vratite kviz na cijeli ekran, voditelj ovo vidi.</div>
 <script type="module">
 // uklapanje.js se ne uvozi na vrhu: kad se ne skine (prekid baš pri učitavanju), modul se ne izvrši i stranica ostane prazna.
 // Zato se okvir s igrom pravi odmah, a uklapanje stiže naknadno (vidi ucitajUklapanje).
@@ -139,6 +142,49 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
   new MutationObserver(klase).observe(sad, { childList: true, subtree: true });
   klase();
 }
+
+// ---------- podijeljen ekran (kviz na pola, pretraga na drugoj polovini) ----------
+// Tada je stranica i dalje „vidljiva“, pa igra.html ne javi izlazak. Dva znaka; koji god traje duže od 2 s, javlja se:
+//  1) prozor je bar četvrtinu niži od najveće visine viđene u istom stanju. Cijeli ekran i obični prozor se pamte odvojeno:
+//     izlaz iz cijelog ekrana vrati trake telefona i pregledača, a na malom telefonu (360×640, Samsung Internet) to je više
+//     od četvrtine visine.
+//  2) uspravan telefon (širina ispod 500), a prozor nizak prema širini: visina < 1,1 × širina. Tako se vidi i ekran koji je
+//     bio podijeljen prije otvaranja kviza. Obični prozor telefona je viši: najniži oko 1,2 × širina (16:9 s najkrupnijim
+//     prikazom, pregledač s dvije trake, npr. Samsung Internet). Pola podijeljenog ekrana je niža: do oko 1,05 × širina.
+// Ne broji se dok je tastatura otvorena (polje u upotrebi, ili je vidljivi dio dosta niži od prozora), dok je stranica uvećana
+// prstima, ni 1,5 s poslije okretanja, zuma i ulaska u cijeli ekran ili izlaska iz njega (prozor se tada još namješta).
+// Panelu se javlja istim putem kao izlazak iz aplikacije.
+const NIZAK_PROZOR = 1.1;
+let podijeljenOd = 0, podijeljen = false, javljeno = 0, najvise = [0, 0], sirinaP = 0, mirujeDo = 0;
+['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { mirujeDo = Date.now() + 1500; }));
+function provjeriPodjelu() {
+  const v = window.visualViewport; let d = null;
+  try { d = igra.contentDocument; } catch (e) {}
+  if (!v || !d || !d.body || document.hidden) { podijeljenOd = 0; return; }
+  if (sirinaP !== innerWidth) { sirinaP = innerWidth; najvise = [0, 0]; mirujeDo = Date.now() + 1500; }
+  if (Date.now() < mirujeDo) { podijeljenOd = 0; return; }
+  const st = uCijelom() ? 1 : 0; najvise[st] = Math.max(najvise[st], v.height);
+  const u = d.activeElement, kuca = !!u && /^(INPUT|TEXTAREA)$/.test(u.tagName) && document.hasFocus();
+  const tastatura = kuca || v.height < innerHeight * 0.85; // Chrome: tastatura smanji samo vidljivi dio, prozor ostaje
+  const ugao = screen.orientation ? screen.orientation.angle : +window.orientation || 0; // položaj telefona, ne oblik prozora
+  const nizak = ugao % 180 === 0 && innerWidth < 500 && innerHeight < innerWidth * NIZAK_PROZOR;
+  const znak = v.scale < 1.05 && !tastatura && (v.height < najvise[st] * 0.75 || nizak);
+  if (!znak) podijeljenOd = 0; else if (!podijeljenOd) podijeljenOd = Date.now();
+  podijeljen = znak && Date.now() - podijeljenOd > 2000;
+  document.getElementById('podijeljen').hidden = !podijeljen;
+  if (podijeljen && Date.now() - javljeno > 3000) { // ponavlja se zbog sljedećeg pitanja; isti upis u bazu ne pravi novo upozorenje
+    javljeno = Date.now();
+    try {
+      Object.defineProperty(d, 'hidden', { configurable: true, get: () => true });
+      d.dispatchEvent(new Event('visibilitychange'));
+    } catch (e) {} finally { try { delete d.hidden; } catch (e) {} }
+    // odmah zatim i pravo stanje: isti događaj sluša i Firebase u igra.html. Bez ovoga ostaje uvjeren da je stranica skrivena,
+    // pa poslije prekida veze (bez znaka „offline“ od telefona) s novim spajanjem čeka nasumično do 5 minuta
+    try { d.dispatchEvent(new Event('visibilitychange')); } catch (e) {}
+  }
+}
+setInterval(provjeriPodjelu, 400);
+
 setInterval(sredi, 150); igra.addEventListener('load', sredi); sredi();
 ucitajUklapanje(0);
 </script>
