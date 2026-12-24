@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#0b2318">
 <meta name="robots" content="noindex">
 <title>Kelt Pub kviz</title>
+<script>
+// Huawei Browser ide na običnu igru: na njemu je jednom zapelo kucanje, a cijeli ekran i tastaturu tu ne možemo provjeriti.
+// Ista baza i ista ekipa. igra.html nikad ne vodi nazad ovamo, pa nema petlje. Za probu na tom telefonu: igra2.html?nova
+if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.search)) location.replace('igra.html' + location.search);
+</script>
 <link rel="icon" href="ikona.png">
 <link rel="apple-touch-icon" href="ikona.png">
 <style>

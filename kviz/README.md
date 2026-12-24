@@ -151,6 +151,7 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 
 ## Prava igra preko cijelog ekrana: igra2.html (na probi)
 - https://kelt-pub.vercel.app/kviz/igra2.html — okvir oko obične `igra.html`: cijeli ekran, zaključana rotacija, okvir se smanji kad se otvori tastatura, igre staju u jedan ekran (`uklapanje.js`, isto koristi i solo). `igra.html` se ne mijenja.
+- Huawei Browser se sam prebaci na `igra.html` (`igra2.html?nova` ga zadrži na novoj, za probu).
 - Ista baza i ista ekipa na telefonu: ako nešto zapne, ekipa na istom telefonu i u istom pregledniku otvori `igra.html` i nastavlja. QR na TV-u i dalje vodi na `igra.html`.
 
 ## Stranica za goste: upoznaj.html
