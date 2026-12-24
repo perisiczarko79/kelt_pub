@@ -18,6 +18,8 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b2318; }
   #okvir { position: fixed; left: 0; right: 0; top: 0; height: 100%; }
   #okvir iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #podijeljen { position: fixed; left: 0; right: 0; top: 0; z-index: 10; padding: 10px 14px; background: #d9a93b; color: #0b2318; font: 700 16px/1.3 system-ui, sans-serif; text-align: center; }
+  #podijeljen[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -27,6 +29,7 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   Ako nešto zapne, ekipa na istom telefonu otvori igra.html i nastavlja gdje je stala.
 -->
 <div id="okvir"></div>
+<div id="podijeljen" role="alert" hidden>⚠️ Ekran je podijeljen. Vratite kviz na cijeli ekran, voditelj ovo vidi.</div>
 <script type="module">
 // uklapanje.js se ne uvozi na vrhu: kad se ne skine (prekid baš pri učitavanju), modul se ne izvrši i stranica ostane prazna.
 // Zato se okvir s igrom pravi odmah, a uklapanje stiže naknadno (vidi ucitajUklapanje).
@@ -139,6 +142,31 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
   new MutationObserver(klase).observe(sad, { childList: true, subtree: true });
   klase();
 }
+
+// ---------- podijeljen ekran (kviz na pola, pretraga na drugoj polovini) ----------
+// Tada je stranica i dalje „vidljiva“, pa igra.html ne javi izlazak. Znak: prozor je bar četvrtinu niži nego što je bio, a nije
+// zbog tastature (nijedno polje nije u upotrebi, ili igrač upravo koristi drugu aplikaciju). Mora trajati 2 s, da zatvaranje
+// tastature i okretanje ne dignu lažnu uzbunu. Panelu se javlja istim putem kao izlazak iz aplikacije.
+let podijeljenOd = 0, podijeljen = false, javljeno = 0;
+function provjeriPodjelu() {
+  const v = window.visualViewport; let d = null;
+  try { d = igra.contentDocument; } catch (e) {}
+  if (!v || !d || !d.body || document.hidden) { podijeljenOd = 0; return; }
+  const u = d.activeElement, kuca = !!u && /^(INPUT|TEXTAREA)$/.test(u.tagName) && document.hasFocus();
+  const znak = v.scale < 1.05 && v.height < visina * 0.75 && !kuca;
+  if (!znak) podijeljenOd = 0; else if (!podijeljenOd) podijeljenOd = Date.now();
+  podijeljen = znak && Date.now() - podijeljenOd > 2000;
+  document.getElementById('podijeljen').hidden = !podijeljen;
+  if (podijeljen && Date.now() - javljeno > 3000) { // ponavlja se zbog sljedećeg pitanja; isti upis u bazu ne pravi novo upozorenje
+    javljeno = Date.now();
+    try {
+      Object.defineProperty(d, 'hidden', { configurable: true, get: () => true });
+      d.dispatchEvent(new Event('visibilitychange'));
+    } catch (e) {} finally { try { delete d.hidden; } catch (e) {} }
+  }
+}
+setInterval(provjeriPodjelu, 400);
+
 setInterval(sredi, 150); igra.addEventListener('load', sredi); sredi();
 ucitajUklapanje(0);
 </script>
