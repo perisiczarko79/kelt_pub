@@ -144,16 +144,31 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
 }
 
 // ---------- podijeljen ekran (kviz na pola, pretraga na drugoj polovini) ----------
-// Tada je stranica i dalje „vidljiva“, pa igra.html ne javi izlazak. Znak: prozor je bar četvrtinu niži nego što je bio, a nije
-// zbog tastature (nijedno polje nije u upotrebi, ili igrač upravo koristi drugu aplikaciju). Mora trajati 2 s, da zatvaranje
-// tastature i okretanje ne dignu lažnu uzbunu. Panelu se javlja istim putem kao izlazak iz aplikacije.
-let podijeljenOd = 0, podijeljen = false, javljeno = 0;
+// Tada je stranica i dalje „vidljiva“, pa igra.html ne javi izlazak. Dva znaka; koji god traje duže od 2 s, javlja se:
+//  1) prozor je bar četvrtinu niži od najveće visine viđene u istom stanju. Cijeli ekran i obični prozor se pamte odvojeno:
+//     izlaz iz cijelog ekrana vrati trake telefona i pregledača, a na malom telefonu (360×640, Samsung Internet) to je više
+//     od četvrtine visine.
+//  2) uspravan telefon (širina ispod 500), a prozor nizak prema širini: visina < 1,1 × širina. Tako se vidi i ekran koji je
+//     bio podijeljen prije otvaranja kviza. Obični prozor telefona je viši: najniži oko 1,2 × širina (16:9 s najkrupnijim
+//     prikazom, pregledač s dvije trake, npr. Samsung Internet). Pola podijeljenog ekrana je niža: do oko 1,05 × širina.
+// Ne broji se dok je tastatura otvorena (polje u upotrebi, ili je vidljivi dio dosta niži od prozora), dok je stranica uvećana
+// prstima, ni 1,5 s poslije okretanja, zuma i ulaska u cijeli ekran ili izlaska iz njega (prozor se tada još namješta).
+// Panelu se javlja istim putem kao izlazak iz aplikacije.
+const NIZAK_PROZOR = 1.1;
+let podijeljenOd = 0, podijeljen = false, javljeno = 0, najvise = [0, 0], sirinaP = 0, mirujeDo = 0;
+['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { mirujeDo = Date.now() + 1500; }));
 function provjeriPodjelu() {
   const v = window.visualViewport; let d = null;
   try { d = igra.contentDocument; } catch (e) {}
   if (!v || !d || !d.body || document.hidden) { podijeljenOd = 0; return; }
+  if (sirinaP !== innerWidth) { sirinaP = innerWidth; najvise = [0, 0]; mirujeDo = Date.now() + 1500; }
+  if (Date.now() < mirujeDo) { podijeljenOd = 0; return; }
+  const st = uCijelom() ? 1 : 0; najvise[st] = Math.max(najvise[st], v.height);
   const u = d.activeElement, kuca = !!u && /^(INPUT|TEXTAREA)$/.test(u.tagName) && document.hasFocus();
-  const znak = v.scale < 1.05 && v.height < visina * 0.75 && !kuca;
+  const tastatura = kuca || v.height < innerHeight * 0.85; // Chrome: tastatura smanji samo vidljivi dio, prozor ostaje
+  const ugao = screen.orientation ? screen.orientation.angle : +window.orientation || 0; // položaj telefona, ne oblik prozora
+  const nizak = ugao % 180 === 0 && innerWidth < 500 && innerHeight < innerWidth * NIZAK_PROZOR;
+  const znak = v.scale < 1.05 && !tastatura && (v.height < najvise[st] * 0.75 || nizak);
   if (!znak) podijeljenOd = 0; else if (!podijeljenOd) podijeljenOd = Date.now();
   podijeljen = znak && Date.now() - podijeljenOd > 2000;
   document.getElementById('podijeljen').hidden = !podijeljen;
@@ -163,6 +178,9 @@ function provjeriPodjelu() {
       Object.defineProperty(d, 'hidden', { configurable: true, get: () => true });
       d.dispatchEvent(new Event('visibilitychange'));
     } catch (e) {} finally { try { delete d.hidden; } catch (e) {} }
+    // odmah zatim i pravo stanje: isti događaj sluša i Firebase u igra.html. Bez ovoga ostaje uvjeren da je stranica skrivena,
+    // pa poslije prekida veze (bez znaka „offline“ od telefona) s novim spajanjem čeka nasumično do 5 minuta
+    try { d.dispatchEvent(new Event('visibilitychange')); } catch (e) {}
   }
 }
 setInterval(provjeriPodjelu, 400);
