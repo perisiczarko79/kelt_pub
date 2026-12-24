@@ -155,12 +155,13 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
 // prstima, ni 1,5 s poslije okretanja, zuma i ulaska u cijeli ekran ili izlaska iz njega (prozor se tada još namješta).
 // Panelu se javlja istim putem kao izlazak iz aplikacije.
 const NIZAK_PROZOR = 1.1;
+let imaoFokus = false, bezFokusaOd = 0, prekoDo = 0;
 let podijeljenOd = 0, podijeljen = false, javljeno = 0, najvise = [0, 0], sirinaP = 0, mirujeDo = 0;
 ['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { mirujeDo = Date.now() + 1500; }));
 function provjeriPodjelu() {
   const v = window.visualViewport; let d = null;
   try { d = igra.contentDocument; } catch (e) {}
-  if (!v || !d || !d.body || document.hidden) { podijeljenOd = 0; return; }
+  if (!v || !d || !d.body || document.hidden) { podijeljenOd = 0; bezFokusaOd = 0; return; }
   if (sirinaP !== innerWidth) { sirinaP = innerWidth; najvise = [0, 0]; mirujeDo = Date.now() + 1500; }
   if (Date.now() < mirujeDo) { podijeljenOd = 0; return; }
   const st = uCijelom() ? 1 : 0; najvise[st] = Math.max(najvise[st], v.height);
@@ -171,8 +172,15 @@ function provjeriPodjelu() {
   const znak = v.scale < 1.05 && !tastatura && (v.height < najvise[st] * 0.75 || nizak);
   if (!znak) podijeljenOd = 0; else if (!podijeljenOd) podijeljenOd = Date.now();
   podijeljen = znak && Date.now() - podijeljenOd > 2000;
-  document.getElementById('podijeljen').hidden = !podijeljen;
-  if (podijeljen && Date.now() - javljeno > 3000) { // ponavlja se zbog sljedećeg pitanja; isti upis u bazu ne pravi novo upozorenje
+  // Nešto stoji PREKO kviza: „Zaokruži za pretragu“, plutajući prozor, asistent. Stranica je i dalje vidljiva, ali prozor izgubi
+  // fokus. Samo Android (iPhone fokus javlja drugačije) i tek poslije 3 s, da kratak pogled na obavještenja ne digne uzbunu.
+  if (document.hasFocus()) { imaoFokus = true; bezFokusaOd = 0; } else if (imaoFokus && !bezFokusaOd) bezFokusaOd = Date.now();
+  const preko = /Android/.test(navigator.userAgent) && !!bezFokusaOd && Date.now() - bezFokusaOd > 3000;
+  if (preko) prekoDo = Date.now() + 5000; // poruka ostane još 5 s kad se igrač vrati, inače je ne bi ni vidio
+  const poruka = document.getElementById('podijeljen');
+  poruka.hidden = !podijeljen && Date.now() > prekoDo;
+  if (!poruka.hidden) poruka.textContent = podijeljen ? '⚠️ Ekran je podijeljen. Vratite kviz na cijeli ekran, voditelj ovo vidi.' : '⚠️ Druga aplikacija je bila preko kviza. Voditelj ovo vidi.';
+  if ((podijeljen || preko) && Date.now() - javljeno > 3000) { // ponavlja se zbog sljedećeg pitanja; isti upis u bazu ne pravi novo upozorenje
     javljeno = Date.now();
     try {
       Object.defineProperty(d, 'hidden', { configurable: true, get: () => true });
