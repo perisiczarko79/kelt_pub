@@ -186,7 +186,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { nadjiSetove, ucitajSet } from './setovi.js';
@@ -841,6 +841,7 @@ async function start() {
 
   // ---------- izbor kviza za novu igru ----------
   let izabraniSet = null;
+  let govorOtvoren = false; // panel se iscrta ponovo kad se prijavi ekipa; govor tada ostaje otvoren
   const zadnjiPut = () => {
     const m = {};
     for (const a of Object.values(arhiva || {})) { const x = SETOVI.find((s) => s.naziv === a.set); if (x && (!m[x.id] || a.datum > m[x.id])) m[x.id] = a.datum; }
@@ -892,7 +893,8 @@ async function start() {
 
     if (s.faza === 'cekanje') {
       el.innerHTML = `<h3>Prijava ekipa · ${esc(SET.naziv)}</h3><p class="sivo mali" style="margin:0 0 6px">${esc((TEME[SET.id] || []).join(' · '))}</p><p>Ekipe se prijavljuju skeniranjem QR koda sa TV-a. Kad su svi tu, najavi prvu rundu.</p>
-        <details><summary class="sivo">🎙️ Šta reći na početku</summary><p class="mali">${esc(PRAVILA_NAJAVA)}</p></details>`;
+        <details id="govor"${govorOtvoren ? ' open' : ''}><summary class="sivo">🎙️ Šta reći na početku</summary>${najavaHtml()}</details>`;
+      $('govor').ontoggle = (e) => { if (e.target.isConnected) govorOtvoren = e.target.open; };
       glavno(`Najavi rundu 1: ${RUNDE[0].naziv}`, () => najavi(0));
     } else if (s.faza === 'najava') {
       const brDz = Object.values(dzokeri).filter((v) => v === s.r).length;
