@@ -51,14 +51,14 @@
 <body>
 <div id="app">
   <header><h1><img src="logo-krigla.png" alt="Kelt Pub" style="height:30px;vertical-align:-7px;margin-right:6px">Natoči <span>pivo</span></h1><span class="mali" id="sat"></span></header>
-  <div class="uputa" id="uputa">Drži <b>Toči</b> u nagnutu čašu dok pivo ne dođe do <b>linije</b>, pa <b>ispravi čašu</b> i dolij pjenu do ruba.</div>
+  <div class="uputa" id="uputa">Toči u nagnutu čašu, pa je na vrijeme <b>ispravi</b>. Pivo do <b>linije</b>, pjena do <b>ruba</b>.</div>
   <div id="scena">
     <canvas id="c"></canvas>
     <div class="sloj" id="uvod"><div class="kartica">
       <img src="logo-kelt.png" alt="Kelt Pub" style="width:75%;margin:0 auto 8px;display:block">
       <h2>🍺 Natoči pivo za ekipu</h2>
       <p>Cilj: <b>pivo do zlatne linije</b>, a <b>pjena do ruba čaše</b> — kao na pravom šanku.</p>
-      <p>Slavina se otvara postepeno — što duže držiš, brže teče. Točenje u ispravljenu čašu pravi pjenu. Prelivanje se kažnjava.</p>
+      <p>Slavina se otvara postepeno — što duže držiš, brže teče. Nagnuta čaša prima manje od uspravne, a točenje u uspravnu pravi pjenu. Par kapi se oprašta, prosipanje ne.</p>
       <p class="mali" style="font-size:.8rem">Demo: tvoj rezultat se poredi s tri ekipe koje vodi računar.</p>
       <button id="kreni">Za šank!</button>
     </div></div>
@@ -118,13 +118,14 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     st = {
       faza: 'toci', pivo: 0, pjena: 0, protok: 0, maxProtok: 0.17 + slucajno() * 0.08,
       nagib: 0.62, ispravljeno: false, tociSe: false, prosuto: 0, vrijeme: 0,
-      linija: 0.8 + slucajno() * 0.06, mjehuri: [],
+      linija: 0.71 + slucajno() * 0.05, mjehuri: [],
+      prosutoN: 0, curi: 0,                        // prosuto iz nagnute čaše; curi = koliko jako upravo curi
       ljulj: 0, ljuljV: 0,                         // ljuljanje površine (kad se čaša ispravi)
       kapVrijeme: 0, kapY: 0, kapAktivna: false,   // kapljica sa slavine kad se zatvori
       maxNivo: 0                                   // najviši nivo, za tragove pjene na staklu
     };
     $('toci').disabled = false; $('ispravi').disabled = false; $('posluzi').disabled = false;
-    $('uputa').innerHTML = 'Drži <b>Toči</b> u nagnutu čašu dok pivo ne dođe do <b>linije</b>, pa <b>ispravi čašu</b> i dolij pjenu do ruba.';
+    $('uputa').innerHTML = 'Toči u nagnutu čašu, pa je na vrijeme <b>ispravi</b>. Pivo do <b>linije</b>, pjena do <b>ruba</b>.';
   }
 
   function korak(dt) {
@@ -144,7 +145,7 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     if (st.protok > 0) {
       const brzo = st.protok / st.maxProtok;
       // u nagnutu čašu: malo pjene (više ako teče prebrzo); u uspravnu: puno pjene
-      const udioPjene = usp > 0.5 ? 0.06 + 0.12 * Math.max(0, brzo - 0.7) : 0.55 + 0.25 * brzo;
+      const udioPjene = usp > 0.5 ? 0.06 + 0.12 * Math.max(0, brzo - 0.7) : 0.32 + 0.1 * brzo;
       st.pivo += st.protok * dt * (1 - udioPjene);
       st.pjena += st.protok * dt * udioPjene * 2.2; // pjena zauzima više mjesta
       for (let i = 0; i < 2; i++) st.mjehuri.push({ x: Math.random(), y: 0, v: 0.15 + Math.random() * 0.25 });
@@ -154,12 +155,17 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     st.pjena -= sl; st.pivo += sl * 0.4;
     // prelivanje
     const ukupno = st.pivo + st.pjena;
-    if (ukupno > st.maxNivo) st.maxNivo = Math.min(1, ukupno);
-    if (ukupno > 1) { const visak = ukupno - 1; st.prosuto += visak; st.pjena = Math.max(0, st.pjena - visak); if (st.pivo > 1) st.pivo = 1; }
+    // nagnuta čaša prima manje: curi čim površina dođe do nižeg ruba (oko 84 %), a kako se ispravlja prima sve do 100 %
+    const prima = 1 - OTVOR / 2 * Math.tan(st.nagib);
+    if (ukupno > st.maxNivo) st.maxNivo = Math.min(prima, ukupno);
+    st.curi = Math.max(0, st.curi - dt * 5);
+    if (ukupno > prima) {
+      const visak = ukupno - prima; st.prosuto += visak; if (st.nagib > 0.05) st.prosutoN += visak;
+      st.curi = 1; st.pjena = Math.max(0, st.pjena - visak); if (st.pivo > prima) st.pivo = prima;
+    }
     for (const m of st.mjehuri) m.y += m.v * dt;
     st.mjehuri = st.mjehuri.filter((m) => m.y < st.pivo).slice(-60);
-    // savjeti uživo
-    if (st.pivo > st.linija - 0.06 && !st.ispravljeno) $('uputa').innerHTML = 'Pivo je blizu linije — <b>ispravi čašu</b>!';
+    // bez savjeta tokom točenja: igrač sam gleda čašu
     if (st.vrijeme > 25) posluzi();
   }
 
@@ -175,8 +181,9 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
   const izvori = [0.25, 0.42, 0.6, 0.76];
   let talas = 0, hladno = 0;
 
+  const OTVOR = 0.44; // širina otvora prema visini čaše
   function casa(nagib) {
-    const H = Math.min(Hc * 0.54, Wc * 1.15), wD = H * 0.3, wG = H * 0.44;
+    const H = Math.min(Hc * 0.54, Wc * 1.15), wD = H * 0.3, wG = H * OTVOR;
     return { H, wD, wG, cx: Wc / 2, cy: Hc * 0.86, ugao: -nagib, zid: H * 0.018, dno: H * 0.07 };
   }
   // pivska čaša (nonic): sužena pri dnu, malo ispupčena pri vrhu
@@ -320,7 +327,7 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     // unutrašnjost (tečnost) — vodoravna površina u svijetu
     putanja(c, c.zid); g.save(); g.clip();
     g.rotate(-c.ugao);
-    const vis = c.H * Math.cos(c.ugao) + c.wG / 2 * Math.abs(Math.sin(c.ugao));
+    const vis = c.H * Math.cos(c.ugao); // nivo se mjeri po osi čaše, pa se slika slaže s linijom i s trenutkom kad procuri
     const yP = -st.pivo * vis, yF = -(st.pivo + st.pjena) * vis;
     const val = (Math.sin(talas * 6) * (1 + 3 * st.protok / (st.maxProtok || 1)) + st.ljulj * 6) * dpr;
     // pivo
@@ -417,28 +424,44 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillText('JELEN', 1.5 * dpr, -c.H * 0.4 + 1.5 * dpr);
     g.fillStyle = 'rgba(232,184,74,.9)'; g.fillText('JELEN', 0, -c.H * 0.4);
     // pjena preko ruba
-    if (st.pivo + st.pjena > 0.985) {
+    if (st.pivo + st.pjena > 0.985 && st.nagib < 0.05) {
       g.fillStyle = '#fffdf6';
       g.beginPath(); g.ellipse(0, -c.H, c.wG / 2 + 2 * dpr, c.wG * 0.07, 0, Math.PI, 0); g.fill();
     }
-    if (st.prosuto > 0.005) {
+    const uspravno = st.prosuto - (st.prosutoN || 0);
+    if (uspravno > 0.005) {
       g.fillStyle = 'rgba(255,250,235,.9)';
       for (let i = 0; i < 3; i++) { const t = (talas * 0.4 + i / 3) % 1; g.beginPath(); g.arc(c.wG / 2 - 2 * dpr, -c.H + t * c.H * 0.5, 2.5 * dpr, 0, 7); g.fill(); }
     }
     g.restore();
-    if (st.prosuto > 0.005) {
+    if (uspravno > 0.005) {
       g.fillStyle = 'rgba(240,180,60,.55)';
-      g.beginPath(); g.ellipse(c.cx + c.wD * 0.8, c.cy + 3 * dpr, (16 + st.prosuto * 400) * dpr, 4 * dpr, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(c.cx + c.wD * 0.8, c.cy + 3 * dpr, (16 + uspravno * 400) * dpr, 4 * dpr, 0, 0, 7); g.fill();
+    }
+    // prosipanje iz nagnute čaše: preko nižeg (lijevog) ruba na šank
+    if (st.prosutoN > 0.001) {
+      const n0 = casa(0.62), lx = n0.cx - n0.wG / 2 * Math.cos(0.62) - 2 * dpr;
+      g.fillStyle = 'rgba(240,180,60,.55)';
+      g.beginPath(); g.ellipse(lx, c.cy + 3 * dpr, Math.min(Wc * 0.3, (8 + st.prosutoN * 450) * dpr), 4 * dpr, 0, 0, 7); g.fill();
+      if (st.curi > 0) {
+        const rx = c.cx - c.wG / 2 * Math.cos(st.nagib) - 1 * dpr, ry = c.cy - c.H + c.wG / 2 * Math.sin(st.nagib), w = (1.5 + 2.5 * st.curi) * dpr;
+        g.strokeStyle = `rgba(245,195,85,${0.5 + 0.4 * st.curi})`; g.lineWidth = w; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(rx + 5 * dpr, ry - 1 * dpr); g.quadraticCurveTo(rx - 2 * dpr, ry, rx - 2 * dpr, ry + 14 * dpr);
+        g.lineTo(rx - 2 * dpr + Math.sin(talas * 9) * dpr, c.cy); g.stroke();
+        g.fillStyle = 'rgba(255,250,235,.85)';
+        for (let i = 0; i < 5; i++) { const t = (talas * 2.2 + i / 5) % 1; g.beginPath(); g.arc(rx + (i - 2) * 7 * t * dpr, c.cy - Math.sin(t * Math.PI) * 9 * dpr, 1.8 * dpr, 0, 7); g.fill(); }
+      }
     }
   }
 
   // ---------------- kraj i ocjena ----------------
+  const OPROST = 0.02; // par kapi (2 % čaše) ne donosi kaznu
   function ocjena(s) {
     const pivoGreska = Math.abs(s.pivo - s.linija);           // koliko je pivo daleko od linije
     const pjenaGreska = Math.abs(Math.min(1, s.pivo + s.pjena) - VRH_CILJ);
     const pivoBod = Math.max(0, 100 - pivoGreska * 500);
     const pjenaBod = Math.max(0, 100 - pjenaGreska * 700);
-    const kazna = Math.min(40, s.prosuto * 400) + (s.ispravljeno ? 0 : 15);
+    const kazna = Math.min(40, Math.max(0, s.prosuto - OPROST) * 400) + (s.ispravljeno ? 0 : 15);
     return { ukupno: Math.max(0, Math.round(pivoBod * 0.55 + pjenaBod * 0.45 - kazna)), pivoBod: Math.round(pivoBod), pjenaBod: Math.round(pjenaBod), kazna: Math.round(kazna) };
   }
   function posluzi() {
@@ -449,7 +472,7 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     setTimeout(() => {
       const o = ocjena(st);
       let komentar = 'Posluženo!';
-      if (st.prosuto > 0.02) komentar = '💦 Prosuto po šanku!';
+      if (st.prosuto > OPROST) komentar = '💦 Prosuto po šanku!';
       else if (st.pjena < 0.05) komentar = 'Mrtvo pivo — fali pjene';
       else if (st.pivo + st.pjena < 0.9) komentar = 'Čaša nije puna…';
       else if (st.pjena > 0.3) komentar = 'Pola čaše pjene…';
@@ -498,8 +521,9 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     requestAnimationFrame(petlja);
   }
   velicina();
-  st = { faza: 'uvod', ljulj: 0, ljuljV: 0, maxNivo: 0, kapAktivna: false, kapVrijeme: 1, pivo: 0.55, pjena: 0.1, protok: 0, maxProtok: 0.2, nagib: 0.2, prosuto: 0, linija: 0.75, mjehuri: [] };
+  st = { faza: 'uvod', ljulj: 0, ljuljV: 0, maxNivo: 0, kapAktivna: false, kapVrijeme: 1, pivo: 0.55, pjena: 0.1, protok: 0, maxProtok: 0.2, nagib: 0.2, prosuto: 0, prosutoN: 0, curi: 0, linija: 0.75, mjehuri: [] };
   requestAnimationFrame(petlja);
+  if (prm.has('proba') && !KVIZ) window.pivoProba = { novo, korak, ispravi, ocjena, crtaj, get st() { return st; } }; // samo za testove, u kvizu ne postoji
 }
 </script>
 </body>
