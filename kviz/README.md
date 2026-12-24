@@ -149,13 +149,13 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Igre se uklapaju u jedan ekran (`UKLOPI` u `solo.html`), a „Počni kviz“ na Androidu otvara cijeli ekran. Test: visina 560–830 px.
 - Sve ostaje u tabu (sessionStorage), ništa ne ide u bazu i skida se samo izabrani kviz. **Novi kviz u solo:** dodaj njegov broj u `JAVNI` u `solo.html`, tek kad je odigran u pubu i kad Žarko odobri. `solo.html?kviz=2` otvara određeni kviz. Datum u pozivu: `KVIZ` na vrhu skripte (poslije datuma se sam skloni).
 
-## Prava igra preko cijelog ekrana: igra2.html (na probi)
+## Prava igra preko cijelog ekrana: igra2.html
 - https://kelt-pub.vercel.app/kviz/igra2.html — okvir oko obične `igra.html`: cijeli ekran, zaključana rotacija, okvir se smanji kad se otvori tastatura, igre staju u jedan ekran (`uklapanje.js`, isto koristi i solo). `igra.html` se ne mijenja.
 - Podijeljen ekran (kviz na pola, pretraga na drugoj polovini) igraču pokaže upozorenje, a panelu se javi kao izlazak iz aplikacije.
   Hvata se i ekran podijeljen prije otvaranja kviza (nizak prozor uspravnog telefona). Tastatura, okretanje, zum, traka s
   obavještenjima i izlaz iz cijelog ekrana ne dižu uzbunu.
 - Huawei Browser se sam prebaci na `igra.html` (`igra2.html?nova` ga zadrži na novoj, za probu).
-- Ista baza i ista ekipa na telefonu: ako nešto zapne, ekipa na istom telefonu i u istom pregledniku otvori `igra.html` i nastavlja. QR na TV-u i dalje vodi na `igra.html`.
+- Ista baza i ista ekipa na telefonu: ako nešto zapne, ekipa na istom telefonu i u istom pregledniku otvori `igra.html` i nastavlja. QR na TV-u i link u panelu vode na `igra2.html` (`igraUrl` u `ekran.html` i `voditelj.html`).
 
 ## Stranica za goste: upoznaj.html
 - https://kelt-pub.vercel.app/kviz/upoznaj.html — link za reklamu (story): kako izgleda veče, 10 rundi, bodovanje, česta pitanja i proba svih igara (pitanje, Moj broj, spojnice, asocijacija, sef, točenje piva). Radi bez Firebasea, ništa ne čuva. Koristi pitanja iz Kviza 1 (probni, javni) i `pravilaHtml()`, pa su pravila uvijek ista kao u igri. Nigdje nema pravog QR koda.
