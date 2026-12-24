@@ -19,7 +19,10 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
   #okvir { position: fixed; left: 0; right: 0; top: 0; height: 100%; }
   #okvir iframe { width: 100%; height: 100%; border: 0; display: block; }
   #podijeljen { position: fixed; left: 0; right: 0; top: 0; z-index: 10; padding: 10px 14px; background: #d9a93b; color: #0b2318; font: 700 16px/1.3 system-ui, sans-serif; text-align: center; }
-  #podijeljen[hidden] { display: none; }
+  #podijeljen[hidden], #okreni[hidden] { display: none; }
+  #okreni { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; text-align: center; background: #0b2318; color: #f3ead2; font: 800 1.4rem/1.35 system-ui, sans-serif; }
+  #okreni span { display: block; font-size: 3rem; }
+  #okreni small { display: block; margin-top: 10px; font-size: .85rem; font-weight: 400; opacity: .7; }
 </style>
 </head>
 <body>
@@ -30,6 +33,7 @@ if (/HuaweiBrowser\//i.test(navigator.userAgent) && !/[?&]nova\b/.test(location.
 -->
 <div id="okvir"></div>
 <div id="podijeljen" role="alert" hidden>⚠️ Ekran je podijeljen. Vratite kviz na cijeli ekran, voditelj ovo vidi.</div>
+<div id="okreni" hidden><div><span>📱</span>Okrenite telefon uspravno<small>ili dodirnite ekran za nastavak</small></div></div>
 <script type="module">
 // uklapanje.js se ne uvozi na vrhu: kad se ne skine (prekid baš pri učitavanju), modul se ne izvrši i stranica ostane prazna.
 // Zato se okvir s igrom pravi odmah, a uklapanje stiže naknadno (vidi ucitajUklapanje).
@@ -52,6 +56,20 @@ function cijeliEkran() {
   if (!moze || uCijelom()) return;
   try { const p = korijen.requestFullscreen ? korijen.requestFullscreen({ navigationUI: 'hide' }) : korijen.webkitRequestFullscreen(); if (p && p.then) p.then(uspravno, () => {}); } catch (e) {}
 }
+// iPhone (i ko nije u cijelom ekranu) ne dozvoljava zaključavanje rotacije: položen telefon dobije poruku preko igre.
+// Gleda se položaj telefona, ne oblik prozora, pa je tastatura ne pali. Dodir je skloni do sljedećeg okretanja, da niko ne ostane zaključan.
+const okreni = document.getElementById('okreni');
+let pustiPolozen = false;
+function polozen() {
+  const o = screen.orientation && screen.orientation.type;
+  const lezi = o ? o.startsWith('landscape') : Math.abs(+window.orientation || 0) === 90;
+  if (!lezi) pustiPolozen = false;
+  okreni.hidden = !(lezi && !pustiPolozen && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
+}
+okreni.addEventListener('click', () => { pustiPolozen = true; polozen(); });
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', polozen);
+['orientationchange', 'resize'].forEach((d) => addEventListener(d, () => setTimeout(polozen, 150)));
+polozen();
 let dugme = null, ulazak = 0; // ulazak: „Uđi u kviz“ je pritisnut, a cijeli ekran se još nije uključio
 const osvjeziDugme = () => { if (dugme) dugme.style.display = moze && !uCijelom() ? '' : 'none'; };
 ['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { if (uCijelom()) ulazak = 0; osvjeziDugme(); mjeraj(); }));
