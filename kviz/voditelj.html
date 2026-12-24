@@ -30,8 +30,13 @@
   .glavno { font-size: 1.15rem; padding: 18px; }
   .kvizovi { display: grid; gap: 8px; margin: 10px 0 4px; }
   .kvizovi button { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; text-align: left; padding: 12px 14px; background: rgba(0,0,0,.25); color: var(--krem); border: 2px solid rgba(245,239,224,.15); font-weight: 600; }
-  .kvizovi button b { grid-row: span 2; font-size: 1.15rem; color: var(--zlatna-svijetla); white-space: nowrap; }
-  .kvizovi button small { font-size: .78rem; color: var(--siva); font-weight: 500; }
+  .kvizovi button b { grid-row: 1; font-size: 1.15rem; color: var(--zlatna-svijetla); white-space: nowrap; }
+  .kvizovi button small { grid-row: 1; grid-column: 2; text-align: right; font-size: .78rem; color: var(--siva); font-weight: 500; }
+  .kvizovi button .red-runda { grid-row: 2; grid-column: 1 / -1; margin-top: 6px; font-size: .88rem; line-height: 1.5; }
+  .kvizovi button.izabran .red-runda { font-size: 1rem; }
+  .red-runda i { display: grid; grid-template-columns: 1.9em 1fr; font-style: normal; padding: 2px 0; }
+  .red-runda i u { text-decoration: none; color: var(--zlatna-svijetla); font-weight: 800; }
+  .red-runda i s { display: block; text-decoration: none; font-size: .85rem; font-weight: 500; opacity: .75; }
   .kvizovi button.izabran { border-color: var(--zlatna); background: rgba(217,169,59,.18); }
   .kvizovi button.izabran b::before { content: '✓ '; }
   .kvizovi em { font-style: normal; font-weight: 700; }
@@ -186,7 +191,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, PRAVILA_NAJAVA, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { nadjiSetove, ucitajSet } from './setovi.js';
@@ -204,9 +209,16 @@ const SETOVI = SVI_SETOVI.filter((x) => !x.greska);
 const SET = SETOVI.find((x) => x.id === ls.get('kviz-set')) || SETOVI.find(ISPRAVAN) || SETOVI[0];
 const RUNDE = SET.RUNDE;
 // teme svih kvizova za izbor nove igre (bez stalnih rundi)
-const STALNE = /^(igre|runda veza|finale|natoči pivo)/i;
-const TEME = {};
-for (const x of SETOVI) TEME[x.id] = (x.RUNDE || []).filter((R) => R && R.naziv && !STALNE.test(R.naziv) && !(R.pitanja || []).some((q) => q && q.tip === 'pivo')).map((R) => R.naziv);
+// cijeli redoslijed kviza za izbor na panelu: sve runde kako idu, a uz igre i koje su
+const IGRE_IME = { mojbroj: 'Moj broj', spojnice: 'Spojnice', sef: 'Sef', asocijacija: 'Asocijacija' };
+const RED = {};
+for (const x of SETOVI) RED[x.id] = (x.RUNDE || []).filter((R) => R && R.naziv).map((R) => {
+  const tipovi = (R.pitanja || []).map((q) => q && q.tip), igre = tipovi.map((t) => IGRE_IME[t]).filter(Boolean);
+  return { naziv: tipovi.includes('pivo') ? '🍺 ' + R.naziv : R.naziv, igre: igre.join(', ') };
+});
+// izabrani kviz: runda po red; ostali: isti spisak u nastavku, da se ne skroluje previše
+const redHtml = (id) => (RED[id] || []).map((R, i) => `<i><u>${i + 1}.</u><span>${esc(R.naziv)}${R.igre ? `<s>${esc(R.igre)}</s>` : ''}</span></i>`).join('') || '—';
+const redTekst = (id) => (RED[id] || []).map((R, i) => `${i + 1}.\u00a0${R.naziv}${R.igre ? ` (${R.igre.toLowerCase()})` : ''}`).join(' · ') || '—';
 
 // ---------- PIN ----------
 let pokrenuto = false;
@@ -841,6 +853,7 @@ async function start() {
 
   // ---------- izbor kviza za novu igru ----------
   let izabraniSet = null;
+  let govorOtvoren = false; // panel se iscrta ponovo kad se prijavi ekipa; govor tada ostaje otvoren
   const zadnjiPut = () => {
     const m = {};
     for (const a of Object.values(arhiva || {})) { const x = SETOVI.find((s) => s.naziv === a.set); if (x && (!m[x.id] || a.datum > m[x.id])) m[x.id] = a.datum; }
@@ -854,7 +867,7 @@ async function start() {
     const box = document.createElement('div'); box.className = 'kvizovi';
     const znak = (x) => { const p = PROVJERA[x.id]; return p.greske.length ? `<em class="crveno">⚠ ${p.greske.length} ${p.greske.length === 1 ? 'greška' : 'greške'}</em>` : p.upozorenja.length ? `<em class="zlatno">✓ provjeren · ${p.upozorenja.length} napomena</em>` : '<em class="zeleno">✓ provjeren</em>'; };
     box.innerHTML = SVI_SETOVI.map((x) => `<button type="button" data-kviz="${x.id}" class="${x.id === izabraniSet ? 'izabran' : ''}">
-      <b>${esc(x.naziv)}</b><span>${esc((TEME[x.id] || []).join(' · ') || '—')}</span>
+      <b>${esc(x.naziv)}</b>${x.id === izabraniSet ? `<span class="red-runda">${redHtml(x.id)}</span>` : `<span class="red-runda">${esc(redTekst(x.id))}</span>`}
       <small>${m[x.id] ? 'zadnji put igran ' + new Date(m[x.id]).toLocaleDateString('sr-Latn-BA') : 'još nije igran'} · ${znak(x)}</small></button>`).join('');
     box.querySelectorAll('[data-kviz]').forEach((b) => { b.onclick = () => { izabraniSet = b.dataset.kviz; crtajAkciju(); }; });
     el.append(box);
@@ -891,8 +904,9 @@ async function start() {
     const zadnjaRunda = RUNDE.length - 1;
 
     if (s.faza === 'cekanje') {
-      el.innerHTML = `<h3>Prijava ekipa · ${esc(SET.naziv)}</h3><p class="sivo mali" style="margin:0 0 6px">${esc((TEME[SET.id] || []).join(' · '))}</p><p>Ekipe se prijavljuju skeniranjem QR koda sa TV-a. Kad su svi tu, najavi prvu rundu.</p>
-        <details><summary class="sivo">🎙️ Šta reći na početku</summary><p class="mali">${esc(PRAVILA_NAJAVA)}</p></details>`;
+      el.innerHTML = `<h3>Prijava ekipa · ${esc(SET.naziv)}</h3><p class="sivo mali" style="margin:0 0 6px">${esc(redTekst(SET.id))}</p><p>Ekipe se prijavljuju skeniranjem QR koda sa TV-a. Kad su svi tu, najavi prvu rundu.</p>
+        <details id="govor"${govorOtvoren ? ' open' : ''}><summary class="sivo">🎙️ Šta reći na početku</summary>${najavaHtml()}</details>`;
+      $('govor').ontoggle = (e) => { if (e.target.isConnected) govorOtvoren = e.target.open; };
       glavno(`Najavi rundu 1: ${RUNDE[0].naziv}`, () => najavi(0));
     } else if (s.faza === 'najava') {
       const brDz = Object.values(dzokeri).filter((v) => v === s.r).length;

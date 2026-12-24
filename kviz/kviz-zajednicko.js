@@ -563,7 +563,28 @@ export const PRAVILA_KRATKO = [
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
   '⚖️ Kod istog broja bodova odlučuje finale, pa bolje natočeno pivo'
 ];
-export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi, od početka do kraja — kad krenemo, prijave se zatvaraju. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Tačan odgovor nosi 2 boda, a prve tri ekipe koje tačno odgovore dobijaju i bonus za brzinu. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
+// podsjetnik voditelju, po dijelovima: prvi se kaže dok se ekipe prijavljuju, ostali kad su svi tu, prije prve runde
+export const PRAVILA_NAJAVA = [
+  ['Dok se prijavljuju', [
+    ['📷 Prijava', 'Skenirajte QR kod sa TV-a i upišite ime ekipe. Ime se poslije ne može mijenjati.'],
+    ['🌐 Pregledač', 'Kviz se igra u Chromeu, a na ajfonu u Safariju. Ako vam se otvori Mozilla, kopirajte link u Chrome.'],
+    ['📱 Telefon', 'Jedan telefon po ekipi, od početka do kraja. Uzmite onaj s najviše baterije, isključite štednju baterije i uključite „Ne uznemiravaj“. Ako vam je internet slab, spojite se na naš WiFi.']
+  ]],
+  ['Kad su svi tu', [
+    ['👋 Dobrodošlica', 'Dobro veče i dobro došli na Kelt kviz! Igramo oko dva sata, uz kratke pauze. Kad najavim prvu rundu, prijave se zatvaraju. Jesu li sve ekipe unutra?'],
+    ['⏱️ Pitanja', 'Pitanje je na TV-u i na telefonu. Imate 30 sekundi, odgovor kucate i šaljete samo jednom, pa ga provjerite prije slanja. Sitne greške u kucanju se priznaju.'],
+    ['✅ Bodovi', 'Tačan odgovor nosi 2 boda, djelimično tačan 1, a u finalu 4. Prve tri ekipe s tačnim odgovorom dobijaju i bonus za brzinu, osim u Rundi veza i finalu.'],
+    ['🃏 Džoker', 'Imate jedan za cijeli kviz i duplira bodove te runde. Igrate ga kad najavim rundu, prije prvog pitanja. U finalu ne važi, zato ga ne čuvajte za kraj.'],
+    ['🎮 Igre', 'Čekaju vas moj broj, spojnice, sef i asocijacija. I tu najbrži dobijaju bonus, a pravila svake igre pišu na telefonu.'],
+    ['🍺 Pivo', 'U sredini kviza točite pivo na telefonu, samo jednom. Najbolje natočeno dobija turu na račun kuće.'],
+    ['🚫 Fer igra', 'Dok traje pitanje, ne izlazite iz kviza i ne tražite odgovore. Ja to vidim, a vidi se i na TV-u. I ne dobacujte odgovore, čuje vas susjedni sto.'],
+    ['🙋 Ako nešto zapne', 'Osvježite stranicu, ostajete u igri. Ako ne pomogne, podignite ruku. Ako mislite da vam je odgovor trebalo priznati, recite odmah.'],
+    ['⚖️ Isti broj bodova', 'Odlučuje finale, a ako je i tu isto, bolje natočeno pivo.'],
+    ['🍀 Krećemo', 'Naručite piće, telefon na sto i sretno!']
+  ]]
+];
+export const najavaHtml = () => PRAVILA_NAJAVA.map(([dio, l]) => `<p class="mali zlatno" style="margin:14px 0 6px;font-weight:800">${esc(dio)}</p>` +
+  l.map(([n, t]) => `<p style="margin:0 0 10px;line-height:1.45"><b>${esc(n)}</b><br>${esc(t)}</p>`).join('')).join('');
 export function pravilaHtml() {
   return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
   <h3>Osnovno</h3><ul>
