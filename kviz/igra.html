@@ -864,7 +864,10 @@ function prikaziPrijavu() {
     const id = noviId();
     const btn = e.target.querySelector('button'); btn.disabled = true;
     try {
-      await db.postavi(`${P.ekipe(igraId)}/${id}`, { ime, vrijeme: db.sad() });
+      const upis = { ime, vrijeme: db.sad() };
+      // Mozilla ne javlja pretragu preko kviza: voditelj pored takve ekipe vidi oznaku. Ako baza polje odbije, ekipa se svejedno prijavi.
+      if (/Firefox\//.test(navigator.userAgent)) await db.postavi(`${P.ekipe(igraId)}/${id}`, { ...upis, preg: 'Mozilla' }).catch(() => db.postavi(`${P.ekipe(igraId)}/${id}`, upis));
+      else await db.postavi(`${P.ekipe(igraId)}/${id}`, upis);
       ls.set(`kviz-ekipa-${igraId}`, id);
       ekipaId = id; zadnjiPrikaz = '';
       pratiDzoker(); pratiPitanje(); prikazi();
