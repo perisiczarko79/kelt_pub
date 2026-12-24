@@ -52,9 +52,9 @@ function cijeliEkran() {
   if (!moze || uCijelom()) return;
   try { const p = korijen.requestFullscreen ? korijen.requestFullscreen({ navigationUI: 'hide' }) : korijen.webkitRequestFullscreen(); if (p && p.then) p.then(uspravno, () => {}); } catch (e) {}
 }
-let dugme = null;
+let dugme = null, ulazak = 0; // ulazak: „Uđi u kviz“ je pritisnut, a cijeli ekran se još nije uključio
 const osvjeziDugme = () => { if (dugme) dugme.style.display = moze && !uCijelom() ? '' : 'none'; };
-['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { osvjeziDugme(); mjeraj(); }));
+['fullscreenchange', 'webkitfullscreenchange'].forEach((d) => document.addEventListener(d, () => { if (uCijelom()) ulazak = 0; osvjeziDugme(); mjeraj(); }));
 
 // ---------- tastatura: okvir se smanji na vidljivi dio, pa polje i dugme ostanu iznad nje ----------
 let visina = 0, sirina = 0, mjeriT = 0;
@@ -131,7 +131,13 @@ function sredi() { // i poslije svakog osvježavanja okvira (igra.html se sama o
   dugme = d.createElement('button'); dugme.type = 'button'; dugme.textContent = '⛶'; dugme.setAttribute('aria-label', 'Cijeli ekran');
   dugme.style.cssText = 'flex:none;min-height:44px;padding:8px 13px;font-size:1rem;border-radius:99px;background:rgba(0,0,0,.3);color:var(--krem);border:1px solid rgba(217,169,59,.5)';
   dugme.onclick = cijeliEkran; desno.append(dugme); osvjeziDugme();
-  d.addEventListener('submit', (e) => { if (e.target.id === 'prijava') cijeliEkran(); }, true); // „Uđi u kviz“
+  d.addEventListener('submit', (e) => { if (e.target.id === 'prijava') { ulazak = Date.now(); cijeliEkran(); } }, true); // „Uđi u kviz“
+  // Mozilla na Androidu odbije cijeli ekran iz „Uđi u kviz“, a iz običnog dodira ga dozvoli: probaj još jednom na sljedeći dodir
+  // (ne na polje za upis, da se ne sudari s tastaturom). Ko je u cijelom ekranu već bio i sam izašao, njega ne vraćamo.
+  d.addEventListener('click', (e) => {
+    if (!ulazak || Date.now() - ulazak < 700 || e.target.closest('input,textarea,header')) return;
+    ulazak = 0; cijeliEkran();
+  }, true);
   const klase = () => {
     const sl = sad.querySelector('.mb,.sp,.sef,.as2'), tece = !!sad.querySelector('.sekunde'), t = d.body.classList;
     t.toggle('u', !!sl && tece);
