@@ -840,6 +840,8 @@ function prikaziPrijavu() {
       <p class="sivo mali">Ako je vaša ekipa već u kvizu, igrajte s telefona na kom ste se prijavili.</p>`);
   }
   if (zadnjiPrikaz.includes('id="prijava"')) return;
+  // Mozilla na telefonu: prijava nije moguća, poruku i kopiranje linka pokazuje igra2.html (ona nikad ne vraća Mozillu ovamo)
+  if (window.top === window && /Firefox\//.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches) return location.replace('igra2.html' + location.search);
   postaviHtml(`<div class="dobrodoslica"><img class="krigla" src="logo-krigla.png" alt="">
       <h2>Kviz u Kelt Pubu 🍀</h2><p class="sivo" style="margin:0">Pitanja i igre na vašem telefonu, rješenja i poredak na TV-u.</p></div>
     <ol class="koraci">
