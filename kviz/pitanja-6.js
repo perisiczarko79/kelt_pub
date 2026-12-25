@@ -183,3 +183,4 @@ export const RUNDE = [
 // REZERVA za kviz 7 — obična pitanja (film), provjerena, Žarko ih je sačuvao 25.12.2026.
 // { p: 'Koji jugoslovenski partizanski film iz 1972. je postao ogroman hit u Kini?', o: 'Valter brani Sarajevo', prihvati: ['valter brani sarajevo', 'valter'], objasnjenje: 'Bata Živojinović je zbog njega postao velika zvijezda u Kini.' }
 // { p: 'Koje boje je pilula koju Neo popije u filmu „Matriks“?', o: 'Crvena', prihvati: ['crvena', 'crvene', 'crvenu', 'red'], objasnjenje: 'Plava bi ga vratila u stari život, bez sjećanja na istinu.' }
+// { p: 'Iz kog grada potiče klavijaturista grupe Zoster?', o: 'Foča', prihvati: ['foča', 'foca'], objasnjenje: 'Adis Sirbubalo rođen je u Foči 1980, a džez klavir je završio u Čikagu.' }
