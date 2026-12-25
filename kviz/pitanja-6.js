@@ -128,7 +128,7 @@ export const RUNDE = [
       { tip: 'mojbroj', cilj: 188, brojevi: [9, 2, 3, 5, 10, 50], rjesenje: '50 − 5 + (9 + 2) × (3 + 10)', bodovi: 2, trajanje: 90 },
       { tip: 'spojnice', naslov: 'Spoji državu i glavni grad', bodPoParu: 0.5, trajanje: 60, parovi: [
         ['Australija', 'Kanbera'], ['Kanada', 'Otava'], ['Turska', 'Ankara'], ['Švajcarska', 'Bern'],
-        ['Novi Zeland', 'Velington'], ['Maroko', 'Rabat'], ['Kazahstan', 'Astana'], ['Nigerija', 'Abudža']
+        ['Pakistan', 'Islamabad'], ['Maroko', 'Rabat'], ['Kazahstan', 'Astana'], ['Nigerija', 'Abudža']
       ] },
       { tip: 'sef', sifra: [5, 1, 4, 0], trajanje: 90 },
       { tip: 'asocijacija', trajanje: 150, konacno: 'Panama', prihvatiKonacno: ['panama'], kolone: [
