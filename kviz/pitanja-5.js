@@ -115,10 +115,10 @@ export const RUNDE = [
       {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
       {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "prihvati": ["albion", "albija"]},
       {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
-      {"p": "Koja država ima glavni grad Minsk?", "o": "Bjelorusija", "prihvati": ["bjelorusija", "belorusija", "bjelarus", "belarus", "bijelorusija"]},
+      {"p": "Koji rok bend Dejvida Koverdejla pjeva hit „Here I Go Again“?", "o": "Vajtsnejk", "prihvati": ["vajtsnejk", "whitesnake", "vajt snejk", "white snake", "vajtsnek", "vajt snek", "vajtsneik"]},
       {"p": "Na kojoj planini su se na Olimpijadi u Sarajevu 1984. takmičili skijaši u spustu?", "o": "Bjelašnica", "prihvati": ["bjelašnica", "bjelasnica", "belašnica", "belasnica"], "ne": ["jahorina"]},
       {"p": "Koja je najveća kopnena grabljivica na svijetu?", "o": "Polarni medvjed", "prihvati": ["polarni medvjed", "polarni medved", "bijeli medvjed", "beli medved", "polarni medo"], "pola": ["medvjed", "medved"]},
-      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Vajt i Blan znače „bijeli“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "beli", "bijela boja", "bela boja"], "bodovi": 2}
+      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Vajt i Blan znače „bijeli“ · Vajtsnejk = „bijela zmija“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "beli", "bijela boja", "bela boja"], "bodovi": 2}
     ]
   },
   {
