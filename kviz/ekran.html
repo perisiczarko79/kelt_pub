@@ -287,7 +287,9 @@ function crtaj() {
           ${pivoTV()}${traka}<div class="brojac">Natočilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
           <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
-      postavi(meta + tijelo, sat); // sat i traka se upišu prije uklapanja: prazan sat je niži, pa bi ekran izgledao kao da stane
+      // sat se upiše prije uklapanja: prazan sat je niži, pa bi ekran izgledao kao da stane.
+      // Traka namjerno kreće od pune: taj skok voditelju javlja da je neka ekipa odigrala.
+      postavi(meta + tijelo, () => { sat(); document.getElementById('traka').firstElementChild.style.width = ''; });
       sat(); tajmer = setInterval(sat, 250);
       return;
     }
