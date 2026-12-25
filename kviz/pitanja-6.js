@@ -39,14 +39,14 @@ export const RUNDE = [
   {
     naziv: 'Opšte znanje',
     pitanja: [
-      { p: 'Koje uho je sebi odsjekao Vinsent van Gog?', o: 'Lijevo', prihvati: ['lijevo', 'levo', 'lijevo uho', 'levo uvo'], ne: ['desno'] },
-      { p: 'Koje povrće je glavni sastojak grčke musake?', o: 'Patlidžan', prihvati: ['patlidzan', 'plavi patlidzan', 'melancan'], ne: ['krompir'] },
+      { p: 'Koje uho je sebi odsjekao Vinsent van Gog?', o: 'Lijevo', prihvati: ['lijevo', 'levo', 'lijevo uho', 'levo uvo'], ne: ['desno'], objasnjenje: 'Bilo je to u Arlu 1888, poslije svađe s Goganom.' },
+      { p: 'Koje povrće je glavni sastojak grčke musake?', o: 'Patlidžan', prihvati: ['patlidzan', 'plavi patlidzan', 'melancan'], ne: ['krompir'], objasnjenje: 'Kod nas se musaka obično pravi s krompirom.' },
       {"p": "NASA-in uređaj MOXIE prvi je proizveo kiseonik na drugoj planeti, izdvajajući ga iz gasa koji čini najveći dio Marsove atmosfere. Koji je to gas?", "o": "Ugljen-dioksid (CO₂)", "prihvati": ["ugljen-dioksid", "ugljen dioksid", "ugljendioksid", "co2", "ugljikov dioksid", "ugljični dioksid", "ugljen-dioksida"], "objasnjenje": "Marsova atmosfera je oko 95% ugljen-dioksid."},
       {"p": "Kako se u fizici zove direktan prijelaz čvrste materije u gas, bez prijelaza u tečnost?", "o": "Sublimacija", "prihvati": ["sublimacija", "sublimiranje"], "objasnjenje": "Tako „suvi led“ (smrznuti CO₂) nestaje bez lokve."},
-      {"p": "Koji protein je glavni gradivni sastojak kose i noktiju?", "o": "Keratin", "prihvati": ["keratin"]},
+      {"p": "Koji protein je glavni gradivni sastojak kose i noktiju?", "o": "Keratin", "prihvati": ["keratin"], "objasnjenje": "Od keratina su i rogovi i kopita."},
       {"p": "Ko tuži i ko sudi u poznatoj narodnoj poslovici?", "o": "Kadija", "prihvati": ["kadija", "kadiija", "kadije"], "objasnjenje": "„Kadija te tuži, kadija ti sudi“ — kad je onaj koji optužuje ujedno i sudija."},
-      {"p": "Koji časopis je 1982. objavio prvi spisak 400 najbogatijih Amerikanaca?", "o": "Forbs (Forbes)", "prihvati": ["forbs", "forbes"]},
-      {"p": "Kako se zove australijski divlji pas?", "o": "Dingo", "prihvati": ["dingo", "dingoi"]},
+      {"p": "Koji časopis je 1982. objavio prvi spisak 400 najbogatijih Amerikanaca?", "o": "Forbs (Forbes)", "prihvati": ["forbs", "forbes"], "objasnjenje": "Na vrhu prvog spiska bio je brodar Danijel Ludvig, sa 2 milijarde dolara."},
+      {"p": "Kako se zove australijski divlji pas?", "o": "Dingo", "prihvati": ["dingo", "dingoi"], "objasnjenje": "Potiče od domaćih pasa koje su ljudi doveli iz Azije prije više hiljada godina."},
       {"p": "Koji pridjev povezuje male medvjediće iz crtaća i cirkus Montija Pajtona?", "o": "Leteći", "prihvati": ["leteći", "leteci", "letećí", "letećih", "flying"], "objasnjenje": "„Leteći medvjedići“ i „Leteći cirkus Montija Pajtona“."},
       {"p": "U kojoj igri se koristi izraz „en passant“?", "o": "Šah", "prihvati": ["šah", "sah", "šahu", "sahu", "chess"], "objasnjenje": "Uzimanje pješaka „u prolazu“."},
     ]
@@ -55,16 +55,16 @@ export const RUNDE = [
     naziv: 'Plus ili minus',
     opis: 'Ponuđena su 4 odgovora — tapnite jedan. Tačno +2, netačno −2, bez odgovora 0. Džoker duplira i plus i minus.',
     pitanja: [
-      {"p": "Život kog muzičara prikazuje film „Rocketman“ (2019)?", "ponudjeni": ["Fredi Merkjuri", "Elton Džon", "Dejvid Bouvi", "Rod Stjuart"], "o": "Elton Džon"},
-      {"p": "Koja Appleova funkcija bežično šalje fajlove između iPhonea i Maca?", "ponudjeni": ["AirPlay", "AirDrop", "Handoff", "iCloud"], "o": "AirDrop"},
-      {"p": "Kako se zove najveće jezero finske Laponije?", "ponudjeni": ["Inari", "Saimaa", "Ladoga", "Onjega"], "o": "Inari"},
-      {"p": "Andamanska i koja ostrva čine indijsku teritoriju u Bengalskom zalivu?", "ponudjeni": ["Lakadivska", "Nikobarska", "Maldivska", "Sejšelska"], "o": "Nikobarska"},
-      {"p": "Koji je treći stepen evolucije Pokemona Čarmandera?", "ponudjeni": ["Čarmelion", "Čarizard", "Dragonajt", "Blastojz"], "o": "Čarizard"},
-      {"p": "Ko je pjevao „Zvona moga grada“?", "ponudjeni": ["Oliver Dragojević", "Vice Vukov", "Ivo Robić", "Arsen Dedić"], "o": "Vice Vukov"},
-      {"p": "Kako se preziva mađarski pisac, nobelovac 2002, autor romana „Čovjek bez sudbine“?", "ponudjeni": ["Kertes", "Esterhazi", "Krasnahorkai", "Marai"], "o": "Kertes"},
-      {"p": "Kako se zove podzemni svijet u mitologiji Maja?", "ponudjeni": ["Miktlan", "Šibalba", "Tartar", "Nifelhajm"], "o": "Šibalba"},
-      {"p": "U kom sazviježđu je Sirijus, najsjajnija zvijezda noćnog neba?", "ponudjeni": ["Orion", "Veliki pas", "Mali pas", "Bik"], "o": "Veliki pas"},
-      {"p": "Ko je usred Potsdamske konferencije 1945. zamijenio Čerčila kao britanski premijer?", "ponudjeni": ["Klement Atli", "Entoni Idn", "Nevil Čemberlen", "Harold Makmilan"], "o": "Klement Atli"}
+      {"p": "Život kog muzičara prikazuje film „Rocketman“ (2019)?", "ponudjeni": ["Fredi Merkjuri", "Elton Džon", "Dejvid Bouvi", "Rod Stjuart"], "o": "Elton Džon", "objasnjenje": "U filmu ga glumi Taron Edžerton, koji je sam otpjevao i pjesme."},
+      {"p": "Koja Appleova funkcija bežično šalje fajlove između iPhonea i Maca?", "ponudjeni": ["AirPlay", "AirDrop", "Handoff", "iCloud"], "o": "AirDrop", "objasnjenje": "AirPlay šalje sliku i zvuk, a ne fajlove."},
+      {"p": "Kako se zove najveće jezero finske Laponije?", "ponudjeni": ["Inari", "Saimaa", "Ladoga", "Onjega"], "o": "Inari", "objasnjenje": "Saimaa je najveće jezero u cijeloj Finskoj, ali je na jugu zemlje."},
+      {"p": "Andamanska i koja ostrva čine indijsku teritoriju u Bengalskom zalivu?", "ponudjeni": ["Lakadivska", "Nikobarska", "Maldivska", "Sejšelska"], "o": "Nikobarska", "objasnjenje": "Bliža su Indoneziji nego kopnu Indije."},
+      {"p": "Koji je treći stepen evolucije Pokemona Čarmandera?", "ponudjeni": ["Čarmelion", "Čarizard", "Dragonajt", "Blastojz"], "o": "Čarizard", "objasnjenje": "Redoslijed je: Čarmander, Čarmelion, Čarizard."},
+      {"p": "Ko je pjevao „Zvona moga grada“?", "ponudjeni": ["Oliver Dragojević", "Vice Vukov", "Ivo Robić", "Arsen Dedić"], "o": "Vice Vukov", "objasnjenje": "Vukov je dvaput predstavljao Jugoslaviju na Evroviziji, 1963. i 1965."},
+      {"p": "Kako se preziva mađarski pisac, nobelovac 2002, autor romana „Čovjek bez sudbine“?", "ponudjeni": ["Kertes", "Esterhazi", "Krasnahorkai", "Marai"], "o": "Kertes", "objasnjenje": "Imre Kertes je kao dječak preživio Aušvic i Buhenvald."},
+      {"p": "Kako se zove podzemni svijet u mitologiji Maja?", "ponudjeni": ["Miktlan", "Šibalba", "Tartar", "Nifelhajm"], "o": "Šibalba", "objasnjenje": "Miktlan je podzemni svijet Asteka."},
+      {"p": "U kom sazviježđu je Sirijus, najsjajnija zvijezda noćnog neba?", "ponudjeni": ["Orion", "Veliki pas", "Mali pas", "Bik"], "o": "Veliki pas", "objasnjenje": "Zato Sirijus zovu i Pasja zvijezda."},
+      {"p": "Ko je usred Potsdamske konferencije 1945. zamijenio Čerčila kao britanski premijer?", "ponudjeni": ["Klement Atli", "Entoni Idn", "Nevil Čemberlen", "Harold Makmilan"], "o": "Klement Atli", "objasnjenje": "Čerčil je izgubio izbore, a rezultat je objavljen dok je konferencija trajala."}
     ]
   },
   {
@@ -73,8 +73,8 @@ export const RUNDE = [
       { p: 'Na kom novozelandskom ostrvu su glavni grad Velington i najveći grad Okland?', o: 'Sjeverno ostrvo', prihvati: ['sjeverno ostrvo', 'sjeverno', 'severno ostrvo', 'sjeverni otok', 'north island'], objasnjenje: 'Novi Zeland čine dva velika ostrva, Sjeverno i Južno; na Sjevernom živi oko tri četvrtine stanovnika.' },
       {"p": "Koja južnoamerička država ima ustavni glavni grad Sukre, a sjedište vlade u La Pazu, visoko u Andima?", "o": "Bolivija", "prihvati": ["bolivija", "bolivia"], "objasnjenje": "La Paz je na oko 3.600 m — najviše sjedište vlade na svijetu."},
       {"p": "U kom pojasu vegetacije se najčešće nalazi permafrost — tlo koje je stalno zamrznuto?", "o": "Tundra", "prihvati": ["tundra", "tundri", "tundre"], "objasnjenje": "Permafrost ima i u tajgi, ali je najrašireniji u tundri."},
-      {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi pola boda)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]]},
-      {"p": "Kmerski jezik se govori u više država, ali je službeni samo u jednoj. U kojoj?", "o": "Kambodža", "prihvati": ["kambodža", "kambodza", "cambodia", "kampučija"]},
+      {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi pola boda)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]], "objasnjenje": "Brazil zauzima skoro polovinu kontinenta."},
+      {"p": "Kmerski jezik se govori u više država, ali je službeni samo u jednoj. U kojoj?", "o": "Kambodža", "prihvati": ["kambodža", "kambodza", "cambodia", "kampučija"], "objasnjenje": "Kmeri su sagradili i čuveni hram Angkor Vat."},
       {"p": "Koji grad Evropske unije ima najviše stanovnika u granicama samog grada?", "o": "Berlin", "prihvati": ["berlin"], "objasnjenje": "Oko 3,8 miliona; Pariz je veći samo kad se računa cijelo šire gradsko područje."},
       {"p": "Koja država ima najdužu kopnenu granicu na svijetu, preko 22.000 km?", "o": "Kina", "prihvati": ["kina", "china", "narodna republika kina"], "objasnjenje": "Graniči sa 14 država — kao i Rusija."},
       {"p": "Sa kojom državom Švajcarska ima najdužu granicu?", "o": "Italija", "prihvati": ["italija", "italijom", "italy"], "objasnjenje": "Oko 740 km, dobrim dijelom kroz Alpe."},
@@ -109,16 +109,16 @@ export const RUNDE = [
   {
     naziv: 'Film i muzika',
     pitanja: [
-      { p: 'Kako je kod nas preveden naslov filma s Kevinom Kostnerom iz 1995. o svijetu prekrivenom vodom?', o: 'Vodeni svijet', prihvati: ['vodeni svijet', 'vodeni svet', 'waterworld'] },
-      {"p": "Pod kojim „psećim“ imenom nastupa američki reper Armando Kristijan Perez?", "o": "Pitbul", "prihvati": ["pitbul", "pitbull", "pit bull", "pit bul"]},
+      { p: 'Kako je kod nas preveden naslov filma s Kevinom Kostnerom iz 1995. o svijetu prekrivenom vodom?', o: 'Vodeni svijet', prihvati: ['vodeni svijet', 'vodeni svet', 'waterworld'], objasnjenje: 'U to vrijeme bio je najskuplji film ikad snimljen.' },
+      {"p": "Pod kojim „psećim“ imenom nastupa američki reper Armando Kristijan Perez?", "o": "Pitbul", "prihvati": ["pitbul", "pitbull", "pit bull", "pit bul"], "objasnjenje": "Rođen je u Majamiju, u porodici kubanskih doseljenika."},
       {"p": "Koji član Bitlsa je za album „Abbey Road“ napisao i „Something“ i „Here Comes the Sun“?", "o": "Džordž Harison", "prihvati": ["džordž harison", "george harrison", "harison", "harrison", "dzordz harison"], "objasnjenje": "Harison je obično imao samo jednu-dvije pjesme po albumu — ovo su mu dvije najpoznatije."},
       {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
-      {"p": "Kako se zovu hitovi koje su 1972. imali i Dejvid Bouvi i Blek Sabat? (isti naziv)", "o": "Changes", "prihvati": ["changes", "čendžiz", "cendziz", "čejndžiz", "promjene"]},
-      { p: 'Kako se zove autobuska firma iz filma „Ko to tamo peva“?', o: 'Krstić i sin', prihvati: ['krstić i sin', 'krstic & sin', 'krstić sin'], pola: ['krstić'] },
+      {"p": "Kako se zovu hitovi koje su 1972. imali i Dejvid Bouvi i Blek Sabat? (isti naziv)", "o": "Changes", "prihvati": ["changes", "čendžiz", "cendziz", "čejndžiz", "promjene"], "objasnjenje": "Bouvijeva je s albuma „Hunky Dory“, a pjesma Blek Sabata s albuma „Vol. 4“."},
+      { p: 'Kako se zove autobuska firma iz filma „Ko to tamo peva“?', o: 'Krstić i sin', prihvati: ['krstić i sin', 'krstic & sin', 'krstić sin'], pola: ['krstić'], objasnjenje: 'Vlasnika Krstića glumi Pavle Vuisić, a sina Miška Aleksandar Berček.' },
       { p: 'Iz kog grada je grupa Zoster?', o: 'Mostar', prihvati: ['mostar'], objasnjenje: 'Grupa je osnovana 2000. godine.' },
       { p: 'Šta je Vilson, jedini „prijatelj“ Toma Henksa na pustom ostrvu?', o: 'Lopta', prihvati: ['lopta', 'odbojkaška lopta', 'lopta za odbojku'], objasnjenje: 'Odbojkaška lopta iz filma „Cast Away“ (2000); ime je dobila po proizvođaču.' },
-      { p: 'Koji instrument Ijan Anderson iz grupe Jethro Tull svira stojeći na jednoj nozi?', o: 'Flauta', prihvati: ['flauta', 'flute'] },
-      { p: 'U kom engleskom gradu se dešava serija „Piki Blajnders“?', o: 'Birmingem', prihvati: ['birmingem', 'birmingham', 'birmingen'] },
+      { p: 'Koji instrument Ijan Anderson iz grupe Jethro Tull svira stojeći na jednoj nozi?', o: 'Flauta', prihvati: ['flauta', 'flute'], objasnjenje: 'Grupa nosi ime engleskog poljoprivrednika iz 18. vijeka, izumitelja sijačice.' },
+      { p: 'U kom engleskom gradu se dešava serija „Piki Blajnders“?', o: 'Birmingem', prihvati: ['birmingem', 'birmingham', 'birmingen'], objasnjenje: 'Radnja počinje 1919, a Tomija Šelbija glumi Kilijan Marfi.' },
     ]
   },
   {
@@ -152,7 +152,7 @@ export const RUNDE = [
       { p: 'Koje ostrvo Balearskog arhipelaga je poznato po noćnom životu i DJ-evima?', o: 'Ibica', prihvati: ['ibica', 'ibiza', 'ibisa'] },
       { p: 'Kako se na španskom kaže zabava ili proslava?', o: 'Fiesta', prihvati: ['fiesta', 'fijesta'] },
       { p: 'Koji sport igraju jahači na konjima, udarajući lopticu dugim palicama?', o: 'Polo', prihvati: ['polo'] },
-      { p: 'Šta povezuje svih devet odgovora?', o: 'Modeli automobila', bodovi: 2, objasnjenje: 'Renault Clio, Ford Mustang, Seat Toledo, Opel Astra, VW Golf, Jaguar, Seat Ibiza, Ford Fiesta, VW Polo.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto'], pola: ['marke automobila', 'marke auta'] }
+      { p: 'Šta povezuje svih devet odgovora?', o: 'Modeli automobila', bodovi: 2, objasnjenje: 'Renault Clio, Ford Mustang, Seat Toledo, Opel Astra, VW Golf, Jaguar, Seat Ibiza, Ford Fiesta, VW Polo.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto', 'kola', 'modeli kola'], pola: ['marke automobila', 'marke auta'] }
     ]
   },
   {
