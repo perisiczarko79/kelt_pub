@@ -228,10 +228,12 @@ function postavi(html, poslije) {
   if (html === zadnje) return;
   $sc.innerHTML = html; zadnje = html;
   if (poslije) poslije();
-  uklopi();
+  // isti ekran, samo novi podaci (ekipa je odigrala): zadrži veličinu, da slika ne skoči na punu pa se opet smanji
+  const kljuc = stanje ? `${stanje.faza}|${stanje.kljuc || ''}` : '';
+  uklopi(kljuc !== uklopljeno); uklopljeno = kljuc;
 }
 // ako sadržaj ne stane na ekran (puno ekipa, dugo pitanje), smanji ga tačno toliko da stane
-let skala = 1;
+let skala = 1, uklopljeno = null;
 function uklopi(ispocetka = true) {
   if (ispocetka) { skala = 1; $sc.style.fontSize = ''; }
   while ($sc.scrollHeight > $sc.clientHeight + 1 && skala > 0.5) { skala -= 0.03; $sc.style.fontSize = skala + 'em'; }
@@ -285,7 +287,7 @@ function crtaj() {
           ${pivoTV()}${traka}<div class="brojac">Natočilo: <b>${n}</b> / ${brojEkipa()}</div>`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
           <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
-      postavi(meta + tijelo);
+      postavi(meta + tijelo, sat); // sat i traka se upišu prije uklapanja: prazan sat je niži, pa bi ekran izgledao kao da stane
       sat(); tajmer = setInterval(sat, 250);
       return;
     }
