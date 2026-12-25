@@ -1,5 +1,5 @@
 // =====================================================================
-// KVIZ 6 — u izradi (prazna mjesta '' čekaju pitanja; panel ga ne pokreće dok nije kompletan).
+// KVIZ 6 — sva pitanja popunjena.
 // Napravljen iz sablon-kviza.js; uputstvo ispod važi isto.
 //
 // 1. Na GitHubu otvori ovaj fajl → Copy raw → Add file → Create new file
@@ -79,7 +79,7 @@ export const RUNDE = [
       {"p": "Koja država ima najdužu kopnenu granicu na svijetu, preko 22.000 km?", "o": "Kina", "prihvati": ["kina", "china", "narodna republika kina"], "objasnjenje": "Graniči sa 14 država — kao i Rusija."},
       {"p": "Sa kojom državom Švajcarska ima najdužu granicu?", "o": "Italija", "prihvati": ["italija", "italijom", "italy"], "objasnjenje": "Oko 740 km, dobrim dijelom kroz Alpe."},
       {"p": "Koji je najstariji grad u Francuskoj, koji su oko 600. godine p.n.e. osnovali Grci?", "o": "Marsej", "prihvati": ["marsej", "marseille", "marselj", "masalija"], "objasnjenje": "Grci su ga zvali Masalija."},
-      { p: '', o: '' },
+      { p: 'Koji evropski glavni grad leži na 14 ostrva?', o: 'Stokholm', prihvati: ['stokholm', 'stockholm', 'štokholm'], objasnjenje: 'Ostrva povezuje 57 mostova.' },
     ]
   },
   {
@@ -114,11 +114,11 @@ export const RUNDE = [
       {"p": "Koji član Bitlsa je za album „Abbey Road“ napisao i „Something“ i „Here Comes the Sun“?", "o": "Džordž Harison", "prihvati": ["džordž harison", "george harrison", "harison", "harrison", "dzordz harison"], "objasnjenje": "Harison je obično imao samo jednu-dvije pjesme po albumu — ovo su mu dvije najpoznatije."},
       {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
       {"p": "Kako se zovu hitovi koje su 1972. imali i Dejvid Bouvi i Blek Sabat? (isti naziv)", "o": "Changes", "prihvati": ["changes", "čendžiz", "cendziz", "čejndžiz", "promjene"]},
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
-      { p: '', o: '' },
+      { p: 'Kako se zove autobuska firma iz filma „Ko to tamo peva“?', o: 'Krstić i sin', prihvati: ['krstić i sin', 'krstic & sin', 'krstić sin'], pola: ['krstić'] },
+      { p: 'Iz kog grada je grupa Zoster?', o: 'Mostar', prihvati: ['mostar'], objasnjenje: 'Grupa je osnovana 2000. godine.' },
+      { p: 'Šta je Vilson, jedini „prijatelj“ Toma Henksa na pustom ostrvu?', o: 'Lopta', prihvati: ['lopta', 'odbojkaška lopta', 'lopta za odbojku'], objasnjenje: 'Odbojkaška lopta iz filma „Cast Away“ (2000); ime je dobila po proizvođaču.' },
+      { p: 'Koji instrument Ijan Anderson iz grupe Jethro Tull svira stojeći na jednoj nozi?', o: 'Flauta', prihvati: ['flauta', 'flute'] },
+      { p: 'U kom engleskom gradu se dešava serija „Piki Blajnders“?', o: 'Birmingem', prihvati: ['birmingem', 'birmingham', 'birmingen'] },
     ]
   },
   {
@@ -162,9 +162,9 @@ export const RUNDE = [
     pitanja: [
       {"p": "Svi znaju gdje se prave Mercedes, Audi i Folksvagen. A u kom gradu se pravio istočnonjemački Vartburg?", "o": "Ajzenah (Eisenach)", "prihvati": ["ajzenah", "eisenach", "ajzenach", "ajsenah"], "bodovi": 2, "objasnjenje": "Auto je dobio ime po dvorcu Vartburg iznad Ajzenaha."},
       {"p": "U kojoj evropskoj državi je pivo bilo zabranjeno od 1915. sve do 1989. godine?", "o": "Island", "prihvati": ["island", "iceland"], "bodovi": 2, "objasnjenje": "Zabrana je ukinuta 1. marta 1989 — Islanđani taj dan i danas slave kao Dan piva."},
-      { p: '', o: '', bodovi: 2 },
-      { p: '', o: '', bodovi: 2 },
-      { p: '', o: '', bodovi: 2 }
+      { p: 'Koji skijaš je Jugoslaviji donio prvu zimsku olimpijsku medalju, u Sarajevu 1984?', o: 'Jure Franko', prihvati: ['jure franko', 'franko', 'jure franco'], bodovi: 2, objasnjenje: 'Srebro u veleslalomu; Sarajevo je skandiralo „Volimo Jureka više od bureka“.' },
+      { p: 'Kojoj planeti jedan okret oko ose traje duže nego put oko Sunca?', o: 'Venera', prihvati: ['venera', 'venus'], bodovi: 2, objasnjenje: 'Okret traje 243 zemaljska dana, a put oko Sunca 225.' },
+      { p: 'Koje je boje „crna kutija“ u avionu?', o: 'Narandžasta', prihvati: ['narandžasta', 'narandzasta', 'narančasta', 'narancasta', 'oranž', 'orange'], bodovi: 2, objasnjenje: 'Da se lakše nađe poslije nesreće.' }
     ]
   }
 ];
