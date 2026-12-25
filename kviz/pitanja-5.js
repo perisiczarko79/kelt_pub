@@ -47,7 +47,6 @@ export const RUNDE = [
   {
     naziv: "Književnost",
     pitanja: [
-      {"p": "Kako glasi ime grofa Vronskog, ljubavnika Ane Karenjine?", "o": "Aleksej", "prihvati": ["aleksej", "alexei", "aleksij"]},
       {"p": "Koji roman počinje rečenicom „Sve srećne porodice liče jedna na drugu“?", "o": "Ana Karenjina", "prihvati": ["ana karenjina", "anna karenjina", "karenjina"]},
       {"p": "Kako se preziva austrijska književnica, nobelovka 2004, autorka „Pijanistkinje“?", "o": "Jelinek", "prihvati": ["jelinek", "elfride jelinek"]},
       {"p": "Ko je napisao „Malog princa“?", "o": "Antoan de Sent Egziperi", "objasnjenje": "Bio je i pilot; nestao je u letu iznad Sredozemlja 1944.", "prihvati": ["egziperi", "sent egziperi", "saint exupery", "antoan de sent egziperi", "eksziperi"]},
@@ -56,7 +55,8 @@ export const RUNDE = [
       {"p": "Kako se zove grad u kom živi Čarobnjak iz Oza?", "o": "Smaragdni grad", "prihvati": ["smaragdni grad", "smaragdni", "emerald city"]},
       {"p": "Ko u „Oliveru Tvistu“ uči dječake da kradu?", "o": "Fejgin", "prihvati": ["fejgin", "fagin", "fegin"]},
       {"p": "Koji padež je prvi po abecedi?", "o": "Akuzativ", "objasnjenje": "Po abecedi: akuzativ, dativ, genitiv, instrumental, lokativ, nominativ, vokativ.", "prihvati": ["akuzativ"]},
-      {"p": "U kom gradu se odvija radnja Džojsovog „Uliksa“?", "o": "Dablin", "objasnjenje": "Radnja traje jedan dan, 16. jun 1904. — taj dan se slavi kao Blumsdej.", "prihvati": ["dablin", "dublin"]}
+      {"p": "U kom gradu se odvija radnja Džojsovog „Uliksa“?", "o": "Dablin", "objasnjenje": "Radnja traje jedan dan, 16. jun 1904. — taj dan se slavi kao Blumsdej.", "prihvati": ["dablin", "dublin"]},
+      {"p": "Kako glasi ime grofa Vronskog iz Tolstojevog romana?", "o": "Aleksej", "prihvati": ["aleksej", "alexei", "aleksij"]}
     ]
   },
   {
@@ -84,14 +84,14 @@ export const RUNDE = [
     naziv: "Sport",
     pitanja: [
       {"p": "Ko je kao tinejdžer dao gol u finalu SP 2018 (Francuska 4:2), prvi poslije Pelea?", "o": "Kilijan Mbape", "objasnjenje": "Imao je 19 godina.", "prihvati": ["mbape", "mbappe", "kilijan mbape"]},
-      {"p": "U kom gradu je Vladimir Kličko osvojio olimpijsko zlato u boksu?", "o": "Atlanta", "objasnjenje": "Bilo je to 1996, u superteškoj kategoriji.", "prihvati": ["atlanta", "atlanti"]},
-      {"p": "Za koji klub je Andrij Ševčenko igrao 2006–2008, između dva perioda u Milanu?", "o": "Čelsi", "prihvati": ["čelsi", "celsi", "chelsea"]},
       {"p": "Kako se Muhamed Ali zvao prije prelaska na islam?", "o": "Kasijus Klej", "objasnjenje": "Ime je promijenio 1964, odmah nakon što je postao svjetski prvak.", "prihvati": ["kasijus klej", "cassius clay", "klej", "kasijus"]},
-      {"p": "U kom gradu je održana borba „Rumble in the Jungle“ Ali–Foreman?", "o": "Kinšasa", "objasnjenje": "Bilo je to 1974. u Zairu; Ali je nokautom vratio titulu.", "prihvati": ["kinšasa", "kinsasa", "kinshasa"]},
-      {"p": "Na kojoj Olimpijadi je Muhamed Ali kao amater osvojio zlato?", "o": "Rim 1960", "prihvati": ["rim", "rim 1960", "1960", "rome"]},
-      {"p": "Ko je 2024. srušio 37 godina star rekord Štefke Kostadinove u skoku u vis?", "o": "Jaroslava Mahučih", "objasnjenje": "Skočila je 2,10 m na mitingu u Parizu 2024.", "prihvati": ["mahučih", "mahucih", "mahuchikh", "jaroslava mahučih"]},
+      {"p": "Za koji klub je Andrij Ševčenko igrao 2006–2008, između dva perioda u Milanu?", "o": "Čelsi", "prihvati": ["čelsi", "celsi", "chelsea"]},
       {"p": "Kog svjetskog šahovskog šampiona je računar Deep Blue 1996. prvi put pobijedio u partiji?", "o": "Gari Kasparov", "objasnjenje": "Kasparov je taj meč ipak dobio, a revanš 1997. izgubio.", "prihvati": ["kasparov", "gari kasparov", "garry kasparov"]},
+      {"p": "U kom gradu je održana borba „Rumble in the Jungle“ Ali–Foreman?", "o": "Kinšasa", "objasnjenje": "Bilo je to 1974. u Zairu; Ali je nokautom vratio titulu.", "prihvati": ["kinšasa", "kinsasa", "kinshasa"]},
+      {"p": "Ko je 2024. srušio 37 godina star rekord Štefke Kostadinove u skoku u vis?", "o": "Jaroslava Mahučih", "objasnjenje": "Skočila je 2,10 m na mitingu u Parizu 2024.", "prihvati": ["mahučih", "mahucih", "mahuchikh", "jaroslava mahučih"]},
+      {"p": "U kom gradu je Vladimir Kličko osvojio olimpijsko zlato u boksu?", "o": "Atlanta", "objasnjenje": "Bilo je to 1996, u superteškoj kategoriji.", "prihvati": ["atlanta", "atlanti"]},
       {"p": "Kakav nadimak ima sprinter Usejn Bolt?", "o": "Munja", "objasnjenje": "Drži svjetske rekorde na 100 m (9,58) i 200 m (19,19).", "prihvati": ["munja", "lightning bolt", "lightning", "munja bolt"]},
+      {"p": "Na kojoj Olimpijadi je Muhamed Ali kao amater osvojio zlato?", "o": "Rim 1960", "prihvati": ["rim", "rim 1960", "1960", "rome"]},
       {"p": "Koji sarajevski fudbalski klub igra na Grbavici?", "o": "Željezničar", "objasnjenje": "Klub je osnovan 1921.", "prihvati": ["željezničar", "zeljeznicar", "željo", "zeljo", "fk željezničar"]}
     ]
   },
@@ -128,7 +128,7 @@ export const RUNDE = [
     pitanja: [
       {"p": "U kojoj državi je Liepaja, evropska prijestonica kulture 2027?", "o": "Letonija", "objasnjenje": "Liepaja je prijestonica kulture zajedno s portugalskom Evorom.", "prihvati": ["letonija", "latvija", "latvia"], "bodovi": 2},
       {"p": "Koje je najveće i najdublje Plitvičko jezero?", "o": "Kozjak", "objasnjenje": "Površina mu je oko 0,83 km², a dubina do 46 m.", "prihvati": ["kozjak"], "bodovi": 2},
-      {"p": "Kako se pravim imenom zove Aki Rahimovski, pjevač Parnog valjka?", "o": "Aleksandar", "objasnjenje": "Rođen je u Skoplju 1955.", "prihvati": ["aleksandar", "aleksandra", "saša", "sasa"], "bodovi": 2},
+      {"p": "Kako se pravim imenom zvao Aki Rahimovski, pjevač Parnog valjka?", "o": "Aleksandar", "objasnjenje": "Rođen je u Skoplju 1955.", "prihvati": ["aleksandar", "aleksandra", "saša", "sasa"], "bodovi": 2},
       {"p": "Ko je režirao film „Lovac na jelene“ (1978)?", "o": "Majkl Čimino", "objasnjenje": "Film je dobio pet Oskara, među njima i za najbolji film.", "prihvati": ["čimino", "cimino", "majkl čimino", "michael cimino"], "bodovi": 2},
       {"p": "Uz koji egipatski grad je Dolina kraljeva?", "o": "Luksor", "objasnjenje": "Antička Teba; Dolina kraljeva je na zapadnoj obali Nila.", "prihvati": ["luksor", "luxor", "teba", "tebe"], "bodovi": 2}
     ]
