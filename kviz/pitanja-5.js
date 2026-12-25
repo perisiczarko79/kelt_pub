@@ -48,7 +48,7 @@ export const RUNDE = [
     naziv: "Književnost",
     pitanja: [
       {"p": "Koji roman počinje rečenicom „Sve srećne porodice liče jedna na drugu“?", "o": "Ana Karenjina", "prihvati": ["ana karenjina", "anna karenjina", "karenjina"]},
-      {"p": "Kako se preziva austrijska književnica, nobelovka 2004, autorka „Pijanistkinje“?", "o": "Jelinek", "prihvati": ["jelinek", "elfride jelinek"]},
+      {"p": "Kako se preziva austrijska književnica, nobelovka 2004, autorka „Pijanistkinje“?", "o": "Elfride Jelinek", "prihvati": ["jelinek", "elfride jelinek", "elfriede jelinek"]},
       {"p": "Ko je napisao „Malog princa“?", "o": "Antoan de Sent Egziperi", "objasnjenje": "Bio je i pilot; nestao je u letu iznad Sredozemlja 1944.", "prihvati": ["egziperi", "sent egziperi", "saint exupery", "antoan de sent egziperi", "eksziperi"]},
       {"p": "Kakvo je stvorenje Bakbik (Buckbeak) iz „Harija Potera“?", "o": "Hipogrif", "objasnjenje": "Pola orao, pola konj.", "prihvati": ["hipogrif", "hippogriff", "hipogrifon"]},
       {"p": "Kako se preziva djevojčica Doroti iz „Čarobnjaka iz Oza“?", "o": "Gejl", "prihvati": ["gejl", "gale", "gejl"]},
