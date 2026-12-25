@@ -83,6 +83,16 @@
   .mreza-v .rj { color: var(--siva); border: 1px dashed rgba(245,239,224,.25); }
   #pin { position: fixed; inset: 0; background: var(--zelena-tamna); display: grid; place-items: center; z-index: 10; padding: 20px; }
   #pin .kartica { width: min(360px, 100%); display: grid; gap: 12px; }
+  /* dugo ime ili odgovor bez razmaka prelazi u novi red, da dugmad za ocjenu ne odu iza ivice telefona */
+  main > * { min-width: 0; }
+  main td, main .mali, main p { overflow-wrap: anywhere; }
+  main td button, .trka td:not(:first-child) { white-space: nowrap; }
+  /* odgovori na telefonu: ime u svom redu, odgovor ispod, dugmad desno (obicna imena se ne lome usred rijeci) */
+  @media (max-width: 600px) {
+    .odg-tab, .odg-tab tbody { display: block; } .odg-tab thead { display: none; }
+    .odg-tab tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(245,239,224,.1); }
+    .odg-tab td { border: 0; padding: 0 5px; } .odg-tab td:nth-child(1) { font-size: .92rem; opacity: .85; } .odg-tab td:nth-child(2) { grid-row: 2; } .odg-tab td:nth-child(3) { grid-column: 2; grid-row: 1 / 3; }
+  }
   #poredak .ime { white-space: normal; overflow-wrap: anywhere; } /* dugo ime i oznake idu u drugi red, panel se ne širi preko ivice */
   .preg { display: inline-block; vertical-align: middle; margin-left: 5px; padding: 0 9px; line-height: 1.4; border-radius: 99px; border: 1px solid rgba(217,169,59,.6); background: rgba(217,169,59,.18); color: #f0c95e; font-size: .75rem; font-weight: 700; white-space: nowrap; }
 </style>
@@ -1026,7 +1036,7 @@ async function start() {
     }).sort((a, b) => (a.o ? 0 : 1) - (b.o ? 0 : 1) || ((a.o && a.o.vrijeme) || 9e15) - ((b.o && b.o.vrijeme) || 9e15));
 
     el.innerHTML = `<h3 class="sivo mali">Odgovori ekipa ${s.faza === 'pitanje' ? '(ocjenjuje se kad se zatvori)' : ''}</h3>
-      <table><thead><tr><th>Ekipa</th><th>Odgovor</th><th></th></tr></thead><tbody>
+      <table class="odg-tab"><thead><tr><th>Ekipa</th><th>Odgovor</th><th></th></tr></thead><tbody>
       ${redovi.map((x) => `<tr>
         <td>${esc(x.ime)}${x.izasao ? '<div class="upoz">⚠ izašli iz aplikacije</div>' : ''}</td>
         <td>${x.o ? `<span class="odg-tekst">${esc(Q.tip ? ocijeniIgru(Q, x.o, odg, x.id).opis : x.o.tekst)}</span> ${Q.tip === 'asocijacija' ? '' : `<span class="sivo mali">${String(x.sek).replace('.', ',')} s</span>`}${x.brzi ? ` <b class="zlatno mali">⚡${x.brzi}. +${fmt(bonusPitanja(x.brzi))}</b>` : ''}` : '<span class="sivo">—</span>'}</td>
