@@ -110,15 +110,15 @@ export const RUNDE = [
     opis: 'Svih devet odgovora ima nešto zajedničko. Zadnje pitanje — šta ih povezuje — nosi 4 boda.',
     pitanja: [
       {"p": "U kom marokanskom gradu se odvija radnja filma s Hamfrijem Bogartom iz 1942?", "o": "Kazablanka", "prihvati": ["kazablanka", "casablanca", "kasablanka"]},
-      {"p": "Koja država ima glavni grad Minsk?", "o": "Bjelorusija", "prihvati": ["bjelorusija", "belorusija", "bjelarus", "belarus", "bijelorusija"]},
+      {"p": "Kako se preziva Volter, profesor hemije iz serije „Breaking Bad“?", "o": "Vajt", "prihvati": ["vajt", "white", "wajt", "vait", "volter vajt", "walter white"]},
+      {"p": "Kako se preziva Loran, francuski fudbaler koji je na SP 1998. prije utakmica ljubio Barteza u ćelavu glavu?", "o": "Blan", "prihvati": ["blan", "blanc", "blank", "loran blan", "laurent blanc"]},
       {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
-      {"p": "Koji sarajevski bend je osnovao Goran Bregović?", "o": "Bijelo dugme", "prihvati": ["bijelo dugme", "belo dugme", "dugme"]},
       {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "prihvati": ["albion", "albija"]},
-      {"p": "Koja strana u šahu uvijek igra prvi potez?", "o": "Bijeli", "prihvati": ["bijeli", "beli", "bijele", "bele", "bijela", "bela", "bijelo", "belo", "white"]},
       {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
-      {"p": "Koja pjesma Irvinga Berlina, u izvedbi Binga Krozbija, je najprodavaniji singl svih vremena?", "o": "Bijeli Božić (White Christmas)", "prihvati": ["bijeli božić", "beli božić", "white christmas", "bijeli bozic"]},
-      {"p": "Koji crnogorski grad na Limu je sjedište FK Jedinstvo?", "o": "Bijelo Polje", "prihvati": ["bijelo polje", "belo polje"]},
-      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "bijela boja"], "bodovi": 2}
+      {"p": "Koja država ima glavni grad Minsk?", "o": "Bjelorusija", "prihvati": ["bjelorusija", "belorusija", "bjelarus", "belarus", "bijelorusija"]},
+      {"p": "Na kojoj planini su se na Olimpijadi u Sarajevu 1984. takmičili skijaši u spustu?", "o": "Bjelašnica", "prihvati": ["bjelašnica", "bjelasnica", "belašnica", "belasnica"], "ne": ["jahorina"]},
+      {"p": "Koja je najveća kopnena grabljivica na svijetu?", "o": "Polarni medvjed", "prihvati": ["polarni medvjed", "polarni medved", "bijeli medvjed", "beli medved", "polarni medo"], "pola": ["medvjed", "medved"]},
+      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Vajt i Blan znače „bijeli“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "beli", "bijela boja", "bela boja"], "bodovi": 2}
     ]
   },
   {
