@@ -75,7 +75,7 @@ export const RUNDE = [
       {"p": "U kom pojasu vegetacije se najčešće nalazi permafrost — tlo koje je stalno zamrznuto?", "o": "Tundra", "prihvati": ["tundra", "tundri", "tundre"], "objasnjenje": "Permafrost ima i u tajgi, ali je najrašireniji u tundri."},
       {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi pola boda)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]], "objasnjenje": "Brazil zauzima skoro polovinu kontinenta."},
       {"p": "Kmerski jezik se govori u više država, ali je službeni samo u jednoj. U kojoj?", "o": "Kambodža", "prihvati": ["kambodža", "kambodza", "cambodia", "kampučija"], "objasnjenje": "Kmeri su sagradili i čuveni hram Angkor Vat."},
-      {"p": "Koji grad Evropske unije ima najviše stanovnika u granicama samog grada?", "o": "Berlin", "prihvati": ["berlin"], "objasnjenje": "Oko 3,8 miliona; Pariz je veći samo kad se računa cijelo šire gradsko područje."},
+      {"p": "Koji grad Evropske unije ima najviše stanovnika u granicama samog grada?", "o": "Berlin", "prihvati": ["berlin"], "objasnjenje": "Oko 3,7 miliona; Pariz je veći samo kad se računa cijelo šire gradsko područje."},
       {"p": "Koja država ima najdužu kopnenu granicu na svijetu, preko 22.000 km?", "o": "Kina", "prihvati": ["kina", "china", "narodna republika kina"], "objasnjenje": "Graniči sa 14 država — kao i Rusija."},
       {"p": "Sa kojom državom Švajcarska ima najdužu granicu?", "o": "Italija", "prihvati": ["italija", "italijom", "italy"], "objasnjenje": "Oko 740 km, dobrim dijelom kroz Alpe."},
       {"p": "Koji je najstariji grad u Francuskoj, koji su oko 600. godine p.n.e. osnovali Grci?", "o": "Marsej", "prihvati": ["marsej", "marseille", "marselj", "masalija"], "objasnjenje": "Grci su ga zvali Masalija."},
@@ -109,7 +109,7 @@ export const RUNDE = [
   {
     naziv: 'Film i muzika',
     pitanja: [
-      { p: 'Kako je kod nas preveden naslov filma s Kevinom Kostnerom iz 1995. o svijetu prekrivenom vodom?', o: 'Vodeni svijet', prihvati: ['vodeni svijet', 'vodeni svet', 'waterworld'], objasnjenje: 'U to vrijeme bio je najskuplji film ikad snimljen.' },
+      { p: 'Za koji film je Kevin Kostner dobio Oskara za režiju?', o: 'Ples s vukovima', prihvati: ['ples s vukovima', 'ples sa vukovima', 'plesovi s vukovima', 'plesač s vukovima', 'dances with wolves'], objasnjenje: 'Film je osvojio sedam Oskara, među njima i onaj za najbolji film.' },
       {"p": "Pod kojim „psećim“ imenom nastupa američki reper Armando Kristijan Perez?", "o": "Pitbul", "prihvati": ["pitbul", "pitbull", "pit bull", "pit bul"], "objasnjenje": "Rođen je u Majamiju, u porodici kubanskih doseljenika."},
       {"p": "Koji član Bitlsa je za album „Abbey Road“ napisao i „Something“ i „Here Comes the Sun“?", "o": "Džordž Harison", "prihvati": ["džordž harison", "george harrison", "harison", "harrison", "dzordz harison"], "objasnjenje": "Harison je obično imao samo jednu-dvije pjesme po albumu — ovo su mu dvije najpoznatije."},
       {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
@@ -178,3 +178,8 @@ export const RUNDE = [
 // { p: 'U kojoj od ovih država arapski NIJE službeni jezik?', ponudjeni: ['Iran', 'Irak', 'Egipat', 'Sirija'], o: 'Iran' }
 // { p: 'Iz koje kuhinje je jelo baati?', ponudjeni: ['Korejske', 'Indijske', 'Japanske', 'Kineske'], o: 'Indijske' }  (možda preteško)
 // { p: 'Čime se bavio Antoan Lavoazje?', ponudjeni: ['Biologijom', 'Matematikom', 'Fizikom', 'Hemijom'], o: 'Hemijom' }
+
+// ---------------------------------------------------------------------
+// REZERVA za kviz 7 — obična pitanja (film), provjerena, Žarko ih je sačuvao 25.12.2026.
+// { p: 'Koji jugoslovenski partizanski film iz 1972. je postao ogroman hit u Kini?', o: 'Valter brani Sarajevo', prihvati: ['valter brani sarajevo', 'valter'], objasnjenje: 'Bata Živojinović je zbog njega postao velika zvijezda u Kini.' }
+// { p: 'Koje boje je pilula koju Neo popije u filmu „Matriks“?', o: 'Crvena', prihvati: ['crvena', 'crvene', 'crvenu', 'red'], objasnjenje: 'Plava bi ga vratila u stari život, bez sjećanja na istinu.' }
