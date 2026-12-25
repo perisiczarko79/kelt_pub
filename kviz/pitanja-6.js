@@ -184,3 +184,39 @@ export const RUNDE = [
 // { p: 'Koji jugoslovenski partizanski film iz 1972. je postao ogroman hit u Kini?', o: 'Valter brani Sarajevo', prihvati: ['valter brani sarajevo', 'valter'], objasnjenje: 'Bata Živojinović je zbog njega postao velika zvijezda u Kini.' }
 // { p: 'Koje boje je pilula koju Neo popije u filmu „Matriks“?', o: 'Crvena', prihvati: ['crvena', 'crvene', 'crvenu', 'red'], objasnjenje: 'Plava bi ga vratila u stari život, bez sjećanja na istinu.' }
 // { p: 'Iz kog grada potiče klavijaturista grupe Zoster?', o: 'Foča', prihvati: ['foča', 'foca'], objasnjenje: 'Adis Sirbubalo rođen je u Foči 1980, a džez klavir je završio u Čikagu.' }
+
+// ---------------------------------------------------------------------
+// REZERVA: runde veza za kvizove 7, 8 i 9 (sačuvano 25.12.2026; Žarko razmišlja o težim pitanjima — pitati prije ubacivanja)
+// KVIZ 7 — veza: PIVA
+//  1. Kako se zove ćerka Pola Makartnija, poznata modna dizajnerka? — Stela
+//  2. U koju životinju je boginja Artemida pretvorila lovca Akteona, pa su ga rastrgli vlastiti psi? — Jelen
+//  3. Kako se zove vanjski sloj Sunčeve atmosfere, koji vidimo samo pri potpunom pomračenju? — Korona
+//  4. Kako se preziva Petar, dječak iz Nedođije koji ne želi da odraste? — Pan
+//  5. Kako se zove berlinski fudbalski klub, gradski rival Herte? — Union
+//  6. Po kojoj rijeci je Amsterdam dobio ime? — Amstel
+//  7. Kako se zove bijeli divojarac sa zlatnim rogovima iz slovenačke legende o Triglavu? — Zlatorog
+//  8. Kako se zvalo piće grčkih bogova? — Nektar
+//  9. U kom horoskopskom znaku su rođeni ljudi od 23. jula do 22. avgusta? — Lav
+// 10. Šta povezuje svih devet odgovora? — Piva
+// KVIZ 8 — veza: SLATKIŠI (priznati i: čokolade, čokoladice, bombone)
+//  1. Kako se zove renesansni slikar „Atinske škole“? — Rafaelo
+//  2. Na kom brodu je 1789. izbila pobuna protiv kapetana Blaja? — Baunti
+//  3. Kako se na njemačkom kaže „djeca“? — Kinder
+//  4. Kako se zove Minkusov balet o indijskoj hramskoj plesačici? — Bajadera
+//  5. Kako se zvao rimski bog rata? — Mars
+//  6. Kako se na francuskom kaže „hvala“? — Mersi
+//  7. Kako se zove galaksija u kojoj živimo? — Mliječni put
+//  8. U koje carstvo živih bića biologija svrstava čovjeka? — Životinjsko carstvo
+//  9. Kako se zove berlinski noćni klub iz mjuzikla „Kabare“? — Kit Ket   (lakša zamjena: Kako se na španskom kaže „crno“? — Negro)
+// 10. Šta povezuje svih devet odgovora? — Slatkiši
+// KVIZ 9 — veza: VALUTE, današnje i bivše (priznati i: novac, pare)
+//  1. Kako se preziva Ana, djevojčica čiji je dnevnik iz Amsterdama poznat u cijelom svijetu? — Frank
+//  2. Kako glasi ime Jašina, jedinog golmana koji je osvojio Zlatnu loptu? — Lev
+//  3. Koja noćna grabljivica s brkovima i bez krljušti živi u Dunavu i Savi? — Som
+//  4. Kako se preziva Simon, oslobodilac Južne Amerike? — Bolivar
+//  5. Koji žičani instrument je svirao Orfej? — Lira
+//  6. Koja šumska zvjerka, srodnik lasice, je lovljena zbog krzna? — Kuna
+//  7. Kako se zove Netfliksova serija o kraljici Elizabeti II? — Kruna
+//  8. Koja mjera za težinu iznosi oko 454 grama? — Funta
+//  9. Šta se lijepi na pismo da bi se platila poštarina? — Marka
+// 10. Šta povezuje svih devet odgovora? — Valute
