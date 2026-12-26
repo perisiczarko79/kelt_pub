@@ -358,7 +358,8 @@ function upisiBrojac() {
   const el = document.getElementById('odgovorilo');
   if (!el) return;
   // isto kao na panelu: broje se samo ekipe koje su u igri i nisu sakrivene
-  const n = Object.keys(odgovoriTek).filter((id) => ekipe[id] && !skrivene[id]).length, uk = brojEkipa(), svi = uk > 0 && n >= uk;
+  // (pivo se upiše u bazu već kad ekipa POČNE točiti, pa se broji tek kad ima ocjenu)
+  const n = Object.entries(odgovoriTek).filter(([id, o]) => ekipe[id] && !skrivene[id] && (stanje.tip !== 'pivo' || (o && typeof o.ocjena === 'number'))).length, uk = brojEkipa(), svi = uk > 0 && n >= uk;
   if (brKljuc !== stanje.kljuc) { brKljuc = stanje.kljuc; brN = 0; sviOd = 0; }
   el.querySelector('.br b').textContent = `${n} / ${uk}`;
   const traka = document.getElementById('traka'), puni = traka.firstElementChild;
