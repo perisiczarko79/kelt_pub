@@ -300,6 +300,15 @@ function odgovara(a0, p) {
   return tol > 0 && lev(a, b) <= tol;
 }
 
+// iste riječi drugim redom: „kobra kraljevska“ = „Kraljevska kobra“, „Klark Artur“ = „Artur Klark“ (svaka riječ tačna ili u padežu)
+function obrnutRed(a0, p) {
+  const rA = bezPrijedloga(a0).split(' '), rB = normalizuj(p).split(' ');
+  if (rB.length < 2 || rB.length > 5 || rA.length !== rB.length) return false;
+  const slozi = (i, ostalo) => i === rB.length || ostalo.some((w, j) =>
+    (w === rB[i] || (!/\d/.test(rB[i]) && padez(w, rB[i]))) && slozi(i + 1, ostalo.filter((_, k) => k !== j)));
+  return slozi(0, rA);
+}
+
 // broj iz odgovora za „raspon“: decimale sa zarezom ili tačkom, razmak kao hiljade, litre → ml
 function brojIzOdgovora(sirovo, raspon) {
   const t = String(sirovo).replace(/(\d)[ .](?=\d{3}\b)/g, '$1');
@@ -342,7 +351,7 @@ export function ocijeni(odgovor, pitanje) {
     if (pogodak === pitanje.dijelovi.length - 1 && pogodak > 0) return 0.5;
     return 0;
   }
-  if ((pitanje.prihvati || []).some((p) => odgovara(a, p))) return 1;
+  if ((pitanje.prihvati || []).some((p) => odgovara(a, p) || obrnutRed(a, p))) return 1;
   if ((pitanje.pola || []).some((p) => odgovara(a, p))) return 0.5;
   return 0;
 }
