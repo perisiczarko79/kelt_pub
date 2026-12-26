@@ -47,8 +47,19 @@
   .pravilo { margin-top: 1em; font-size: 1.15em; color: var(--krem); background: rgba(0,0,0,.25); border-left: .25em solid var(--zlatna); padding: .5em .8em; border-radius: 10px; min-height: 2.9em; transition: opacity .5s; }
   .izj { font-size: .7em; color: var(--zlatna-svijetla); margin-left: .4em; }
   .objasnjenje { font-size: 1.35em; color: var(--krem); opacity: .9; margin: -.1em 0 .6em; max-width: 46em; line-height: 1.35; }
-  .traka-vremena { height: .6em; }
+  .traka-vremena { height: .6em; flex: none; }
   .brojac { font-size: 1.2em; color: var(--siva); margin-top: .8em; }
+  /* koliko je ekipa odgovorilo. Zelena traka „svi“ leži PREKO brojača, u istom mjestu: kad se pojavi, ništa se ne pomjera.
+     Bez transform: scale i bez promjene visine — to bi natjeralo uklopi() da smanji cijelu sliku. */
+  .odgovorilo { position: relative; flex: none; display: flex; align-items: center; gap: 1.2em; min-height: 3.6em; margin-top: .7em; color: var(--siva); }
+  .odgovorilo .br { flex: none; white-space: nowrap; font-size: 1.4em; font-weight: 700; color: var(--krem); }
+  .odgovorilo .br b { display: inline-block; min-width: 3.6em; margin-left: .25em; font-size: 1.5em; font-weight: 800; color: var(--zlatna-svijetla); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .odgovorilo .pr { font-size: 1.1em; }
+  .odgovorilo .sv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: .15em solid var(--tacno); background: #1f7a45; color: #eafff1; font-weight: 800; white-space: nowrap; visibility: hidden; }
+  .odgovorilo .sv span { font-size: 2em; }
+  .odgovorilo.svi .sv { visibility: visible; animation: sviOdg 1.2s ease-in-out 3; }
+  @keyframes sviOdg { 50% { background: #35b56b; border-color: #d6ffe6; } }
+  .traka-vremena.svi > div { background: var(--tacno); }
   .odgovor { font-size: 3.4em; font-weight: 800; color: var(--zlatna-svijetla); margin: .2em 0 .3em; }
   .poredak { list-style: none; padding: 0; margin: .6em 0 0; display: grid; gap: .45em; }
   .poredak li { display: grid; grid-template-columns: 2.2em 14em 1fr 4em; align-items: center; gap: .8em; font-size: 1.25em; }
@@ -268,7 +279,6 @@ function crtaj() {
         ${s.opis ? `<div class="podnaslov" style="color:var(--krem)">${esc(s.opis)}</div>` : ''}
         <div class="podnaslov">${s.dzokerDozvoljen ? '🃏 Sad je trenutak da igrate džoker na telefonu' : 'Džoker ne važi u ovoj rundi'}</div>`);
     case 'pitanje': {
-      const n = Object.keys(odgovoriTek).length;
       const meta = `<div class="meta"><span class="znacka" style="font-size:.9em">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}${s.bodovi > 2 && !s.tip ? ` · ${s.bodovi} boda` : ''}${s.bonusBrzine ? ' · ⚡ bonus za brzinu' : ''}</span>
         <span class="sat" id="sat"></span></div>`;
       const traka = '<div class="traka-vremena" id="traka"><div></div></div>';
@@ -276,20 +286,21 @@ function crtaj() {
       if (s.tip === 'mojbroj') tijelo = `<div class="igra-naslov">Moj broj</div>
         <div class="mb-cilj">${s.cilj}</div>
         <div class="mb-br">${s.brojevi.map((b) => `<span class="sl-p">${b}</span>`).join('')}</div>${traka}
-        <div class="brojac">Poslalo: <b>${n}</b> / ${brojEkipa()} · ${esc(s.pravila || '')}</div>`;
+        ${brojacHTML('Poslalo', 'Sve ekipe su poslale!', s.pravila)}`;
       else if (s.tip === 'spojnice') tijelo = `<div class="igra-naslov">Spojnice</div><div class="pitanje" style="font-size:2em;margin:.1em 0 .4em">${esc(s.tekst)}</div>
         <div class="sp-t"><div>${s.lijevo.map((l) => `<span class="sl-p">${esc(l)}</span>`).join('')}</div><div>${s.desno.map((d) => `<span class="sl-p">${esc(d)}</span>`).join('')}</div></div>${traka}
-        <div class="brojac">Poslalo: <b>${n}</b> / ${brojEkipa()} · ${esc(s.pravila || '')}</div>`;
+        ${brojacHTML('Poslalo', 'Sve ekipe su poslale!', s.pravila)}`;
       else if (s.tip === 'sef') tijelo = `<div class="igra-naslov">🔐 Otključaj sef — trka</div>${trkaSefaTV()}${traka}
           <div class="brojac">${esc(s.pravila || '')}</div>`;
       else if (s.tip === 'pivo') tijelo = `<div class="igra-naslov">🍺 Natoči pivo za ekipu</div>
           <div class="podnaslov" style="color:var(--krem)">Pivo do zlatne linije, pjena do ruba — najbolje pivo dobija <b class="zlatno">turu na račun kuće</b>!</div>
-          ${pivoTV()}${traka}<div class="brojac">Natočilo: <b>${n}</b> / ${brojEkipa()}</div>`;
+          ${pivoTV()}${traka}${brojacHTML('Natočilo', 'Sve ekipe su natočile!')}`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
-          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}<div class="brojac">Odgovorilo: <b>${n}</b> / ${brojEkipa()}</div>`;
+          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}${brojacHTML('Odgovorilo', 'Sve ekipe su odgovorile!')}`;
       // sat se upiše prije uklapanja: prazan sat je niži, pa bi ekran izgledao kao da stane.
       // Traka namjerno kreće od pune: taj skok voditelju javlja da je neka ekipa odigrala.
       postavi(meta + tijelo, () => { sat(); document.getElementById('traka').firstElementChild.style.width = ''; });
+      upisiBrojac();
       sat(); tajmer = setInterval(sat, 250);
       return;
     }
@@ -336,6 +347,29 @@ function crtaj() {
         <div class="podnaslov" style="margin-top:1em">Hvala svima — vidimo se na sljedećem kvizu!</div></div>`);
     }
   }
+}
+
+// Brojač odgovora: broj se NE piše u HTML ekrana, nego ga upisiBrojac() mijenja na mjestu.
+// Tako se slika ne crta ispočetka (i ne trza) svaki put kad neka ekipa odgovori.
+const brojacHTML = (rijec, svi, pravila) => `<div class="odgovorilo" id="odgovorilo"><span class="br">${rijec}: <b></b></span>${pravila ? `<span class="pr">${esc(pravila)}</span>` : ''}
+  <div class="sv"><span>✅ ${svi}</span></div></div>`;
+let brKljuc = null, brN = 0, sviOd = 0;
+function upisiBrojac() {
+  const el = document.getElementById('odgovorilo');
+  if (!el) return;
+  // isto kao na panelu: broje se samo ekipe koje su u igri i nisu sakrivene
+  // (pivo se upiše u bazu već kad ekipa POČNE točiti, pa se broji tek kad ima ocjenu)
+  const n = Object.entries(odgovoriTek).filter(([id, o]) => ekipe[id] && !skrivene[id] && (stanje.tip !== 'pivo' || (o && typeof o.ocjena === 'number'))).length, uk = brojEkipa(), svi = uk > 0 && n >= uk;
+  if (brKljuc !== stanje.kljuc) { brKljuc = stanje.kljuc; brN = 0; sviOd = 0; }
+  el.querySelector('.br b').textContent = `${n} / ${uk}`;
+  const traka = document.getElementById('traka'), puni = traka.firstElementChild;
+  // nova ekipa odgovorila → zlatna traka skoči na punu i vrati se (signal voditelju)
+  if (n > brN) { puni.style.transition = 'none'; puni.style.width = ''; void puni.offsetWidth; puni.style.transition = ''; }
+  brN = n;
+  if (!svi) sviOd = 0; else if (!sviOd) sviOd = Date.now();
+  // ako se ekran ipak nacrta ponovo (pivo), treptaj se nastavlja gdje je stao umjesto da krene ispočetka
+  if (svi && !el.classList.contains('svi')) el.querySelector('.sv').style.animationDelay = `${sviOd - Date.now()}ms`;
+  el.classList.toggle('svi', svi); traka.classList.toggle('svi', svi);
 }
 
 // red „⚡ Najbrži“ (bonus za brzinu) — pitanja iz oblasti i igre
