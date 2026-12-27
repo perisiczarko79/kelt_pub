@@ -38,7 +38,7 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 
 ## Pitanja i igre (`pitanja.js`, `pitanja-2.js` …)
 
-Novi set: napravi `pitanja-N.js` u istom formatu i dodaj red u `setovi.js`. Izbor seta se pamti na telefonu voditelja; arhiva bilježi koji set je igran.
+Novi kviz se **ne** pravi kao fajl u repou, nego kao `kviz-N.json` koji se uvozi u panelu (vidi „Novi kviz“ i pravila u `CLAUDE.md`). Izbor seta se pamti na telefonu voditelja; arhiva bilježi koji set je igran.
 
 Runde su niz `RUNDE`; svaka ima `naziv`, po želji `opis` i `bezDzokera`, i niz `pitanja`.
 
