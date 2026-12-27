@@ -615,7 +615,9 @@ export const PRAVILA_NAJAVA = [
     ['🍀 Krećemo', 'Naručite piće, telefon na sto i sretno!']
   ]]
 ];
-export const najavaHtml = () => PRAVILA_NAJAVA.map(([dio, l]) => `<p class="mali zlatno" style="margin:14px 0 6px;font-weight:800">${esc(dio)}</p>` +
+const NAJAVA_PLUS_MINUS = ['➕➖ Plus ili minus', 'Jedna runda ima ponuđene odgovore. Tačan nosi 2 boda, a pogrešan odnosi 2. Ako ne znate, ne morate odgovoriti, to je nula. Džoker duplira i plus i minus.'];
+// RUNDE izabranog kviza: „Plus ili minus“ se pominje samo ako ga taj kviz ima
+export const najavaHtml = (RUNDE = []) => PRAVILA_NAJAVA.map(([dio, l]) => [dio, RUNDE.some((R) => R.pitanja.some((q) => q.ponudjeni)) ? l.flatMap((x) => (x[0] === '🔗 Runda veza' ? [NAJAVA_PLUS_MINUS, x] : [x])) : l]).map(([dio, l]) => `<p class="mali zlatno" style="margin:14px 0 6px;font-weight:800">${esc(dio)}</p>` +
   l.map(([n, t]) => `<p style="margin:0 0 10px;line-height:1.45"><b>${esc(n)}</b><br>${esc(t)}</p>`).join('')).join('');
 export function pravilaHtml() {
   return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
@@ -627,7 +629,8 @@ export function pravilaHtml() {
   <h3>Bodovanje</h3><ul>
     <li>Tačan odgovor <b>2 boda</b>, djelimično tačan <b>1</b> (npr. jedan od dva dijela).</li>
     <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>, po vremenu slanja odgovora. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
-    <li>Svako pitanje u finalu nosi <b>4 boda</b>.</li></ul>
+    <li>Svako pitanje u finalu nosi <b>4 boda</b>.</li>
+    <li>➕➖ <b>Plus ili minus</b> (ponuđeni odgovori): tapnete jedan od ponuđenih — tačno <b>+2</b>, netačno <b>−2</b>, bez odgovora <b>0</b>. Bonus za brzinu važi; džoker duplira i plus i minus.</li></ul>
   <h3>🔗 Runda veza</h3><ul>
     <li>Svi odgovori u rundi imaju nešto zajedničko. ${esc(PRAVILA_VEZA)}.</li>
     <li>Vezu možete pogađati od drugog pitanja, <b>jednom po pitanju</b>, dugmetom „Znamo vezu“. Svaki promašaj odnosi 2 boda, a džoker tu kaznu ne duplira. Na zadnjem pitanju kazne nema.</li></ul>
@@ -689,6 +692,11 @@ export function provjeriSet(RUNDE) {
       if (!tip) {
         if (!str(q.p)) greske.push(`${gdje}: nema tekst pitanja (p).`);
         if (q.o == null || String(q.o).trim() === '') greske.push(`${gdje}: nema odgovor (o).`);
+        if (q.ponudjeni != null) {
+          if (!Array.isArray(q.ponudjeni) || q.ponudjeni.length < 3 || q.ponudjeni.length > 4 || !q.ponudjeni.every(str)) greske.push(`${gdje} (Plus ili minus): ponuđeni moraju biti 3 ili 4 odgovora.`);
+          else if (!q.ponudjeni.includes(q.o)) greske.push(`${gdje} (Plus ili minus): tačan odgovor „${q.o}“ nije među ponuđenima.`);
+          else if (new Set(q.ponudjeni.map(normalizuj)).size !== q.ponudjeni.length) greske.push(`${gdje} (Plus ili minus): neki ponuđeni odgovor se ponavlja.`);
+        }
         if (q.raspon && !(Array.isArray(q.raspon) && q.raspon.length === 2 && q.raspon[0] <= q.raspon[1])) greske.push(`${gdje}: raspon mora biti [od, do].`);
         if (q.prihvati && q.o != null && q.prihvati.length && !varijanteOdgovora(q.o).some((v) => ocijeni(v, q) === 1)) upozorenja.push(`${gdje}: ekipa koja napiše tačno „${q.o}“ ne bi dobila bod — dodaj to u prihvati.`);
         if (str(q.p)) { const k = normalizuj(q.p); if (tekstovi.has(k)) upozorenja.push(`${gdje}: isto pitanje kao ${tekstovi.get(k)}.`); else tekstovi.set(k, gdje); }

@@ -329,7 +329,7 @@ async function start() {
       if (typeof v !== 'number') continue;
       const r = parseInt(kljuc.split('-')[0]);
       const dupl = dzokeri[id] === r && dzokerVazi(RUNDE[r]);
-      b += v * (dupl && v > 0 ? 2 : 1) + bonusZa(kljuc, id); // bonus za brzinu i kaznu u Rundi veza (minus) džoker ne duplira
+      b += v * (dupl && !kljuc.endsWith('k') ? 2 : 1) + bonusZa(kljuc, id); // bonus za brzinu i kaznu u Rundi veza (ključ na „k“) džoker ne duplira; minus u rundi „Plus ili minus“ duplira
     }
     return Math.round(b * 100) / 100;
   }
@@ -489,6 +489,7 @@ async function start() {
       faza: 'pitanje', tip, r, q, kljuc: `${r}-${q}`, rb: q + 1, brojPitanja: R.pitanja.length, brojRundi: RUNDE.length,
       rundaNaziv: R.naziv, tekst: opisIgre(Q), bodovi: osnovniBodovi(Q), bonusBrzine: !Q.tip && !rundaBezBonusa(RUNDE, r), trajanje: traj, pocetak: db.sad(), kraj: db.sad() + traj * 1000
     };
+    if (!Q.tip && Q.ponudjeni) Object.assign(st, { ponudjeni: Q.ponudjeni, bodovi: osnovniBodovi(Q) }); // „Plus ili minus“: tačan se ne šalje do prikaza odgovora
     if (jeVeza(R) && !Q.tip && !SOLO) {
       const zadnje = R.pitanja.length - 1, n = prikazano(r, zadnje); // vrijednost ide po stvarno prikazanim odgovorima, pa povratak na rundu ne može vratiti bodove
       st.veza = { kljuc: `${r}-${zadnje}`, bod: q > 0 && q < zadnje && n > 0 && !vezaOtkrivena(r, zadnje) ? bodVeze(n) : 0 };
@@ -704,6 +705,8 @@ async function start() {
       const m = rangPiva(sviOdgovori).findIndex((x) => x.id === eid) + 1;
       return { bodovi: 0, opis: `${o.ocjena}% · ${m}. mjesto${m === 1 && o.ocjena > 0 ? ' — tura na račun kuće 🍺' : ''}` };
     }
+    // „Plus ili minus“ (ponuđeni odgovori): tačno puni bodovi, netačno isto toliko minus
+    if (Q.ponudjeni) return { bodovi: (o.tekst === Q.o ? 1 : -1) * osnovniBodovi(Q), opis: o.tekst };
     return { bodovi: ocijeni(o.tekst, Q) * osnovniBodovi(Q), opis: o.tekst };
   }
   // skrivene (duple ili izbačene) ekipe ne utiču na tuđi bonus za brzinu ni na „najbliži“
@@ -776,6 +779,10 @@ async function start() {
     const upd = { faza: 'odgovor', tacnih, odgovorilo: Object.keys(odgovori[kljuc] || {}).filter(vidi).length };
     if (Q.tip !== 'pivo') Object.assign(upd, brzoStanje(Q, kljuc));
     if (!Q.tip) upd.odgovor = Q.o;
+    if (!Q.tip && Q.ponudjeni) { // koliko je ekipa izabralo koji odgovor (TV)
+      const sv = Object.values(odgovori[kljuc] || {});
+      upd.raspodjela = Q.ponudjeni.map((p) => sv.filter((x) => x && x.tekst === p).length);
+    }
     upd.objasnjenje = Q.objasnjenje || null; // kratko objašnjenje ispod tačnog odgovora (TV i telefoni)
     if (Q.tip === 'mojbroj') upd.odgovor = `${Q.cilj} = ${Q.rjesenje}`;
     if (Q.tip === 'pivo') {
@@ -1004,7 +1011,7 @@ async function start() {
 
     if (s.faza === 'cekanje') {
       el.innerHTML = `<h3>Prijava ekipa · ${esc(SET.naziv)}</h3><p class="sivo mali" style="margin:0 0 6px">${esc(redTekst(SET.id))}</p><p>Ekipe se prijavljuju skeniranjem QR koda sa TV-a. Kad su svi tu, najavi prvu rundu.</p>
-        <details id="govor"${govorOtvoren ? ' open' : ''}><summary class="sivo">🎙️ Šta reći na početku</summary>${najavaHtml()}</details>`;
+        <details id="govor"${govorOtvoren ? ' open' : ''}><summary class="sivo">🎙️ Šta reći na početku</summary>${najavaHtml(RUNDE)}</details>`;
       $('govor').ontoggle = (e) => { if (e.target.isConnected) govorOtvoren = e.target.open; };
       glavno(`Najavi rundu 1: ${RUNDE[0].naziv}`, () => najavi(0));
     } else if (s.faza === 'najava') {
@@ -1133,8 +1140,12 @@ async function start() {
         <td>${x.zna ? `<span class="zeleno">🔗 Vezu pogodili na ${x.zna.q + 1}. pitanju</span>` : x.o ? `<span class="odg-tekst">${esc(Q.tip ? ocijeniIgru(Q, x.o, odg, x.id).opis : x.o.tekst)}</span> ${Q.tip === 'asocijacija' ? '' : `<span class="sivo mali">${String(x.sek).replace('.', ',')} s</span>`}${x.brzi ? ` <b class="zlatno mali">⚡${x.brzi}. +${fmt(bonusPitanja(x.brzi))}</b>` : ''}` : '<span class="sivo">—</span>'}</td>
         <td>${s.faza !== 'pitanje' && Q.tip && Q.tip !== 'pivo' ? `<div class="ocj" data-e="${x.id}">
             <button data-d="-0.5">−</button><b style="min-width:2.5em;text-align:center;align-self:center">${fmt(x.v || 0)}</b><button data-d="0.5">+</button></div>` : ''}
+        ${s.faza !== 'pitanje' && !Q.tip && Q.ponudjeni ? `<div class="ocj" data-e="${x.id}">
+            <button class="da ${x.v === bod ? 'on' : ''}" data-v="${bod}">✓</button>
+            <button class="pola ${x.v === 0 ? 'on' : ''}" data-v="0">0</button>
+            <button class="ne ${x.v === -bod ? 'on' : ''}" data-v="${-bod}">✗ −${fmt(bod)}</button></div>` : ''}
         ${s.faza !== 'pitanje' && x.zna ? `<div class="ocj" data-e="${x.id}"><button class="da ${x.v > 0 ? 'on' : ''}" data-v="${x.zna.bod}">${x.zna.bod}</button><button class="ne ${x.v === 0 ? 'on' : ''}" data-v="0">✗</button></div>` : ''}
-        ${s.faza !== 'pitanje' && !Q.tip && !x.zna ? `<div class="ocj" data-e="${x.id}">
+        ${s.faza !== 'pitanje' && !Q.tip && !Q.ponudjeni && !x.zna ? `<div class="ocj" data-e="${x.id}">
             <button class="da ${x.v === bod ? 'on' : ''}" data-v="${bod}">✓</button>
             <button class="pola ${typeof x.v === 'number' && x.v > 0 && x.v < bod ? 'on' : ''}" data-v="${bod / 2}">½</button>
             <button class="ne ${x.v === 0 ? 'on' : ''}" data-v="0">✗</button></div>` : ''}</td></tr>`).join('')}

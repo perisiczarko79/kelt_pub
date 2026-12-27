@@ -197,6 +197,12 @@ Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne fun
 ## Provjera veze (`veza.html`)
 https://kelt-pub.vercel.app/kviz/veza.html — otvori na telefonu za stolom ili na TV-u. Mjeri spajanje na bazu i kašnjenje (čitanje `kvizAktivna/kelt`), prekide i promet; daje 🟢/🟡/🔴. Dugme „kao 20 ekipa“ otvara 20 veza prema bazi i ~90 KB/s prometa (2× najteži dio kviza, pivo). Ništa ne upisuje u bazu.
 
+## Runda „Plus ili minus“ (ponuđeni odgovori)
+- Obično pitanje (bez `tip`) s poljem `ponudjeni` (3 ili 4 odgovora); `o` mora biti jedan od ponuđenih.
+- Telefon: velika dugmad A–D, tap šalje odmah (bez mijenjanja). TV: ponuđeni odgovori u mreži 2×2; poslije rješenja tačan zeleno i uz svaki koliko ga je ekipa izabralo.
+- Bodovi: tačno +2, netačno −2, bez odgovora 0. Bonus za brzinu (+1,5/+1/+0,5) kao na pitanjima iz oblasti. Džoker duplira i plus i minus (netačno sa džokerom = −4).
+- Panel: ručna ispravka ✓ / 0 / ✗ −2. Tačan odgovor ne ide u `stanje` dok voditelj ne prikaže rješenje.
+
 ## Loš internet (čuvar učitavanja)
 - Ako se Firebase, zajednički fajl ili fajl kviza ne skine, stranica pokaže „📶 Slab internet — povezujem se ponovo…“, provjerava svake 3 s baš taj fajl (ne stranicu) i sama se osvježi kad proradi (`window.kvizCuvar`). Ako ni 4 osvježavanja ne pomognu, provjerava svakih 15 s — nema vrtnje u krug.
 - `setovi.js`: 404 = tog kviza nema; prekid veze nije isto — 4 pokušaja, pa `mreza: true`. Import koji padne iako se fajl čita proba se još jednom s novom adresom (pregledač pamti prekid). Panel ne radi dok se svi kvizovi ne skinu.

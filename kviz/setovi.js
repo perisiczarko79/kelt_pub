@@ -5,6 +5,7 @@
 // ovaj fajl se ne mijenja. Panel svaki kviz sam i provjeri (vidi provjeriSet).
 // Brojevi moraju ići redom (6, 7, 8 …): traži se dok ne nedostanu dva zaredom.
 // =====================================================================
+import { DEMO } from './kviz-zajednicko.js';
 const fajl = (n) => (n === 1 ? './pitanja.js' : `./pitanja-${n}.js`);
 
 const cekaj = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -58,6 +59,10 @@ export async function nadjiSetove() {
       if (m) setovi.push({ id: String(n), naziv: m.NAZIV || `Kviz ${n}`, fajl: f, RUNDE: m.RUNDE });
       else setovi.push({ id: String(n), naziv: `Kviz ${n}`, fajl: f, greska: String(e && e.message || e), mreza: !uPisanju && !(await citljiv(f)) });
     }
+  }
+  // samo u demo režimu: kratki probni kviz s rundom „Plus ili minus“ (na pravoj igri se ne nudi)
+  if (DEMO) {
+    try { const m = await import('./pitanja-demo.js'); setovi.push({ id: 'demo', naziv: m.NAZIV, fajl: './pitanja-demo.js', RUNDE: m.RUNDE }); } catch (e) { /* nema demo fajla */ }
   }
   return setovi;
 }
