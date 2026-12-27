@@ -235,7 +235,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
-import { prijavaVoditelja, baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
+import { prijavaVoditelja, baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa, PRESKOCENO, rijecEkipa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { nadjiSetove, ucitajSet, procitajUvoz } from './setovi.js';
@@ -798,6 +798,7 @@ async function start() {
       return { bodovi: 0, opis: `${o.ocjena}% · ${m}. mjesto${m === 1 && o.ocjena > 0 ? ' — tura na račun kuće 🍺' : ''}` };
     }
     // „Plus ili minus“ (ponuđeni odgovori): tačno puni bodovi, netačno isto toliko minus
+    if (Q.ponudjeni && o.tekst === PRESKOCENO) return { bodovi: 0, opis: o.tekst };
     if (Q.ponudjeni) return { bodovi: (o.tekst === Q.o ? 1 : -1) * osnovniBodovi(Q), opis: o.tekst };
     return { bodovi: ocijeni(o.tekst, Q) * osnovniBodovi(Q), opis: o.tekst };
   }
@@ -872,7 +873,8 @@ async function start() {
     if (Q.tip !== 'pivo') Object.assign(upd, brzoStanje(Q, kljuc));
     if (!Q.tip) upd.odgovor = Q.o;
     if (!Q.tip && Q.ponudjeni) { // koliko je ekipa izabralo koji odgovor (TV)
-      const sv = Object.values(odgovori[kljuc] || {});
+      const sv = Object.values(vidljivi(odgovori[kljuc]));
+      upd.preskocilo = sv.filter((x) => x && x.tekst === PRESKOCENO).length;
       upd.raspodjela = Q.ponudjeni.map((p) => sv.filter((x) => x && x.tekst === p).length);
     }
     upd.objasnjenje = Q.objasnjenje || null; // kratko objašnjenje ispod tačnog odgovora (TV i telefoni)
@@ -952,7 +954,6 @@ async function start() {
   db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); });
   db.slusaj(P.indeks(), (v) => { indeks = v || {}; crtajArhivu(); });
   // 1 ekipa, 2–4 ekipe, 5+ ekipa (21 ekipa, 22 ekipe)
-  const rijecEkipa = (n) => { const j = n % 10, d = n % 100; return j === 1 && d !== 11 ? 'ekipa' : j >= 2 && j <= 4 && (d < 12 || d > 14) ? 'ekipe' : 'ekipa'; };
   function crtajArhivu() {
     const vecer = Object.entries(arhiva).sort((a, b) => b[1].datum - a[1].datum);
     const datum = (t) => new Date(t).toLocaleDateString('sr-Latn-BA', { day: 'numeric', month: 'numeric', year: 'numeric' });
@@ -1099,7 +1100,7 @@ async function start() {
     const brojE = Object.keys(ekipe).filter((id) => !skrivene[id]).length;
     $('brojEkipa').textContent = brojE;
     $('status').innerHTML = igraId
-      ? `<span class="znacka">${esc(SET.naziv)}</span><span class="znacka">${brojE} ekipa</span>`
+      ? `<span class="znacka">${esc(SET.naziv)}</span><span class="znacka">${brojE} ${rijecEkipa(brojE)}</span>`
       : `<span class="znacka">${esc(SET.naziv)}</span><span class="znacka">nema aktivne igre</span>`;
     crtajAkciju(); crtajPregled(); crtajPoredak(); crtajEkipe(); crtajSkokove();
   }
@@ -1176,7 +1177,7 @@ async function start() {
           <div class="pit">${esc(s.tekst)}</div><div class="sat" id="sat">${Math.max(0, Math.ceil((s.kraj - db.sad()) / 1000))}</div></div>
         <div class="odg-tacan">${odgovorVoditelju(Q)}</div>
         ${SUDIJA.includes(s.tip) ? `<p class="sivo mali">Odgovorilo: <b>${odg}</b> / ${ukupno}</p>` : `<div class="odgovorilo ${svi ? 'svi' : ''}"><div class="red"><span class="br">${odg}<small> / ${ukupno}</small></span>
-          <span class="tx">${svi ? '✅ Svi su odgovorili!' : s.tip === 'pivo' ? 'ekipa natočilo' : 'ekipa odgovorilo'}</span></div>
+          <span class="tx">${svi ? '✅ Svi su odgovorili!' : s.tip === 'pivo' ? 'natočilo' : 'odgovorilo'}</span></div>
           <div class="traka"><i style="width:${ukupno ? Math.round(100 * odg / ukupno) : 0}%"></i></div></div>`}`;
       if (s.tip === 'asocijacija' || s.tip === 'sef') {
         el.insertAdjacentHTML('beforeend', (s.tip === 'sef' ? trkaSefaHtml() : trkaHtml()) + '<p class="upoz">Drži ovaj ekran otvoren — panel provjerava pokušaje ekipa.</p>');
@@ -1194,7 +1195,7 @@ async function start() {
     } else if (s.faza === 'odgovor') {
       el.innerHTML = `<h3>${esc(s.rundaNaziv)} · pitanje ${s.rb}/${s.brojPitanja}</h3>
         <div class="pit">${esc(s.tekst)}</div><div class="odg-tacan">Odgovor: ${esc(s.odgovor)}</div>${s.objasnjenje ? `<p class="sivo mali">ℹ️ ${esc(s.objasnjenje)}</p>` : ''}
-        <p class="sivo mali">${s.tip === 'pivo' ? `Natočilo: ${s.tacnih} ekipa` : s.veza && s.kljuc === s.veza.kljuc ? `Vezu zna: ${s.tacnih} od ${brojE()} ekipa` : `Tačno: ${s.tacnih} od ${s.odgovorilo} odgovora`}</p>`;
+        <p class="sivo mali">${s.tip === 'pivo' ? `Natočilo: ${s.tacnih} ${rijecEkipa(s.tacnih)}` : s.veza && s.kljuc === s.veza.kljuc ? `Vezu zna: ${s.tacnih} od ${brojE()}` : `Tačno: ${s.tacnih} od ${s.odgovorilo} odgovora${s.preskocilo ? ` · preskočilo: ${s.preskocilo}` : ''}`}</p>`;
       if (s.q < RUNDE[s.r].pitanja.length - 1) glavno(`Sljedeće pitanje (${s.q + 2}/${s.brojPitanja})`, () => pokreni(s.r, s.q + 1));
       else if (imaRezultat(s.r)) {
         glavno(`Rezultat runde: ${s.rundaNaziv}`, () => rezultatRunde(s.r));

@@ -56,6 +56,7 @@
   .izbor { display: grid; gap: 10px; }
   .izbor button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 14px; font: inherit; font-size: 1.15rem; font-weight: 700; color: var(--krem); background: rgba(0,0,0,.3); border: 2px solid rgba(217,169,59,.5); border-radius: 14px; text-align: left; }
   .izbor .s { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--zlatna); color: var(--zelena-tamna); font-weight: 900; flex: none; }
+  .izbor button.preskoci { justify-self: center; justify-content: center; width: auto; margin-top: 6px; padding: 10px 22px; font-size: 1rem; font-weight: 600; color: var(--krem); background: none; border: 1px solid rgba(245,239,224,.45); }
   .izbor button:disabled { opacity: .4; }
   .izbor button.iz { opacity: 1; background: rgba(217,169,59,.25); border-color: var(--zlatna-svijetla); }
   .pitanje-tekst { font-size: 1.35rem; font-weight: 700; line-height: 1.35; margin: 14px 0 18px; }
@@ -207,7 +208,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js'])">
-import { baza, KAZNA_VEZE, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
+import { baza, KAZNA_VEZE, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj, PRESKOCENO } from './kviz-zajednicko.js';
 budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
 // U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
@@ -555,13 +556,14 @@ function prikazi() {
         <div class="pitanje-tekst">${esc(s.tekst)}</div>${rjesenjeHtml(s)}
         <div class="rezultat">${pobjeda ? '🍺' : mojOdgovor ? '🍀' : '⏱️'}</div>
         <p class="centar">${pobjeda ? '<b class="zlatno">Vaša tura je na račun kuće — javite se na šank!</b>' : mojOdgovor ? `Vaše pivo: <b>${mojOdgovor.ocjena}%</b>` : 'Niste natočili pivo.'}</p>`);
-      const ikona = s.tip === 'sef' ? (tabla.rijeseno.sef ? '🔓' : '🔒') : s.tip === 'asocijacija' ? (b > 0 ? '✅' : '❌') : !igrao && !(b > 0) ? '⏱️' : b >= (s.bodovi || 1) ? '✅' : b > 0 ? '🌗' : '❌';
+      const preskoceno = !!s.ponudjeni && !!mojOdgovor && mojOdgovor.tekst === PRESKOCENO;
+      const ikona = preskoceno && !b ? '⏭️' : s.tip === 'sef' ? (tabla.rijeseno.sef ? '🔓' : '🔒') : s.tip === 'asocijacija' ? (b > 0 ? '✅' : '❌') : !igrao && !(b > 0) ? '⏱️' : b >= (s.bodovi || 1) ? '✅' : b > 0 ? '🌗' : '❌';
       return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
         ${rjesenjeHtml(s)}
         <div class="rezultat">${ikona}</div>
-        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.ponudjeni ? `Vi ste izabrali: <b>${esc(mojOdgovor.tekst)}</b><br>` : s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : vezaKraj(s) && tabla.zna ? `Vezu ste pogodili već na ${tabla.zna.q + 1}. pitanju.<br>` : b > 0 ? 'Voditelj vam je priznao odgovor.<br>' : 'Niste odgovorili.<br>'}
-        ${(() => { const dz = mojDzoker === s.r && b !== 0, u = dz ? b * 2 : b; return `<span class="${u < 0 ? '' : 'zlatno'}" style="${u < 0 ? 'color:var(--crvena)' : ''}"><b>${u < 0 ? '−' + fmt(-u) : '+' + fmt(u)}</b> ${rijecBod(Math.abs(u))}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>${vezaKraj(s) ? '' : vezaKutija(s, false)}`);
+        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (preskoceno ? 'Preskočili ste pitanje.<br>' : s.ponudjeni ? `Vi ste izabrali: <b>${esc(mojOdgovor.tekst)}</b><br>` : s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : vezaKraj(s) && tabla.zna ? `Vezu ste pogodili već na ${tabla.zna.q + 1}. pitanju.<br>` : b > 0 ? 'Voditelj vam je priznao odgovor.<br>' : 'Niste odgovorili.<br>'}
+        ${(() => { const dz = mojDzoker === s.r && b !== 0, u = dz ? b * 2 : b; return `<span class="${u < 0 ? '' : 'zlatno'}" style="${u < 0 ? 'color:var(--crvena)' : ''}"><b>${u < 0 ? '−' + fmt(-u) : preskoceno && !u ? '0' : '+' + fmt(u)}</b> ${rijecBod(Math.abs(u))}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>${vezaKraj(s) ? '' : vezaKutija(s, false)}`);
     }
 
     case 'runda': {
@@ -660,14 +662,14 @@ function prikaziTekst(glava, vz = '') {
 // ----- Plus ili minus: ponuđeni odgovori (tap = poslano, bez mijenjanja) -----
 function prikaziIzbor(glava) {
   const s = stanje, b = s.bodovi || 2;
-  postaviHtml(glava + `<div data-aktivno class="izbor">${s.ponudjeni.map((p, i) => `<button type="button" data-i="${i}"><span class="s">${SLOVA[i]}</span><span>${esc(p)}</span></button>`).join('')}</div>
-    <p class="sivo mali centar" style="margin:10px 0 0">Tapni odgovor — šalje se odmah i ne može se mijenjati.<br>Tačno +${fmt(b)} · netačno −${fmt(b)} · bez odgovora 0${s.bonusBrzine ? '<br>⚡ Prva tri tačna dobijaju bonus +1,5 · +1 · +0,5' : ''}</p>`);
+  postaviHtml(glava + `<div data-aktivno class="izbor">${s.ponudjeni.map((p, i) => `<button type="button" data-i="${i}"><span class="s">${SLOVA[i]}</span><span>${esc(p)}</span></button>`).join('')}<button type="button" class="preskoci" data-i="-1">⏭ Preskoči (0 bodova)</button></div>
+    <p class="sivo mali centar" style="margin:10px 0 0">Sve se šalje odmah i ne može se mijenjati.<br>Tačno +${fmt(b)} · netačno −${fmt(b)} · bez odgovora 0${s.bonusBrzine ? '<br>⚡ Prva tri tačna dobijaju bonus +1,5 · +1 · +0,5' : ''}</p>`);
   $s.querySelectorAll('.izbor [data-i]').forEach((btn) => {
     btn.onclick = async () => {
       if ($s.querySelector('.izbor .iz')) return;
       const vrijeme = db.sad();
       btn.classList.add('iz'); $s.querySelectorAll('.izbor button').forEach((x) => { x.disabled = true; });
-      try { await posalji({ tekst: s.ponudjeni[+btn.dataset.i], vrijeme }); }
+      try { await posalji({ tekst: +btn.dataset.i < 0 ? PRESKOCENO : s.ponudjeni[+btn.dataset.i], vrijeme }); }
       catch (err) { obavijest('Odgovor nije primljen (vrijeme je možda isteklo).'); btn.classList.remove('iz'); $s.querySelectorAll('.izbor button').forEach((x) => { x.disabled = false; }); }
     };
   });
