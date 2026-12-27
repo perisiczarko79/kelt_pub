@@ -137,6 +137,10 @@
   .sp > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
   .sp .sl-p { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: min(1.02rem, 4.6vw); }
   h2, p, .kartica { overflow-wrap: anywhere; } /* dugo ime ekipe bez razmaka */
+  .veza-k { margin-top: 18px; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed rgba(226,181,74,.55); background: rgba(0,0,0,.18); text-align: center; line-height: 1.45; }
+  .veza-k .minus { color: #ff9d8f; }
+  .veza-k.zna { border-style: solid; background: rgba(47,156,88,.28); }
+  form.veza-k { display: grid; gap: 10px; } #vezaOtvori { background: transparent; color: var(--zlatna); border: 2px solid var(--zlatna); }
 </style>
 </head>
 <body>
@@ -198,7 +202,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js'])">
-import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
+import { baza, KAZNA_VEZE, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
 budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
 // U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
@@ -314,7 +318,9 @@ function pratiPitanje() {
   if (!ekipaId || k === pracenKljuc) return;
   odjaviSve(odjavePitanja);
   pracenKljuc = k; mojOdgovor = null; mojaOcjena = null;
-  tabla = { polja: {}, rijeseno: {}, kazna: 0, trazeno: new Set(), cekam: null, presude: {}, pok: {} };
+  const vk = stanje && stanje.veza ? `${igraId}/${stanje.veza.kljuc}` : null;
+  tabla = { polja: {}, rijeseno: {}, kazna: 0, trazeno: new Set(), cekam: null, presude: {}, pok: {}, vezaK: vk, zna: vk && tabla.vezaK === vk ? tabla.zna : null };
+  if (vk) odjavePitanja.push(db.slusaj(`${P.rijeseno(igraId)}/${stanje.veza.kljuc}/${ekipaId}/veza`, (v) => { tabla.zna = v; prikazi(); }));
   if (!k) return;
   for (const [dio, polje] of [['polja', 'polja'], ['rijeseno', 'rijeseno'], ['kazne', 'kazna'], ['presude', 'presude'], ['pokusaji', 'pok']]) {
     odjavePitanja.push(db.slusaj(`${P[dio](igraId)}/${k}/${ekipaId}`, (v) => {
@@ -349,8 +355,37 @@ function brziMoj(s) {
   const gdje = x ? ` <span class="sivo mali">(${i + 1}. ${s.tip === 'asocijacija' ? 'do konačnog' : s.tip && s.tip !== 'tekst' ? 'po brzini' : 'tačan'}, ${(Math.round(x.sek * 10) / 10).toFixed(1).replace('.', ',')} s)</span>` : '';
   return `<br><b class="zlatno">⚡ +${fmt(b)} za brzinu</b>${gdje}`;
 }
+// ----- Runda veza: „Znamo vezu“ (jedan pokušaj po pitanju, panel voditelja provjerava) -----
+const vezaKraj = (s) => !!(s && s.veza && s.kljuc === s.veza.kljuc); // zadnje pitanje: šta povezuje odgovore
+let vezaOtvorena = null;
+function vezaKutija(s, mozeSlati) {
+  if (!s.veza) return '';
+  const p = (tabla.pok || {}).veza, pr = (tabla.presude || {}).veza;
+  if (tabla.zna) return `<div class="veza-k zna">🔗 <b>Znate vezu!</b> +${fmt(tabla.zna.bod)} ${rijecBod(tabla.zna.bod)}${vezaKraj(s) ? '<br>Vi ste svoje završili, ostali još traže.' : '<br><small>Ne odajte je — i dalje odgovarajte na pitanja.</small>'}</div>`;
+  if (vezaKraj(s) || !s.veza.bod) return '';
+  if (p && pr == null) return `<div class="veza-k">🔗 Provjeravam: <b>${esc(p.tekst)}</b>…</div>`;
+  if (p) return `<div class="veza-k">🔗 <b>${esc(p.tekst)}</b> nije veza: <b class="minus">−${KAZNA_VEZE} boda</b>. <small>Novi pokušaj imate na sljedećem pitanju.</small></div>`;
+  if (!mozeSlati) return '';
+  if (vezaOtvorena !== s.kljuc) return `<div class="veza-k"><button type="button" class="puno" id="vezaOtvori">🔗 Znamo vezu! <small>(${s.veza.bod} ${rijecBod(s.veza.bod)})</small></button></div>`;
+  return `<form class="veza-k" id="vezaForma" autocomplete="off"><b>🔗 Šta povezuje sve odgovore?</b>
+    <input type="text" id="vezaUnos" maxlength="60" placeholder="Upišite vezu" enterkeyhint="send">
+    <button class="puno" type="submit">Pošalji vezu (${s.veza.bod} ${rijecBod(s.veza.bod)})</button><small><b class="minus">Pogrešna veza: −${KAZNA_VEZE} boda.</b> Jedan pokušaj po pitanju. Ovdje ne ide odgovor na pitanje.</small></form>`;
+}
+function poveziVezu(s) {
+  const o = document.getElementById('vezaOtvori'), f = document.getElementById('vezaForma');
+  if (o) o.onclick = () => { vezaOtvorena = s.kljuc; prikazi(); const u = document.getElementById('vezaUnos'); if (u) u.focus(); };
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('vezaUnos'), t = u.value.trim();
+    if (!t) return prazanUnos(u);
+    f.querySelector('button').disabled = true;
+    try { await db.postavi(`${P.pokusaji(igraId)}/${s.kljuc}/${ekipaId}/veza`, { tekst: t, vrijeme: db.sad() }); }
+    catch (err) { zadnjiPrikaz = ''; prikazi(); obavijest('Veza nije stigla na vrijeme. Pokušajte ponovo na sljedećem pitanju.'); }
+  };
+}
 function zavrsio() {
   if (stanje && stanje.tip === 'asocijacija') return !!tabla.rijeseno.konacno;
+  if (vezaKraj(stanje) && tabla.zna) return true;
   if (stanje && stanje.tip === 'sef') return !!tabla.rijeseno.sef || sefRedovi().length >= SEF_POKUSAJA;
   if (!mojOdgovor) return false;
   return true;
@@ -482,15 +517,18 @@ function prikazi() {
         <div class="traka-vremena" id="traka"><div></div></div>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>`;
       const tip = s.tip || 'tekst';
+      const vz = vezaKutija(s, ostalo > 0);
       if (tip === 'asocijacija') prikaziAsocijaciju(glava, ostalo);
       else if (tip === 'sef') prikaziSef(glava, ostalo);
       else if (tip === 'pivo' && !(mojOdgovor && mojOdgovor.ocjena != null) && ostalo > 0 && document.getElementById('pivoOkvir')) postaviHtml(glava + '<p data-aktivno class="centar">🍺 Igra je otvorena preko cijelog ekrana.</p>');
       else if (tip === 'spojnice' && ostalo > 0) prikaziSpojnice(glava);
-      else if (mojOdgovor) postaviHtml(glava + poslanoHtml(s, mojOdgovor) + '<p class="sivo mali">Čekamo ostale ekipe.</p>');
-      else if (ostalo <= 0) postaviHtml(glava + '<p class="centar"><b>Vrijeme je isteklo.</b></p>');
+      else if (vezaKraj(s) && tabla.zna) postaviHtml(glava + vz);
+      else if (mojOdgovor) postaviHtml(glava + poslanoHtml(s, mojOdgovor) + '<p class="sivo mali">Čekamo ostale ekipe.</p>' + vz);
+      else if (ostalo <= 0) postaviHtml(glava + '<p class="centar"><b>Vrijeme je isteklo.</b></p>' + vz);
       else if (tip === 'mojbroj') prikaziMojBroj(glava);
       else if (tip === 'spojnice') prikaziSpojnice(glava);
-      else prikaziTekst(glava);
+      else prikaziTekst(glava, vz);
+      if (s.veza) poveziVezu(s);
       osvjeziVrijeme();
       tajmer = setInterval(osvjeziVrijeme, 250);
       return;
@@ -499,8 +537,8 @@ function prikazi() {
     case 'zatvoreno':
       return postaviHtml(`<span class="znacka">${esc(s.rundaNaziv)} · ${s.rb}/${s.brojPitanja}</span>
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
-        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : (mojOdgovor || (s.tip === 'spojnice' && Object.keys(tabla.pok || {}).length)) ? poslanoHtml(s, mojOdgovor || {}) : `<p class="sivo">${odbijen === s.kljuc ? 'Odgovor nije stigao na vrijeme (prekid interneta). Recite voditelju — može ga ručno priznati.' : 'Niste poslali odgovor.'}</p>`}
-        <p class="sivo">Vrijeme je isteklo. Voditelj pregleda odgovore…</p>`);
+        ${s.tip === 'asocijacija' ? asocSazetak() : s.tip === 'sef' ? sefTabla(false) : vezaKraj(s) && tabla.zna ? '' : (mojOdgovor || (s.tip === 'spojnice' && Object.keys(tabla.pok || {}).length)) ? poslanoHtml(s, mojOdgovor || {}) : `<p class="sivo">${odbijen === s.kljuc ? 'Odgovor nije stigao na vrijeme (prekid interneta). Recite voditelju — može ga ručno priznati.' : 'Niste poslali odgovor.'}</p>`}
+        ${vezaKutija(s, false)}<p class="sivo">Vrijeme je isteklo. Voditelj pregleda odgovore…</p>`);
 
     case 'odgovor': {
       const b = typeof mojaOcjena === 'number' ? mojaOcjena : 0;
@@ -515,8 +553,8 @@ function prikazi() {
         <div class="pitanje-tekst">${esc(s.tekst)}</div>
         ${rjesenjeHtml(s)}
         <div class="rezultat">${ikona}</div>
-        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : b > 0 ? 'Voditelj vam je priznao odgovor.<br>' : 'Niste odgovorili.<br>'}
-        ${(() => { const dz = mojDzoker === s.r && b > 0, u = dz ? b * 2 : b; return `<span class="zlatno"><b>+${fmt(u)}</b> ${rijecBod(u)}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>`);
+        <p class="centar">${s.tip === 'asocijacija' || s.tip === 'sef' || (s.tip === 'spojnice' && igrao) ? '' : mojOdgovor ? (s.tip ? '' : `Vi ste napisali: <b>${esc(mojOdgovor.tekst)}</b><br>`) : vezaKraj(s) && tabla.zna ? `Vezu ste pogodili već na ${tabla.zna.q + 1}. pitanju.<br>` : b > 0 ? 'Voditelj vam je priznao odgovor.<br>' : 'Niste odgovorili.<br>'}
+        ${(() => { const dz = mojDzoker === s.r && b > 0, u = dz ? b * 2 : b; return `<span class="zlatno"><b>+${fmt(u)}</b> ${rijecBod(u)}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>${vezaKraj(s) ? '' : vezaKutija(s, false)}`);
     }
 
     case 'poredak': {
@@ -584,12 +622,12 @@ function rjesenjeHtml(s) {
 }
 
 let nacrt = { kljuc: null, t: '' }, odbijen = null; // upisan a neposlan odgovor; pitanje na kom je baza odbila zakašnjeli odgovor
-function prikaziTekst(glava) {
+function prikaziTekst(glava, vz = '') {
   const s = stanje;
   postaviHtml(glava + `<form id="forma" data-aktivno autocomplete="off">
     <input type="text" id="unos" maxlength="100" placeholder="Vaš odgovor" enterkeyhint="send">
     <button class="puno" type="submit">Pošalji odgovor</button>
-    <p class="sivo mali" style="margin:0">Šalje se samo jednom — provjerite prije slanja.${stanje && stanje.bonusBrzine ? '<br>⚡ Prva tri tačna odgovora dobijaju bonus +1,5 · +1 · +0,5' : ''}</p></form>`);
+    <p class="sivo mali" style="margin:0">Šalje se samo jednom — provjerite prije slanja.${stanje && stanje.bonusBrzine ? '<br>⚡ Prva tri tačna odgovora dobijaju bonus +1,5 · +1 · +0,5' : ''}</p></form>` + vz);
   const f = document.getElementById('forma'), kljuc = s.kljuc, polje = document.getElementById('unos');
   // započet odgovor ostaje i kad vrijeme istekne pa se produži
   if (nacrt.kljuc === kljuc && !polje.value) polje.value = nacrt.t;
