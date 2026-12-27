@@ -101,6 +101,21 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: 'Sport',
+    pitanja: [
+      { p: 'U kom gradu je Novak Đoković osvojio olimpijsko zlato?', o: 'Pariz', prihvati: ['pariz', 'parizu', 'paris'], objasnjenje: 'Imao je 37 godina kad je 2024. u finalu dobio Alkaraza — najstariji olimpijski prvak u singlu od 1908.' },
+      { p: 'Ko je 1997. odgrizao komad uha Evanderu Holifildu?', o: 'Majk Tajson', prihvati: ['majk tajson', 'tajson', 'mike tyson', 'tyson'], objasnjenje: 'Ugrizao ga je dvaput, za oba uha, i diskvalifikovan je u trećoj rundi.' },
+      { p: 'U kom ekipnom sportu je Srbija olimpijski prvak tri puta zaredom, od 2016. do 2024?', o: 'Vaterpolo', prihvati: ['vaterpolo', 'vaterpolu', 'water polo'], objasnjenje: 'U finalu 2024. pobijedili su Hrvatsku 13:11.' },
+      { p: 'Koliko najviše poena možeš skinuti s tri strelice u pikadu, u igri 501?', o: '180', prihvati: ['180', 'sto osamdeset'], objasnjenje: 'Tri puta trostruka dvadesetica. Ona nosi 60, a centar samo 50.' },
+      { p: 'U kom sportu igrači metlama glancaju led ispred kamena?', o: 'Karling', prihvati: ['karling', 'karlingu', 'kerling', 'curling'], objasnjenje: 'Granit za olimpijsko kamenje dolazi sa škotskog ostrvceta Ejlsa Krejg.' },
+      { p: 'Ko je 1992. u Istanbulu, u zadnjim sekundama, trojkom donio Partizanu titulu prvaka Evrope?', o: 'Saša Đorđević', prihvati: ['saša đorđević', 'aleksandar đorđević', 'aleksandar saša đorđević', 'sale đorđević', 'đorđević', 'djordjevic'], objasnjenje: 'Partizan je pobijedio Huventud 71:70.' },
+      { p: 'Koja rumunska gimnastičarka je 1976. prva na Olimpijadi dobila čistu desetku?', o: 'Nađa Komaneči', prihvati: ['nađa komaneči', 'nadja komaneci', 'nadia comaneci', 'komaneči', 'comaneci'], objasnjenje: 'Imala je 14 godina. Semafor je pokazao 1.00, jer nije imao mjesta za desetku.' },
+      { p: 'Kako se preziva čehoslovački fudbaler po kom je nazvan lagano podignut penal po sredini gola?', o: 'Panenka', prihvati: ['panenka', 'antonin panenka'], objasnjenje: 'Tako je 1976. riješio finale Evropskog prvenstva, na stadionu Zvezde u Beogradu.' },
+      { p: 'Na kojoj stazi je 1994. poginuo vozač Formule 1 Ajrton Sena (Ayrton Senna)?', o: 'Imola', prihvati: ['imola', 'imoli', 'enco i dino ferari'], pola: ['san marino'], objasnjenje: 'Vodio je trku kad je u krivini Tamburelo udario u betonski zid. Dan ranije je na istoj stazi poginuo i Roland Racenberger.' },
+      { p: 'Koji je jedini fudbaler koji je na svjetskim prvenstvima igrao za tri reprezentacije?', o: 'Dejan Stanković', prihvati: ['dejan stanković', 'stanković', 'stankovic'], objasnjenje: 'Nije on mijenjao reprezentaciju, nego je država mijenjala ime: Jugoslavija 1998, Srbija i Crna Gora 2006, Srbija 2010.' }
+    ]
+  },
+  {
     naziv: 'Natoči pivo za ekipu',
     opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
     bezDzokera: true,
