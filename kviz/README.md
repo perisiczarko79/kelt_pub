@@ -64,7 +64,7 @@ Bodovi u tabeli su oni koje ekipe dobiju (već ×2, vidi `MNOZILAC`). U `pitanja
 
 U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+3 / +2 / +1** (kolona asocijacije +2 / +1 / +0,5). Bonus se čuva odvojeno od ocjene (`brzina/{kljuc}`), pa ga džoker ne duplira. `trajanje` (sekunde) se može zadati po igri.
 
-Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena).
+Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena). Ne važi u rundama s igrama (svako pitanje s `tip`), ni gdje je `bezDzokera: true` (`dzokerVazi`).
 
 ## Baza (Realtime Database)
 

@@ -113,7 +113,7 @@
 // Solo kviz: pravi telefon (igra.html) i pravi panel (voditelj.html) rade u okvirima, a ova stranica pritiska dugmad
 // umjesto voditelja. Zato su pitanja, igre i ocjenjivanje isti kao na kvizu. Ništa ne ide u bazu: sve je u ovom tabu.
 import { UKLOPI as UKLOPI_IGRE } from './uklapanje.js';
-import { baza, P, CONFIG, noviId, esc, obavijest, potvrdi, izracunaj, SEF_POKUSAJA, PAUZA_ASOC, osnovniBodovi, bodPoParu } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, obavijest, potvrdi, izracunaj, SEF_POKUSAJA, PAUZA_ASOC, dzokerVazi, osnovniBodovi, bodPoParu } from './kviz-zajednicko.js';
 
 // KVIZOVI U SOLO IGRI: samo oni koji su već odigrani u pubu! Novi se dodaje tek poslije kviz večeri i kad Žarko kaže da može.
 const JAVNI = [1, 2, 3];
@@ -132,7 +132,7 @@ const PRAVILA = `<h3>Pitanja</h3><ul>
     <li>Sitne greške u kucanju se priznaju, a slova č, ć, š, ž i đ nisu obavezna.</li>
     <li>Zadnje pitanje Runde veze i svako pitanje u finalu nose <b>4 boda</b>.</li></ul>
   <h3>🃏 Džoker</h3><ul>
-    <li>Jedan za cijeli kviz. Igraš ga dok je runda najavljena, prije prvog pitanja. Duplira bodove te runde. Ne važi u finalu.</li></ul>
+    <li>Jedan za cijeli kviz. Igraš ga dok je runda najavljena, prije prvog pitanja. Duplira bodove te runde. Ne važi u igrama i finalu.</li></ul>
   <h3>🎮 Igre</h3><ul>
     <li><b>Moj broj:</b> tačan broj 4 boda, do ${BLIZU} razlike 2 boda.</li>
     <li><b>Spojnice:</b> 1 bod po tačnom paru. Za svaki pojam imaš jedan pokušaj.</li>
@@ -152,7 +152,7 @@ async function ucitajKviz(n) {
   let m; try { m = await import(f); } catch (e) { m = await import(`${f}?p=${Date.now()}`); } // pregledač zapamti neuspjeh, pa drugi put druga adresa
   RUNDE = m.RUNDE;
   najvise = RUNDE.map((R) => R.pitanja.reduce((z, Q) => z + (Q.tip === 'pivo' ? 0 : Q.tip === 'spojnice' ? Q.parovi.length * bodPoParu(Q) : Q.tip === 'sef' ? 6 : Q.tip === 'asocijacija' ? 12 : osnovniBodovi(Q)), 0));
-  NAJVISE = najvise.reduce((a, b) => a + b, 0) + Math.max(...najvise.filter((x, r) => !RUNDE[r].bezDzokera)); // s džokerom na najboljoj rundi
+  NAJVISE = najvise.reduce((a, b) => a + b, 0) + Math.max(...najvise.filter((x, r) => dzokerVazi(RUNDE[r]))); // s džokerom na najboljoj rundi
 }
 // najbolji rezultat po kvizu ostaje na ovom telefonu
 const NAJ = 'kelt-solo-najbolji';
