@@ -10,6 +10,7 @@
 <!-- Firebase se počne skidati odmah, paralelno sa stranicom -->
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="kviz-zajednicko.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- font se učitava u pozadini: stranica se prikaže odmah, i na slabom internetu -->
@@ -107,6 +108,15 @@
     <input type="password" id="pinUnos" inputmode="numeric" placeholder="PIN" autocomplete="off">
     <button class="puno">Uđi</button>
   </form>
+  <form class="kartica skriveno" id="prijavaForma" onsubmit="return false">
+    <img src="logo-kelt.png" alt="Kelt Pub" style="width:100%;max-width:280px;margin:0 auto 4px;display:block">
+    <h2>Voditelj kviza</h2>
+    <input type="email" id="prijavaEmail" placeholder="Email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <input type="password" id="prijavaLozinka" placeholder="Lozinka" autocomplete="current-password" required>
+    <button class="puno" id="btnPrijava">Prijavi se</button>
+    <p class="mali crveno" id="prijavaGreska" role="alert" style="margin:0"></p>
+    <button type="button" class="sporedno" id="btnZaboravljena">Zaboravljena lozinka</button>
+  </form>
 </div>
 
 <main id="app" class="skriveno">
@@ -144,6 +154,20 @@
     </details>
   </section>
 
+  <section class="kartica" id="uvozKartica">
+    <details>
+      <summary>Uvezi kviz</summary>
+      <div style="display:grid; gap:12px; margin-top:12px">
+        <p class="sivo mali" style="margin:0">Pitanja se čuvaju u bazi i vidi ih samo prijavljeni voditelj. Izaberi fajl (npr. kviz-6.json) ili zalijepi njegov cijeli tekst.</p>
+        <input type="file" id="uvozFajl" accept=".json,.txt,application/json,text/plain">
+        <textarea id="uvozTekst" rows="5" placeholder="… ili zalijepi tekst ovdje" spellcheck="false" autocapitalize="none" autocomplete="off"></textarea>
+        <button id="btnUvezi">Provjeri i uvezi</button>
+        <div id="uvozPoruka" class="mali" aria-live="polite"></div>
+        <div id="uvezeni" class="mali"></div>
+      </div>
+    </details>
+  </section>
+
   <section class="kartica">
     <details>
       <summary>Podešavanja i linkovi</summary>
@@ -155,6 +179,7 @@
           <input type="number" id="trajanje" min="10" max="180" step="5">
         </label>
         <div class="linkovi mali" id="linkovi"></div>
+        <button class="sporedno skriveno" id="btnOdjava">Odjavi se s ovog telefona</button>
         <button class="sporedno" id="btnZavrsi">Završi igru (TV vrti reklamu)</button>
         <button class="opasno" id="btnNova">Nova igra (briše trenutnu)</button>
       </div>
@@ -203,10 +228,44 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
+import { prijavaVoditelja, baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
-import { nadjiSetove, ucitajSet } from './setovi.js';
+import { nadjiSetove, ucitajSet, procitajUvoz } from './setovi.js';
+// ---------- prijava ----------
+// Pravi kviz: email i lozinka (Firebase), telefon ostaje prijavljen. Demo i solo: PIN, bez interneta.
+let prijava = null;
+if (!DEMO) {
+  document.getElementById('pinForma').classList.add('skriveno');
+  prijava = await prijavaVoditelja();
+  if (!prijava.prijavljen()) { kvizCuvar.ok(); await cekajPrijavu(); kvizCuvar.kreni(); }
+}
+function cekajPrijavu() {
+  const E = (id) => document.getElementById(id);
+  const PORUKE = {
+    'auth/invalid-credential': 'Pogrešan email ili lozinka.', 'auth/wrong-password': 'Pogrešan email ili lozinka.', 'auth/user-not-found': 'Pogrešan email ili lozinka.',
+    'auth/invalid-email': 'Email nije ispravno upisan.', 'auth/too-many-requests': 'Previše pokušaja. Sačekaj nekoliko minuta.',
+    'auth/network-request-failed': 'Nema interneta. Provjeri vezu i pokušaj ponovo.', 'auth/user-disabled': 'Ovaj nalog je isključen.',
+    'kviz/pogresan-nalog': 'Ovaj nalog nema pristup kvizu.'
+  };
+  E('prijavaForma').classList.remove('skriveno');
+  const kaze = (t) => { E('prijavaGreska').textContent = t; };
+  return new Promise((gotovo) => {
+    E('prijavaForma').onsubmit = (e) => {
+      e.preventDefault();
+      kaze(''); E('btnPrijava').disabled = true; E('btnPrijava').textContent = 'Prijavljujem…';
+      prijava.prijavi(E('prijavaEmail').value.trim(), E('prijavaLozinka').value)
+        .then(() => { E('prijavaLozinka').value = ''; E('btnPrijava').textContent = 'Učitavam…'; gotovo(); })
+        .catch((er) => { E('btnPrijava').disabled = false; E('btnPrijava').textContent = 'Prijavi se'; kaze(PORUKE[er && er.code] || 'Prijava nije uspjela. Pokušaj ponovo.'); });
+    };
+    E('btnZaboravljena').onclick = async () => {
+      const m = E('prijavaEmail').value.trim();
+      if (!m) return kaze('Prvo upiši email, pa dodirni ponovo.');
+      try { await prijava.zaboravljena(m); obavijest('Ako nalog postoji, na taj email stiže link za novu lozinku.'); }
+      catch (er) { kaze(PORUKE[er && er.code] || 'Slanje nije uspjelo. Pokušaj ponovo.'); }
+    };
+  });
+}
 // svi kvizovi (pitanja.js, pitanja-2.js … — novi fajl se sam pojavi) i njihova automatska provjera
 const SVI_SETOVI = await nadjiSetove();
 // Neki kviz se nije skinuo zbog interneta: panel NE smije raditi bez njega (ocjenjivao bi po pogrešnom kvizu) — sačekaj vezu i osvježi
@@ -214,7 +273,7 @@ const NESKINUT = SVI_SETOVI.find((x) => x.mreza);
 if (NESKINUT) { kvizCuvar.mreza(new URL(NESKINUT.fajl, location.href).href); await new Promise(() => {}); }
 kvizCuvar.ok(); // sve skinuto, čeka se PIN
 const PROVJERA = {};
-for (const x of SVI_SETOVI) PROVJERA[x.id] = x.greska ? { greske: ['Fajl ima grešku u pisanju (zarez, navodnik, zagrada…): ' + x.greska], upozorenja: [] } : provjeriSet(x.RUNDE);
+for (const x of SVI_SETOVI) PROVJERA[x.id] = x.greska ? { greske: [(x.uvezen || x.id === 'baza' ? 'Kviz se nije učitao: ' : 'Fajl ima grešku u pisanju (zarez, navodnik, zagrada…): ') + x.greska], upozorenja: [] } : provjeriSet(x.RUNDE);
 const ISPRAVAN = (x) => x && !x.greska && !PROVJERA[x.id].greske.length;
 const SETOVI = SVI_SETOVI.filter((x) => !x.greska);
 // izabrani set pitanja (pamti se na ovom telefonu)
@@ -243,7 +302,8 @@ function provjeriPin() {
   else { obavijest('Pogrešan PIN'); }
 }
 document.getElementById('pinForma').onsubmit = (e) => { e.preventDefault(); provjeriPin(); };
-if (pinOk()) start(); // PIN već upisan u ovom tabu (npr. nakon osvježavanja)
+if (!DEMO) start(); // već prijavljen
+else if (pinOk()) start(); // PIN već upisan u ovom tabu (npr. nakon osvježavanja)
 // PIN potvrđen prije nego što se stranica učitala: obradi ga sad, da ne treba drugi Enter
 // (direktan poziv, ne requestSubmit — Safari prije verzije 16 ga nema, pa bi modul pao)
 else if (window.pinRano && document.getElementById('pinUnos').value) provjeriPin();
@@ -929,6 +989,60 @@ async function start() {
       await new Promise((r) => setTimeout(r, 5000));
     }
     trazimSet = false;
+  }
+  // ---------- uvoz kviza u bazu ----------
+  if (SOLO) $('uvozKartica').remove();
+  if (prijava) {
+    $('btnOdjava').classList.remove('skriveno');
+    $('btnOdjava').onclick = async () => { if (await potvrdi('Odjaviti se? Za ponovni ulazak trebaju email i lozinka.')) { await prijava.odjavi(); location.reload(); } };
+  }
+  const igraSe = (broj) => !!(igraId && stanje && stanje.faza !== 'kraj' && String(stanje.set) === String(broj));
+  // Prije upisa: baza mora ODBITI čitanje pitanja bez prijave. Ako ga dozvoli, nova pravila nisu objavljena i odgovori bi bili javni.
+  async function pitanjaZasticena() {
+    if (DEMO) return true;
+    const r = await fetch(`${CONFIG.firebase.databaseURL}/${P.pitanja()}.json?shallow=true`, { cache: 'no-store' });
+    if (r.status === 401 || r.status === 403) return true;
+    if (r.ok) return false;
+    throw new Error('veza');
+  }
+  function crtajUvezene() {
+    if (SOLO) return;
+    const l = SVI_SETOVI.filter((x) => x.uvezen);
+    $('uvezeni').innerHTML = l.length ? '<b>Uvezeni kvizovi</b>' : '';
+    for (const x of l) {
+      const d = document.createElement('div'); d.className = 'red-dugmad'; d.style.marginTop = '8px';
+      d.innerHTML = `<span style="flex:1;align-self:center">${esc(x.naziv)}</span>`;
+      d.append(dugme('Ukloni', async () => {
+        if (igraSe(x.id)) return obavijest('Ovaj kviz se upravo igra i ne može se ukloniti.');
+        if (!(await potvrdi(`Ukloniti „${x.naziv}“ iz baze? Pitanja se mogu vratiti samo ponovnim uvozom fajla.`))) return;
+        try { await db.obrisi(`${P.pitanja()}/${x.id}`); location.reload(); } catch (e) { obavijest('Uklanjanje nije uspjelo. Provjeri internet.'); }
+      }, 'sporedno'));
+      $('uvezeni').append(d);
+    }
+  }
+  if (!SOLO) {
+    crtajUvezene();
+    const kaze = (html, boja) => { $('uvozPoruka').innerHTML = `<span class="${boja}">${html}</span>`; };
+    $('uvozFajl').onchange = async (e) => { const f = e.target.files[0]; if (f) { $('uvozTekst').value = await f.text(); kaze(`Učitan fajl ${esc(f.name)}. Dodirni „Provjeri i uvezi“.`, 'zlatno'); } };
+    $('btnUvezi').onclick = async () => {
+      let k; try { k = procitajUvoz($('uvozTekst').value); } catch (e) { return kaze(esc(e.message), 'crveno'); }
+      let pr; try { pr = provjeriSet(k.runde); } catch (e) { pr = { greske: ['Kviz nije u ispravnom obliku.'], upozorenja: [] }; }
+      if (pr.greske.length) return kaze(`<b>${esc(k.naziv)} nije uvezen:</b><br>${pr.greske.slice(0, 12).map(esc).join('<br>')}`, 'crveno');
+      if (igraSe(k.broj)) return kaze('Ovaj kviz se upravo igra. Uvezi novu verziju kad završi.', 'crveno');
+      const stari = SVI_SETOVI.find((x) => x.id === String(k.broj));
+      if (stari && !stari.uvezen) return kaze(`Kviz ${k.broj} već postoji kao fajl na sajtu.`, 'crveno');
+      const pitanja = k.runde.reduce((z, R) => z + R.pitanja.length, 0);
+      if (!(await potvrdi(`${stari ? 'Zamijeniti postojeći' : 'Uvesti'} „${k.naziv}“? ${k.runde.length} rundi, ${pitanja} pitanja i igara.`))) return;
+      $('btnUvezi').disabled = true;
+      try {
+        if (!(await pitanjaZasticena())) { kaze('<b>Uvoz je zaustavljen.</b> Nova pravila baze još nisu objavljena, pa bi pitanja svako mogao vidjeti. Objavi pravila u Firebase konzoli, pa pokušaj ponovo.', 'crveno'); return; }
+        await db.postavi(`${P.pitanja()}/${k.broj}`, { naziv: k.naziv, tekst: JSON.stringify(k.runde), vrijeme: db.sad() });
+        $('uvozTekst').value = '';
+        await obavijest(`„${k.naziv}“ je uvezen.${pr.upozorenja.length ? ` Napomena: ${pr.upozorenja.length}, vidi kod izbora kviza.` : ''}`);
+        location.reload();
+      } catch (e) { kaze('Uvoz nije uspio. Provjeri internet i da li si prijavljen, pa pokušaj ponovo.', 'crveno'); }
+      finally { $('btnUvezi').disabled = false; }
+    };
   }
   $('btnZavrsi').onclick = async () => {
     if (!igraId) return obavijest('Nema aktivne igre.');

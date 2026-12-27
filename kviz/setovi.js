@@ -1,11 +1,10 @@
 // =====================================================================
 // Kelt Pub kviz — setovi pitanja
-// NOVI KVIZ: kopiraj sablon-kviza.js u novi fajl pitanja-6.js (pa pitanja-7.js …),
-// popuni pitanja i sačuvaj. Panel ga sam pronađe i ponudi kao „Kviz 6“ —
-// ovaj fajl se ne mijenja. Panel svaki kviz sam i provjeri (vidi provjeriSet).
-// Brojevi moraju ići redom (6, 7, 8 …): traži se dok ne nedostanu dva zaredom.
+// Kvizovi 1–5 su fajlovi pitanja.js … pitanja-5.js (odigrani, smiju biti javni).
+// NOVI KVIZOVI (6, 7 …) SE NE STAVLJAJU U REPO: uvoze se u panelu („Uvezi kviz“) i stoje u bazi
+// (kvizPitanja/{kvizId}/{broj}), gdje ih čita samo prijavljeni voditelj. Panel svaki kviz sam provjeri (provjeriSet).
 // =====================================================================
-import { DEMO } from './kviz-zajednicko.js';
+import { DEMO, SOLO, baza, P } from './kviz-zajednicko.js';
 const fajl = (n) => (n === 1 ? './pitanja.js' : `./pitanja-${n}.js`);
 
 const cekaj = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,6 +28,38 @@ async function uvezi(f) {
   throw g;
 }
 const citljiv = async (f) => { try { return (await fetch(new URL(f, import.meta.url), { cache: 'no-store' })).ok; } catch (e) { return false; } };
+
+// ---------- uvezeni kvizovi (baza) ----------
+// U bazi je jedan tekst (JSON), pa se nizovi vraćaju tačno kakvi su uvezeni.
+const raspakuj = (id, v) => {
+  try { return { id, naziv: v.naziv || `Kviz ${id}`, fajl: `uvezeni kviz ${id}`, uvezen: true, RUNDE: JSON.parse(v.tekst) }; }
+  catch (e) { return { id, naziv: `Kviz ${id}`, fajl: `uvezeni kviz ${id}`, uvezen: true, greska: 'podaci u bazi su oštećeni — uvezi ga ponovo' }; }
+};
+async function izBaze() {
+  const db = await baza();
+  for (let i = 0; i < 4; i++) {
+    if (i) await cekaj(i * 700);
+    try {
+      const v = await Promise.race([db.procitaj(P.pitanja()), cekaj(10000).then(() => { throw new Error('istek'); })]);
+      return Object.keys(v || {}).sort((a, b) => a - b).filter((k) => v[k]).map((k) => raspakuj(k, v[k]));
+    } catch (e) {
+      if (/permission/i.test(`${e && e.code} ${e && e.message}`)) return [{ id: 'baza', naziv: 'Uvezeni kvizovi', fajl: 'baza', greska: 'baza ne dozvoljava čitanje pitanja (provjeri pravila u Firebase konzoli)' }];
+    }
+  }
+  // prekid interneta: panel ne smije raditi bez kviza koji se možda baš igra
+  return [{ id: 'baza', naziv: 'Uvezeni kvizovi', fajl: './kviz-zajednicko.js', greska: 'nije se učitalo (internet)', mreza: true }];
+}
+
+// Tekst fajla kviz-N.json → { broj, naziv, runde } ili Error s porukom za voditelja
+export function procitajUvoz(tekst) {
+  const t = String(tekst || '').trim().replace(/^\uFEFF/, '');
+  if (!t) throw new Error('Nema teksta. Izaberi fajl ili zalijepi cijeli tekst kviza.');
+  let v; try { v = JSON.parse(t); } catch (e) { throw new Error('Tekst nije cijeli ili je promijenjen pri kopiranju. Najsigurnije je izabrati fajl.'); }
+  const broj = Number(v && v.kviz);
+  if (!Number.isInteger(broj) || broj < 6 || broj > 999) throw new Error('Broj kviza mora biti 6 ili veći (1–5 su već na sajtu).');
+  if (!Array.isArray(v.runde) || !v.runde.length) throw new Error('U tekstu nema rundi.');
+  return { broj, naziv: typeof v.naziv === 'string' && v.naziv.trim() ? v.naziv.trim().slice(0, 60) : `Kviz ${broj}`, runde: v.runde };
+}
 
 // Pronađi sve kvizove: { id, naziv, fajl, RUNDE } ili { …, greska } ako fajl ima grešku u pisanju.
 export async function nadjiSetove() {
@@ -60,6 +91,7 @@ export async function nadjiSetove() {
       else setovi.push({ id: String(n), naziv: `Kviz ${n}`, fajl: f, greska: String(e && e.message || e), mreza: !uPisanju && !(await citljiv(f)) });
     }
   }
+  if (!SOLO && !setovi.some((x) => x.mreza)) setovi.push(...(await izBaze()).filter((x) => !setovi.some((y) => y.id === x.id)));
   // samo u demo režimu: kratki probni kviz s rundom „Plus ili minus“ (na pravoj igri se ne nudi)
   if (DEMO) {
     try { const m = await import('./pitanja-demo.js'); setovi.push({ id: 'demo', naziv: m.NAZIV, fajl: './pitanja-demo.js', RUNDE: m.RUNDE }); } catch (e) { /* nema demo fajla */ }
@@ -70,5 +102,6 @@ export async function nadjiSetove() {
 // Jedan kviz po broju, svježe skinut (panel ga traži kad aktivna igra koristi kviz koji se pri učitavanju nije skinuo)
 export async function ucitajSet(id) {
   const n = parseInt(id); if (!(n >= 1)) return null;
+  if (n > 5 && !SOLO) { const x = (await izBaze()).find((s) => s.id === String(n)); if (x) return x.RUNDE ? x : null; }
   try { const m = await import(`${fajl(n)}?p=${Date.now()}`); return m.RUNDE ? { id: String(n), RUNDE: m.RUNDE } : null; } catch (e) { return null; }
 }

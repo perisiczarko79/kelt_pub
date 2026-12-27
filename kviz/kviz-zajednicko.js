@@ -2,13 +2,14 @@
 // Kelt Pub kviz — zajednički kod (Firebase Realtime Database + demo režim)
 // =====================================================================
 // Firebase podaci su već upisani (projekat kelt-pub-menu-2df61, kao KlikHub).
-// PROMIJENI PIN voditelja ispod.
 // Za probu bez Firebasea dodaj ?demo na kraj adrese (npr. voditelj.html?demo).
 // =====================================================================
 
 export const CONFIG = {
   kvizId: 'kelt',            // naziv kviza u bazi (kvizAktivna/kelt)
-  pinVoditelja: '1234',      // PROMIJENI
+  pinVoditelja: '1234',      // samo za ?demo i solo; na pravom kvizu se ulazi emailom i lozinkom (Firebase)
+  // Firebase nalog koji smije voditi kviz i čitati pitanja iz baze. UID nije tajna; isti stoji i u pravila-baze.json
+  voditeljUid: 'J2tgvEp222S7m0P4eIT80abxvKA3',
   trajanjePitanja: 30,       // sekundi po pitanju (voditelj može mijenjati)
   cuvajDana: 30,             // igre starije od ovoga se brišu (sažetak ostaje u arhivi)
   firebase: {
@@ -34,6 +35,7 @@ const spremiste = () => (SOLO ? sessionStorage : localStorage);
 // ---------- putanje u bazi ----------
 export const P = {
   aktivna: () => `kvizAktivna/${CONFIG.kvizId}`,
+  pitanja: () => `kvizPitanja/${CONFIG.kvizId}`, // uvezeni kvizovi: samo prijavljeni voditelj
   igra: (g) => `kvizIgre/${g}`,
   stanje: (g) => `kvizIgre/${g}/stanje`,
   ekipe: (g) => `kvizIgre/${g}/ekipe`,
@@ -126,14 +128,39 @@ function lokalnaBaza() {
 }
 
 // ---------- Firebase baza ----------
+const FBV = '10.12.2';
+const fbModul = (ime) => import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${ime}.js`);
+let _app = null;
+// svoje ime aplikacije: prijava za kviz je odvojena od prijave na digitalni meni na istom telefonu
+const fbApp = ({ initializeApp }) => _app || (_app = initializeApp(CONFIG.firebase, 'kelt-kviz'));
+
+// Prijava voditelja (samo panel). Poziva se prije baza(), pa baza od početka radi kao prijavljen korisnik.
+export async function prijavaVoditelja() {
+  let a, auth;
+  try {
+    const [m, x] = await Promise.all([fbModul('app'), fbModul('auth'), fbModul('database')]);
+    a = x; auth = a.getAuth(fbApp(m));
+  } catch (e) {
+    if (window.kvizCuvar) { window.kvizCuvar.mreza(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`); return new Promise(() => {}); }
+    throw e;
+  }
+  await auth.authStateReady();
+  const moj = () => !!auth.currentUser && auth.currentUser.uid === CONFIG.voditeljUid;
+  return {
+    prijavljen: moj,
+    async prijavi(email, lozinka) {
+      await a.signInWithEmailAndPassword(auth, email, lozinka);
+      if (!moj()) { await a.signOut(auth); throw Object.assign(new Error('nalog'), { code: 'kviz/pogresan-nalog' }); }
+    },
+    zaboravljena: (email) => a.sendPasswordResetEmail(auth, email),
+    odjavi: () => a.signOut(auth)
+  };
+}
+
 async function firebaseBaza() {
-  const V = '10.12.2';
   // oba modula odjednom (ne jedan pa drugi) — brže na slabom internetu
-  const [{ initializeApp }, f] = await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`)
-  ]);
-  const app = initializeApp(CONFIG.firebase, 'kelt-kviz');
+  const [m, f] = await Promise.all([fbModul('app'), fbModul('database')]);
+  const app = fbApp(m);
   const d = f.getDatabase(app);
   let pomak = 0;
   f.onValue(f.ref(d, '.info/serverTimeOffset'), (s) => { pomak = s.val() || 0; });

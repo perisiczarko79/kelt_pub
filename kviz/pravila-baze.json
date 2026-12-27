@@ -1,4 +1,8 @@
 {
+  "kvizPitanja": {
+    ".read": "auth != null && auth.uid === 'J2tgvEp222S7m0P4eIT80abxvKA3'",
+    ".write": "auth != null && auth.uid === 'J2tgvEp222S7m0P4eIT80abxvKA3'"
+  },
   "kvizAktivna": {
     "$kviz": {
       ".read": true,

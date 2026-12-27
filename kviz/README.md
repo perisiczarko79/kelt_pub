@@ -7,7 +7,7 @@ Digitalni pub kviz za Kelt Pub u Foči. Ekipe igraju na svojim telefonima, vodit
 | Ko | Adresa |
 |---|---|
 | TV u pubu | https://kelt-pub.vercel.app/kviz/ekran.html |
-| Voditelj | https://kelt-pub.vercel.app/kviz/voditelj.html (PIN u `kviz-zajednicko.js`) |
+| Voditelj | https://kelt-pub.vercel.app/kviz/voditelj.html (email i lozinka; PIN samo u demu) |
 | Ekipe | https://kelt-pub.vercel.app/kviz/igra.html — do nje se dolazi QR kodom s TV-a |
 | Demo bez baze | https://kelt-pub.vercel.app/kviz/demo.html — TV, voditelj i tri ekipe na jednoj stranici |
 
@@ -91,8 +91,8 @@ Kratko vrijeme za odgovor, jedan odgovor po pitanju (pravila baze), i oznaka ⚠
 
 ## Poznata ograničenja i ideje
 
-- Repo je javan: `pitanja.js` (odgovori) i PIN se vide na GitHubu → prebaciti repo na Private ili pitanja preseliti u bazu (editor pitanja u panelu).
-- PIN je zaštita na klijentu, ne prava prijava (isti dug kao ostatak KlikHuba).
+- Repo je javan: kvizovi 1–5 su čitljivi svima. Kviz 6 i dalje NIKAD ne stavljati u repo — uvoze se u panelu.
+- Čitanje i upis pitanja (`kvizPitanja`) smije samo voditelj (`voditeljUid`). Tok igre (`stanje`, `ocjene` …) je u pravilima i dalje otvoren za upis; sad kad postoji prijava, može se zaključati.
 - Pravila baze imaju `kelt` upisano za aktivnu igru — ako se mijenja `kvizId`, promijeniti i tamo.
 - Demo igre izvan kviza (zasebni artifakti): **Rafting na Tari** (trka splavova, telefon kao veslo) i **Natoči Jelena** (točenje piva, nagrada: tura na račun kuće). Još nisu spojene s kvizom.
 
@@ -137,7 +137,9 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Redoslijed rundi u svim kvizovima: dvije oblasti → **Igre 1** (Moj broj, Spojnice, Sef, Asocijacija) → oblast → Natoči pivo → dvije oblasti → **Igre 2** → Runda veza → Finale (10 rundi).
 
 ## Novi kviz (prazna ljuštura)
-- Logika je odvojena od pitanja. Novi kviz = kopija `sablon-kviza.js` sačuvana kao `pitanja-6.js` (pa `pitanja-7.js` …), popunjena pitanjima. `setovi.js` se ne mijenja: panel sam traži `pitanja.js`, `pitanja-2.js`, … dok ne nedostanu dva zaredom.
+- **Kvizovi od broja 6 idu u bazu, ne u repo.** Fajl `kviz-N.json` = `{ "kviz": 6, "naziv": "Kviz 6", "runde": [ … ] }` (`runde` su isto što i `RUNDE` u `sablon-kviza.js`). Panel → „Uvezi kviz“ → izaberi fajl ili zalijepi tekst. Panel ga provjeri, pa upiše u `kvizPitanja/{kvizId}/{broj}` kao jedan tekst. Ponovni uvoz istog broja zamjenjuje stari.
+- Prije upisa panel provjeri da baza odbija čitanje pitanja bez prijave; ako ne odbija (pravila nisu objavljena), uvoz se zaustavi.
+- Prijava voditelja: Firebase email/lozinka, aplikacija `kelt-kviz` (odvojeno od prijave na digitalni meni). Demo i solo rade s PIN-om, bez Firebasea.
 - Dovoljno je `p` i `o`: bez spiska `prihvati` sistem priznaje sam odgovor (i dio u zagradi i bez nje, i dijelove razdvojene sa /), uz uobičajenu toleranciju (velika slova, kvačice, ćirilica, padeži, sitne greške).
 - Panel svaki kviz sam provjeri (`provjeriSet` u `kviz-zajednicko.js`): prazna pitanja i odgovori, Moj broj (6 brojeva, da li se cilj zaista može dobiti, da li prikazano rješenje daje cilj), spojnice (parovi, ponavljanja), asocijacija (4×4, rješenja), sef (4 broja 0–5), ponovljena pitanja, odgovor koji se ne bi priznao sam sebi, greška u pisanju fajla. Kviz s greškom se vidi u izboru sa „⚠“ i spiskom grešaka i ne može se pokrenuti; napomene ne blokiraju.
 - Reklama: za nove snimke ekrana privremeno kopiraj `promo/pitanja-promo.js` kao sljedeći `pitanja-N.js`, pa ga obriši.
