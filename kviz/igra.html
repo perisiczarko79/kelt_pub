@@ -138,6 +138,7 @@
   .sp .sl-p { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: min(1.02rem, 4.6vw); }
   h2, p, .kartica { overflow-wrap: anywhere; } /* dugo ime ekipe bez razmaka */
   .veza-k { margin-top: 18px; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed rgba(226,181,74,.55); background: rgba(0,0,0,.18); text-align: center; line-height: 1.45; }
+  .veza-k .minus { color: #ff9d8f; }
   .veza-k.zna { border-style: solid; background: rgba(47,156,88,.28); }
   form.veza-k { display: grid; gap: 10px; } #vezaOtvori { background: transparent; color: var(--zlatna); border: 2px solid var(--zlatna); }
 </style>
@@ -201,7 +202,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js'])">
-import { baza, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
+import { baza, KAZNA_VEZE, P, noviId, esc, ls as trajno, demoTraka, DEMO, potvrdi, obavijest, izracunaj, SLOVA, fmtSek, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, budanEkran, pravilaHtml, normalizuj } from './kviz-zajednicko.js';
 budanEkran();
 // U demo režimu svaki tab je posebna ekipa (sessionStorage); inače telefon pamti ekipu i poslije osvježavanja.
 // U demo.html svaka ekipa dobija ?tim=1, ?tim=2… da se ne miješaju.
@@ -360,15 +361,15 @@ let vezaOtvorena = null;
 function vezaKutija(s, mozeSlati) {
   if (!s.veza) return '';
   const p = (tabla.pok || {}).veza, pr = (tabla.presude || {}).veza;
-  if (tabla.zna) return `<div class="veza-k zna">🔗 <b>Znate vezu!</b> +${fmt(tabla.zna.bod)} bodova${vezaKraj(s) ? '<br>Vi ste svoje završili, ostali još traže.' : '<br><small>Ne odajte je — i dalje odgovarajte na pitanja.</small>'}</div>`;
+  if (tabla.zna) return `<div class="veza-k zna">🔗 <b>Znate vezu!</b> +${fmt(tabla.zna.bod)} ${rijecBod(tabla.zna.bod)}${vezaKraj(s) ? '<br>Vi ste svoje završili, ostali još traže.' : '<br><small>Ne odajte je — i dalje odgovarajte na pitanja.</small>'}</div>`;
   if (vezaKraj(s) || !s.veza.bod) return '';
   if (p && pr == null) return `<div class="veza-k">🔗 Provjeravam: <b>${esc(p.tekst)}</b>…</div>`;
-  if (p) return `<div class="veza-k">🔗 <b>${esc(p.tekst)}</b> nije veza. <small>Novi pokušaj imate na sljedećem pitanju.</small></div>`;
+  if (p) return `<div class="veza-k">🔗 <b>${esc(p.tekst)}</b> nije veza: <b class="minus">−${KAZNA_VEZE} boda</b>. <small>Novi pokušaj imate na sljedećem pitanju.</small></div>`;
   if (!mozeSlati) return '';
-  if (vezaOtvorena !== s.kljuc) return `<div class="veza-k"><button type="button" class="puno" id="vezaOtvori">🔗 Znamo vezu! <small>(${s.veza.bod} bodova)</small></button></div>`;
+  if (vezaOtvorena !== s.kljuc) return `<div class="veza-k"><button type="button" class="puno" id="vezaOtvori">🔗 Znamo vezu! <small>(${s.veza.bod} ${rijecBod(s.veza.bod)})</small></button></div>`;
   return `<form class="veza-k" id="vezaForma" autocomplete="off"><b>🔗 Šta povezuje sve odgovore?</b>
     <input type="text" id="vezaUnos" maxlength="60" placeholder="Upišite vezu" enterkeyhint="send">
-    <button class="puno" type="submit">Pošalji vezu (${s.veza.bod} bodova)</button><small>Jedan pokušaj po pitanju. Ovdje ne ide odgovor na pitanje.</small></form>`;
+    <button class="puno" type="submit">Pošalji vezu (${s.veza.bod} ${rijecBod(s.veza.bod)})</button><small><b class="minus">Pogrešna veza: −${KAZNA_VEZE} boda.</b> Jedan pokušaj po pitanju. Ovdje ne ide odgovor na pitanje.</small></form>`;
 }
 function poveziVezu(s) {
   const o = document.getElementById('vezaOtvori'), f = document.getElementById('vezaForma');
