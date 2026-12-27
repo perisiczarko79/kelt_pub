@@ -47,6 +47,7 @@ export const P = {
   poredak: (g) => `kvizIgre/${g}/poredak`,
   indeks: () => `kvizIndeks/${CONFIG.kvizId}`,       // spisak igara s vremenom početka (za čišćenje)
   arhiva: () => `kvizArhiva/${CONFIG.kvizId}`,       // trajni sažeci večeri
+  memorija: () => `kvizMemorija/${CONFIG.kvizId}`,   // pitanja koja niko nije znao i uspješnost po igri: samo prijavljeni voditelj
   // asocijacija (svaka ekipa svoja tabla)
   zahtjevi: (g) => `kvizIgre/${g}/zahtjevi`,   // ekipa traži polje
   polja: (g) => `kvizIgre/${g}/polja`,         // voditelj šalje sadržaj polja samo toj ekipi
@@ -705,6 +706,36 @@ export function mojBrojMoguc(cilj, brojevi) {
     return false;
   };
   return trazi(brojevi);
+}
+
+// ---------- Memorija: pitanja koja niko nije znao ----------
+export const MEMORIJA_EKIPA = 3;   // manje ekipa = probna igra, ne sakuplja se
+export const MEMORIJA_PITANJA = 5; // toliko pitanja ima runda „Memorija“
+export const MEMORIJA_BEZ = ['1', '2', '3']; // Memorija kreće od Kviza 5; iz ovih (starih i probnih) se ništa ne sakuplja
+export const jeMemorija = (R) => !!R && /memorija/i.test(R.naziv || '');
+// stalna oznaka pitanja (isto pitanje iz dva kviza ili dvije igre = isti zapis)
+export function kljucPitanja(p) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (const c of normalizuj(p)) { const n = c.charCodeAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 'm' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+// Pregled odigrane igre: samo obična pitanja koja su stvarno pokrenuta (bez igara, Runde veza, „Plus ili minus“ i same Memorije).
+// tacnih = ekipe s bar pola boda; skrivene ekipe se ne broje.
+export function pregledIgre(RUNDE, { ekipe, skrivene, ocjene, odgovori, pocetci }) {
+  const ids = Object.keys(ekipe || {}).filter((id) => !(skrivene || {})[id]);
+  const pitanja = [];
+  RUNDE.forEach((R, r) => {
+    if (jeVeza(R) || jeMemorija(R)) return;
+    R.pitanja.forEach((Q, q) => {
+      const k = `${r}-${q}`;
+      if (Q.tip || Q.ponudjeni || !(pocetci || {})[k]) return;
+      const oc = (ocjene || {})[k] || {}, od = (odgovori || {})[k] || {};
+      pitanja.push({ k, runda: R.naziv, Q, tacnih: ids.filter((id) => oc[id] > 0).length, odgovorilo: ids.filter((id) => od[id]).length });
+    });
+  });
+  return { ekipa: ids.length, pitanja };
 }
 
 export function provjeriSet(RUNDE) {
