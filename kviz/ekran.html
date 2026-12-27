@@ -204,7 +204,7 @@ db.slusaj(P.aktivna(), (g) => {
   odjave.forEach((f) => f()); odjave = [];
   igraId = g; stanje = null; ekipe = {}; poredak = []; skrivene = {};
   if (!igraId) return crtaj();
-  odjave.push(db.slusaj(P.stanje(g), (v) => { stanje = v; pratiOdgovore(); crtaj(); }));
+  odjave.push(db.slusaj(P.stanje(g), (v) => { stanje = v; pratiOdgovore(); pratiVezu(); crtaj(); }));
   odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.skrivene(g), (v) => { skrivene = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.poredak(g), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); crtaj(); }));
@@ -215,6 +215,29 @@ db.slusaj(P.aktivna(), (g) => {
     iskoci(`👀 Ekipa <b>${esc(e.ime)}</b> je izašla iz aplikacije!<br><span style="font-weight:600;font-size:.7em">Telefon na sto — voditelj sve vidi 😉</span>`, { trajanje: 8000, velicina: '1.9em' });
   })));
 });
+
+// Runda veza: ko je vezu već pogodio (bez same veze, da se ne oda ostalima)
+let vezaK = null, vezaZna = null, odjavaVeze = null;
+function pratiVezu() {
+  const k = stanje && stanje.veza ? stanje.veza.kljuc : null, puni = k && `${igraId}/${k}`;
+  if (puni === vezaK) return;
+  if (odjavaVeze) odjavaVeze(); odjavaVeze = null; vezaK = puni; vezaZna = null;
+  if (!k) return;
+  odjavaVeze = db.slusaj(`${P.rijeseno(igraId)}/${k}`, (v) => {
+    if (vezaK !== puni) return;
+    const prije = vezaZna; vezaZna = Object.entries(v || {}).filter(([, x]) => x && x.veza).sort((a, b) => a[1].veza.vrijeme - b[1].veza.vrijeme).map(([id]) => id);
+    if (prije) for (const id of vezaZna) if (!prije.includes(id) && ekipe[id] && !skrivene[id]) iskoci(`🔗 Ekipa <b>${esc(ekipe[id].ime)}</b> zna vezu!`, { trajanje: 6000, velicina: '2em', boja: '#1f7a45' });
+    upisiVezu(); upisiBrojac();
+  });
+}
+// upisuje se na mjestu, kao i brojač, da se slika ne crta ispočetka usred pitanja
+function upisiVezu() {
+  const el = document.getElementById('vezaTv'); if (!el || !stanje || !stanje.veza) return;
+  const l = (vezaZna || []).filter((id) => ekipe[id] && !skrivene[id]);
+  el.innerHTML = (l.length ? `🔗 Vezu znaju: ${l.map((id) => `<b class="zlatno">${esc(ekipe[id].ime)}</b>`).join(' · ')}` : stanje.veza.bod ? '🔗 Vezu još niko ne zna' : '')
+    + (stanje.veza.bod && stanje.faza === 'pitanje' ? ` <span class="sivo">— ko je sad pogodi, dobija ${stanje.veza.bod}</span>` : '');
+  uklopi(false);
+}
 
 let pracen = null, asocZ = {}, asocR = {}, asocP = {};
 function pratiOdgovore() {
@@ -296,11 +319,11 @@ function crtaj() {
           <div class="podnaslov" style="color:var(--krem)">Pivo do zlatne linije, pjena do ruba — najbolje pivo dobija <b class="zlatno">turu na račun kuće</b>!</div>
           ${pivoTV()}${traka}${brojacHTML('Natočilo', 'Sve ekipe su natočile!')}`;
       else if (s.tip === 'asocijacija') tijelo = `<div class="igra-naslov">Asocijacija — trka</div>${trkaTV()}${traka}
-          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}${brojacHTML('Odgovorilo', 'Sve ekipe su odgovorile!')}`;
+          <div class="brojac">${esc(s.pravila || '')}</div>`; else tijelo = `<div class="pitanje${s.tekst.length > 80 ? ' dugo' : ''}">${esc(s.tekst)}</div>${traka}${brojacHTML('Odgovorilo', 'Sve ekipe su odgovorile!')}${s.veza ? '<div class="podnaslov" id="vezaTv"></div>' : ''}`;
       // sat se upiše prije uklapanja: prazan sat je niži, pa bi ekran izgledao kao da stane.
       // Traka namjerno kreće od pune: taj skok voditelju javlja da je neka ekipa odigrala.
       postavi(meta + tijelo, () => { sat(); document.getElementById('traka').firstElementChild.style.width = ''; });
-      upisiBrojac();
+      upisiBrojac(); upisiVezu();
       sat(); tajmer = setInterval(sat, 250);
       return;
     }
@@ -359,7 +382,10 @@ function upisiBrojac() {
   if (!el) return;
   // isto kao na panelu: broje se samo ekipe koje su u igri i nisu sakrivene
   // (pivo se upiše u bazu već kad ekipa POČNE točiti, pa se broji tek kad ima ocjenu)
-  const n = Object.entries(odgovoriTek).filter(([id, o]) => ekipe[id] && !skrivene[id] && (stanje.tip !== 'pivo' || (o && typeof o.ocjena === 'number'))).length, uk = brojEkipa(), svi = uk > 0 && n >= uk;
+  const odgovorili = new Set(Object.entries(odgovoriTek).filter(([id, o]) => ekipe[id] && !skrivene[id] && (stanje.tip !== 'pivo' || (o && typeof o.ocjena === 'number'))).map(([id]) => id));
+  // zadnje pitanje Runde veza: ko je vezu pogodio ranije, ne odgovara ponovo
+  if (stanje.veza && stanje.kljuc === stanje.veza.kljuc) for (const id of vezaZna || []) if (ekipe[id] && !skrivene[id]) odgovorili.add(id);
+  const n = odgovorili.size, uk = brojEkipa(), svi = uk > 0 && n >= uk;
   if (brKljuc !== stanje.kljuc) { brKljuc = stanje.kljuc; brN = 0; sviOd = 0; }
   el.querySelector('.br b').textContent = `${n} / ${uk}`;
   const traka = document.getElementById('traka'), puni = traka.firstElementChild;
