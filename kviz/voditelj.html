@@ -525,6 +525,12 @@ async function start() {
     [`ocjene/${vez.r}-${vez.zadnje}/${eid}`]: bodVeze(q),
     [`ocjene/${vez.r}-${q}k/${eid}`]: null // ručno priznata veza: skini kaznu
   });
+  // voditelju iskoči svaki pokušaj; pogrešan stoji duže, da stigne priznati ako su mislili tačno
+  function javiVezu(eid, p, bod) {
+    const e = ekipe[eid]; if (!e || skrivene[eid]) return;
+    iskoci(bod ? `🔗 <b>${esc(e.ime)}</b> zna vezu! +${bod}` : `🔗 <b>${esc(e.ime)}</b> misli da je veza „${esc(p.tekst)}“ ✗ −${KAZNA_VEZE}<br><span style="font-weight:600;font-size:.85em">Ako je ipak tačno, dodirni „Priznaj“ ispod pitanja</span>`,
+      bod ? { trajanje: 6000, boja: '#1f7a45' } : { trajanje: 9000, boja: '#8a5a12' });
+  }
   function sudiVezu() {
     // tek kad sve stigne iz baze: osvježen panel ne smije ponovo suditi ono što je već presuđeno (ili ručno priznato)
     if (!vez.kljuc || !ucitano.has('ocjene') || vez.stiglo.size < 1 + 2 * (vez.zadnje - 1)) return;
@@ -533,10 +539,10 @@ async function start() {
       const p = x && x.veza;
       if (!p || (vez.pres[q][eid] || {}).veza != null || vezaObradi.has(`${q}/${eid}`)) continue;
       vezaObradi.add(`${q}/${eid}`);
-      if (!znaVezu(eid) && !sad[eid] && ocijeni(p.tekst, Q) === 1) { sad[eid] = true; Object.assign(upd, upisVeze(eid, q, p)); }
+      if (!znaVezu(eid) && !sad[eid] && ocijeni(p.tekst, Q) === 1) { sad[eid] = true; Object.assign(upd, upisVeze(eid, q, p)); javiVezu(eid, p, bodVeze(q)); }
       else {
         upd[`presude/${vez.r}-${q}/${eid}/veza`] = false;
-        if (!znaVezu(eid) && !sad[eid]) upd[`ocjene/${vez.r}-${q}k/${eid}`] = -KAZNA_VEZE; // poseban ključ, da ne dira ocjenu samog pitanja
+        if (!znaVezu(eid) && !sad[eid]) { upd[`ocjene/${vez.r}-${q}k/${eid}`] = -KAZNA_VEZE; javiVezu(eid, p, 0); } // poseban ključ, da ne dira ocjenu samog pitanja
       }
     }
     if (Object.keys(upd).length) db.azuriraj(P.igra(igraId), upd).catch((e) => console.error(e));
