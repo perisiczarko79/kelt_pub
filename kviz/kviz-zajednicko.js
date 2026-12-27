@@ -454,10 +454,13 @@ export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedn
 // ---------- Asocijacije ----------
 export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
-// Bodovanje (u koracima od 0,5):
-//   kolona:  2 boda ako su otvorena najviše 2 polja te kolone, inače 1;  prva ekipa +2, druga +1, treća +0,5
-//   konačno: 4 boda ako je otvoreno najviše 6 polja, 3 do 10 polja, inače 2;  prva ekipa +3, druga +2, treća +1;  svaka neriješena kolona +2
-export const PRAVILA_ASOC = 'Kolona 2 boda (1 ako su otvorena 3–4 polja), prvi +2, drugi +1, treći +0,5 · Konačno 4 boda do 6 otvorenih polja, 3 do 10, inače 2 · prvi +3, drugi +2, treći +1 · konačno donosi i svaku neriješenu kolonu po 2 boda';
+// Bodovanje kao u TV Slagalici (decembar 2026), samo s manjim brojevima:
+//   kolona:  1 bod + 0,5 za svako njeno neotvoreno polje (u trenutku kad je riješena)
+//   konačno: 3 boda + bodovi svih neriješenih kolona po istom pravilu
+//   bonus za brzinu samo za konačno: prva ekipa +3, druga +2, treća +1
+export const bodKolone = (otvoreno) => 1 + 0.5 * Math.max(0, 4 - (otvoreno || 0));
+export const BOD_KONACNO = 3;
+export const PRAVILA_ASOC = 'Kolona 1 bod + 0,5 za svako neotvoreno polje · Konačno 3 boda + bodovi neriješenih kolona · brzina se računa samo za konačno: prvi +3, drugi +2, treći +1';
 
 function redoslijed(rijeseno, dio) {
   return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
@@ -469,20 +472,18 @@ export function bodoviAsocijacije(rijeseno, eid) {
   const opis = [];
   for (let k = 0; k < 4; k++) {
     const x = r[`k${k}`]; if (!x) continue;
-    const m = redoslijed(rijeseno, `k${k}`).indexOf(eid) + 1;
-    osnovno += x.otvKol <= 2 ? 2 : 1;
-    bonus += SOLO ? 0 : [0, 2, 1, 0.5][m] || 0;
-    opis.push(`${SLOVA[k]} ✓${m <= 3 ? ` ${m}.` : ''}`);
+    osnovno += bodKolone(x.otvKol);
+    opis.push(`${SLOVA[k]} ✓`);
   }
   if (r.konacno) {
     mjesto = redoslijed(rijeseno, 'konacno').indexOf(eid) + 1;
     const x = r.konacno;
-    osnovno += x.otvUk <= 6 ? 4 : x.otvUk <= 10 ? 3 : 2;
+    osnovno += BOD_KONACNO;
     bonus += bonusBrzine(mjesto);
-    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, po 2 boda
-    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]).length;
-    osnovno += nerijesene * 2;
-    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene ? ` + ${nerijesene} kolone` : ''}`);
+    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, svaku po njenim neotvorenim poljima
+    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]);
+    osnovno += nerijesene.reduce((z, k) => z + bodKolone(x.otvPoKol ? x.otvPoKol[k] : Math.ceil((x.otvUk || 0) / 4)), 0);
+    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene.length ? ` + ${nerijesene.length} kolone` : ''}`);
   }
   // bonus za brzinu se čuva odvojeno jer ga džoker ne duplira
   return { bodovi: osnovno + bonus, osnovno, bonus, opis: opis.join(' · ') || '—', mjesto };

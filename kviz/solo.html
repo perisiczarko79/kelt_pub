@@ -113,7 +113,7 @@
 // Solo kviz: pravi telefon (igra.html) i pravi panel (voditelj.html) rade u okvirima, a ova stranica pritiska dugmad
 // umjesto voditelja. Zato su pitanja, igre i ocjenjivanje isti kao na kvizu. Ništa ne ide u bazu: sve je u ovom tabu.
 import { UKLOPI as UKLOPI_IGRE } from './uklapanje.js';
-import { baza, P, CONFIG, noviId, esc, obavijest, potvrdi, izracunaj, SEF_POKUSAJA, PAUZA_ASOC, dzokerVazi, osnovniBodovi, bodPoParu } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, obavijest, potvrdi, izracunaj, SEF_POKUSAJA, PAUZA_ASOC, dzokerVazi, bodKolone, BOD_KONACNO, osnovniBodovi, bodPoParu } from './kviz-zajednicko.js';
 
 // KVIZOVI U SOLO IGRI: samo oni koji su već odigrani u pubu! Novi se dodaje tek poslije kviz večeri i kad Žarko kaže da može.
 const JAVNI = [1, 2, 3];
@@ -137,7 +137,7 @@ const PRAVILA = `<h3>Pitanja</h3><ul>
     <li><b>Moj broj:</b> tačan broj 4 boda, do ${BLIZU} razlike 2 boda.</li>
     <li><b>Spojnice:</b> 1 bod po tačnom paru. Za svaki pojam imaš jedan pokušaj.</li>
     <li><b>Otključaj sef:</b> ${SEF_POKUSAJA} pokušaja. 🟢 tačan simbol na tačnom mjestu, 🟡 simbol postoji, ali na drugom mjestu. Iz 1–3 pokušaja 6 bodova, iz 4–5 četiri, iz šestog dva.</li>
-    <li><b>Asocijacija:</b> kolona 2 boda (1 ako su otvorena 3–4 njena polja). Konačno rješenje 4 boda do 6 otvorenih polja, 3 do 10, inače 2, i još po 2 boda za svaku neriješenu kolonu. Pogrešan pokušaj zaključava tablu ${PAUZA_ASOC / 1000} s.</li></ul>
+    <li><b>Asocijacija:</b> kolona 1 bod i još 0,5 za svako njeno neotvoreno polje. Konačno rješenje 3 boda i bodovi svih neriješenih kolona, po istom pravilu. Pogrešan pokušaj zaključava tablu ${PAUZA_ASOC / 1000} s.</li></ul>
   <h3>🍺 Natoči pivo</h3><ul>
     <li>Pivo do zlatne linije, pjena do ruba čaše. Točiš jednom i ne donosi bodove, ali se vidi na kraju.</li></ul>
   <h3>Na pravom kvizu u Keltu</h3><ul>
@@ -151,7 +151,7 @@ async function ucitajKviz(n) {
   const f = kviz === 1 ? './pitanja.js' : `./pitanja-${kviz}.js`;
   let m; try { m = await import(f); } catch (e) { m = await import(`${f}?p=${Date.now()}`); } // pregledač zapamti neuspjeh, pa drugi put druga adresa
   RUNDE = m.RUNDE;
-  najvise = RUNDE.map((R) => R.pitanja.reduce((z, Q) => z + (Q.tip === 'pivo' ? 0 : Q.tip === 'spojnice' ? Q.parovi.length * bodPoParu(Q) : Q.tip === 'sef' ? 6 : Q.tip === 'asocijacija' ? 12 : osnovniBodovi(Q)), 0));
+  najvise = RUNDE.map((R) => R.pitanja.reduce((z, Q) => z + (Q.tip === 'pivo' ? 0 : Q.tip === 'spojnice' ? Q.parovi.length * bodPoParu(Q) : Q.tip === 'sef' ? 6 : Q.tip === 'asocijacija' ? BOD_KONACNO + 4 * bodKolone(0) : osnovniBodovi(Q)), 0));
   NAJVISE = najvise.reduce((a, b) => a + b, 0) + Math.max(...najvise.filter((x, r) => dzokerVazi(RUNDE[r]))); // s džokerom na najboljoj rundi
 }
 // najbolji rezultat po kvizu ostaje na ovom telefonu
