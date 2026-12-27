@@ -59,12 +59,12 @@ Bodovi u tabeli su oni koje ekipe dobiju (već ×2, vidi `MNOZILAC`). U `pitanja
 |---|---|---|
 | `mojbroj` | `cilj`, `brojevi` (6), `rjesenje` | tačno 4; najbliži 2 ako niko ne pogodi |
 | `spojnice` | `naslov`, `parovi` [[lijevo, desno]…], `bodPoParu` | 1 po paru (`bodPoParu` 0,5 × 2) |
-| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 2 (1 ako 3–4 otvorena polja); konačno 4 / 3 / 2 po otvorenim poljima + 2 po neriješenoj koloni; pogrešan odgovor zaključa tablu 5 s |
+| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 1 + 0,5 po neotvorenom polju; konačno 3 + neriješene kolone po istom pravilu (kao u TV Slagalici); pogrešan odgovor zaključa tablu 5 s |
 | `sef` | `sifra` (4 indeksa simbola: 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda — kao u Skočku) | 1–3 pokušaja 6, 4–5 → 4, 6. → 2 |
 
-U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+3 / +2 / +1** (kolona asocijacije +2 / +1 / +0,5). Bonus se čuva odvojeno od ocjene (`brzina/{kljuc}`), pa ga džoker ne duplira. `trajanje` (sekunde) se može zadati po igri.
+U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+3 / +2 / +1** (u asocijaciji samo za konačno). Bonus se čuva odvojeno od ocjene (`brzina/{kljuc}`), pa ga džoker ne duplira. `trajanje` (sekunde) se može zadati po igri.
 
-Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena).
+Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena). Ne važi u rundama s igrama (svako pitanje s `tip`), ni gdje je `bezDzokera: true` (`dzokerVazi`).
 
 ## Baza (Realtime Database)
 

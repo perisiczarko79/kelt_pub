@@ -412,6 +412,8 @@ export const BONUS_PITANJA = [0, 1.5, 1, 0.5];
 export const bonusPitanja = (mjesto) => BONUS_PITANJA[mjesto] || 0;
 // runde bez bonusa za brzinu na pitanjima: finale (zadnja), Runda veza, ili runda s bezBonusa: true
 export const rundaBezBonusa = (RUNDE, r) => SOLO || r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
+// džoker ne važi u rundama s igrama (Moj broj, Spojnice, Sef, Asocijacija), ni gdje piše bezDzokera: true (pivo, finale)
+export const dzokerVazi = (R) => !!R && !R.bezDzokera && !(R.pitanja || []).some((q) => q.tip);
 // mjesto ekipe među onima koje ispunjavaju uslov, po vremenu (1 = prvi), 0 ako ne ispunjava
 export function mjestoPoBrzini(svi, eid, uslov) {
   const red = Object.entries(svi || {}).filter(([id, o]) => o && typeof o.vrijeme === 'number' && uslov(o, id)).sort((a, b) => a[1].vrijeme - b[1].vrijeme).map(([id]) => id);
@@ -452,10 +454,13 @@ export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedn
 // ---------- Asocijacije ----------
 export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
-// Bodovanje (u koracima od 0,5):
-//   kolona:  2 boda ako su otvorena najviše 2 polja te kolone, inače 1;  prva ekipa +2, druga +1, treća +0,5
-//   konačno: 4 boda ako je otvoreno najviše 6 polja, 3 do 10 polja, inače 2;  prva ekipa +3, druga +2, treća +1;  svaka neriješena kolona +2
-export const PRAVILA_ASOC = 'Kolona 2 boda (1 ako su otvorena 3–4 polja), prvi +2, drugi +1, treći +0,5 · Konačno 4 boda do 6 otvorenih polja, 3 do 10, inače 2 · prvi +3, drugi +2, treći +1 · konačno donosi i svaku neriješenu kolonu po 2 boda';
+// Bodovanje kao u TV Slagalici (decembar 2026), samo s manjim brojevima:
+//   kolona:  1 bod + 0,5 za svako njeno neotvoreno polje (u trenutku kad je riješena)
+//   konačno: 3 boda + bodovi svih neriješenih kolona po istom pravilu
+//   bonus za brzinu samo za konačno: prva ekipa +3, druga +2, treća +1
+export const bodKolone = (otvoreno) => 1 + 0.5 * Math.max(0, 4 - (otvoreno || 0));
+export const BOD_KONACNO = 3;
+export const PRAVILA_ASOC = 'Kolona 1 bod + 0,5 za svako neotvoreno polje · Konačno 3 boda + bodovi neriješenih kolona · brzina se računa samo za konačno: prvi +3, drugi +2, treći +1';
 
 function redoslijed(rijeseno, dio) {
   return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
@@ -467,20 +472,18 @@ export function bodoviAsocijacije(rijeseno, eid) {
   const opis = [];
   for (let k = 0; k < 4; k++) {
     const x = r[`k${k}`]; if (!x) continue;
-    const m = redoslijed(rijeseno, `k${k}`).indexOf(eid) + 1;
-    osnovno += x.otvKol <= 2 ? 2 : 1;
-    bonus += SOLO ? 0 : [0, 2, 1, 0.5][m] || 0;
-    opis.push(`${SLOVA[k]} ✓${m <= 3 ? ` ${m}.` : ''}`);
+    osnovno += bodKolone(x.otvKol);
+    opis.push(`${SLOVA[k]} ✓`);
   }
   if (r.konacno) {
     mjesto = redoslijed(rijeseno, 'konacno').indexOf(eid) + 1;
     const x = r.konacno;
-    osnovno += x.otvUk <= 6 ? 4 : x.otvUk <= 10 ? 3 : 2;
+    osnovno += BOD_KONACNO;
     bonus += bonusBrzine(mjesto);
-    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, po 2 boda
-    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]).length;
-    osnovno += nerijesene * 2;
-    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene ? ` + ${nerijesene} kolone` : ''}`);
+    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, svaku po njenim neotvorenim poljima
+    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]);
+    osnovno += nerijesene.reduce((z, k) => z + bodKolone(x.otvPoKol ? x.otvPoKol[k] : Math.ceil((x.otvUk || 0) / 4)), 0);
+    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene.length ? ` + ${nerijesene.length} kolone` : ''}`);
   }
   // bonus za brzinu se čuva odvojeno jer ga džoker ne duplira
   return { bodovi: osnovno + bonus, osnovno, bonus, opis: opis.join(' · ') || '—', mjesto };
@@ -566,7 +569,7 @@ export const PRAVILA_KRATKO = [
   '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',
   '✅ Tačan odgovor 2 boda · djelimično tačan 1 · u finalu 4 boda',
   '⚡ Brzina se isplati: prva tri potpuno tačna odgovora dobijaju +1,5 · +1 · +0,5 (ne u rundi veza i finalu)',
-  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde, bez bonusa za brzinu (ne važi u finalu)',
+  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde, bez bonusa za brzinu (ne važi u igrama i finalu)',
   '🎮 U igrama najbrži dobijaju bonus: prvi +3, drugi +2, treći +1',
   '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
@@ -583,7 +586,7 @@ export const PRAVILA_NAJAVA = [
     ['👋 Dobrodošlica', 'Dobro veče i dobro došli na Kelt kviz! Igramo oko dva sata, uz kratke pauze. Kad najavim prvu rundu, prijave se zatvaraju. Jesu li sve ekipe unutra?'],
     ['⏱️ Pitanja', 'Pitanje je na TV-u i na telefonu. Imate 30 sekundi, odgovor kucate i šaljete samo jednom, pa ga provjerite prije slanja. Sitne greške u kucanju se priznaju.'],
     ['✅ Bodovi', 'Tačan odgovor nosi 2 boda, djelimično tačan 1, a u finalu 4. Prve tri ekipe s tačnim odgovorom dobijaju i bonus za brzinu, osim u Rundi veza i finalu.'],
-    ['🃏 Džoker', 'Imate jedan za cijeli kviz i duplira bodove te runde. Igrate ga kad najavim rundu, prije prvog pitanja. U finalu ne važi, zato ga ne čuvajte za kraj.'],
+    ['🃏 Džoker', 'Imate jedan za cijeli kviz i duplira bodove te runde. Igrate ga kad najavim rundu, prije prvog pitanja. Ne važi u igrama ni u finalu, zato ga ne čuvajte za kraj.'],
     ['🎮 Igre', 'Čekaju vas moj broj, spojnice, sef i asocijacija. I tu najbrži dobijaju bonus, a pravila svake igre pišu na telefonu.'],
     ['🍺 Pivo', 'U sredini kviza točite pivo na telefonu, samo jednom. Najbolje natočeno dobija turu na račun kuće.'],
     ['🚫 Fer igra', 'Dok traje pitanje, ne izlazite iz kviza i ne tražite odgovore. Ja to vidim, a vidi se i na TV-u. I ne dobacujte odgovore, čuje vas susjedni sto.'],
@@ -607,7 +610,7 @@ export function pravilaHtml() {
     <li>Zadnje pitanje Runde veze nosi <b>4 boda</b>, a svako pitanje u finalu <b>4 boda</b>.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
-    <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u finalu.</li></ul>
+    <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u igrama i finalu.</li></ul>
   <h3>🎮 Igre</h3><ul>
     <li><b>Moj broj:</b> ${esc(PRAVILA_MOJBROJ)}</li>
     <li><b>Spojnice:</b> ${esc(PRAVILA_SPOJNICE)}</li>
