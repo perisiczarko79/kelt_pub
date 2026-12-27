@@ -118,7 +118,7 @@ export const RUNDE = [
       {"p": "Koji rok bend Dejvida Koverdejla pjeva hit „Here I Go Again“?", "o": "Vajtsnejk", "prihvati": ["vajtsnejk", "whitesnake", "vajt snejk", "white snake", "vajtsnek", "vajt snek", "vajtsneik"]},
       {"p": "Na kojoj planini je na Olimpijadi u Sarajevu 1984. održan muški spust?", "o": "Bjelašnica", "prihvati": ["bjelašnica", "bjelasnica", "belašnica", "belasnica"], "ne": ["jahorina"]},
       {"p": "Koja je najveća kopnena grabljivica na svijetu?", "o": "Polarni medvjed", "prihvati": ["polarni medvjed", "polarni medved", "bijeli medvjed", "beli medved", "polarni medo"], "pola": ["medvjed", "medved"]},
-      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Vajt i Blan znače „bijeli“ · Vajtsnejk = „bijela zmija“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "beli", "bijela boja", "bela boja"], "bodovi": 2}
+      {"p": "Šta povezuje svih devet odgovora?", "o": "Bijelo", "objasnjenje": "Kazablanka = „bijela kuća“ · Vajt i Blan znače „bijeli“ · Vajtsnejk = „bijela zmija“ · Mobi Dik je bijeli kit · Albion po bijelim liticama Dovera.", "prihvati": ["bijelo", "bijela", "bijeli", "belo", "bela", "beli", "bijela boja", "bela boja"], "ne": ["kuća", "crno", "crna", "crni"], "bodovi": 2}
     ]
   },
   {

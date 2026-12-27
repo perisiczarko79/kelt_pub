@@ -361,14 +361,15 @@ let vezaOtvorena = null;
 function vezaKutija(s, mozeSlati) {
   if (!s.veza) return '';
   const p = (tabla.pok || {}).veza, pr = (tabla.presude || {}).veza;
-  if (tabla.zna) return `<div class="veza-k zna">🔗 <b>Znate vezu!</b> +${fmt(tabla.zna.bod)} ${rijecBod(tabla.zna.bod)}${vezaKraj(s) ? '<br>Vi ste svoje završili, ostali još traže.' : '<br><small>Ne odajte je — i dalje odgovarajte na pitanja.</small>'}</div>`;
+  const dz = mojDzoker === s.r, zb = tabla.zna ? tabla.zna.bod * (dz ? 2 : 1) : 0;
+  if (tabla.zna) return `<div class="veza-k zna">🔗 <b>Znate vezu!</b> +${fmt(zb)} ${rijecBod(zb)}${dz ? ' (džoker ×2)' : ''}${vezaKraj(s) ? '<br>Vi ste svoje završili, ostali još traže.' : '<br><small>Ne odajte je — i dalje odgovarajte na pitanja.</small>'}</div>`;
   if (vezaKraj(s) || !s.veza.bod) return '';
   if (p && pr == null) return `<div class="veza-k">🔗 Provjeravam: <b>${esc(p.tekst)}</b>…</div>`;
   if (p) return `<div class="veza-k">🔗 <b>${esc(p.tekst)}</b> nije veza: <b class="minus">−${KAZNA_VEZE} boda</b>. <small>Novi pokušaj imate na sljedećem pitanju.</small></div>`;
   if (!mozeSlati) return '';
   if (vezaOtvorena !== s.kljuc) return `<div class="veza-k"><button type="button" class="puno" id="vezaOtvori">🔗 Znamo vezu! <small>(${s.veza.bod} ${rijecBod(s.veza.bod)})</small></button></div>`;
   return `<form class="veza-k" id="vezaForma" autocomplete="off"><b>🔗 Šta povezuje sve odgovore?</b>
-    <input type="text" id="vezaUnos" maxlength="60" placeholder="Upišite vezu" enterkeyhint="send">
+    <input type="text" id="vezaUnos" maxlength="60" placeholder="Najbolje jednom riječju" enterkeyhint="send">
     <button class="puno" type="submit">Pošalji vezu (${s.veza.bod} ${rijecBod(s.veza.bod)})</button><small><b class="minus">Pogrešna veza: −${KAZNA_VEZE} boda.</b> Jedan pokušaj po pitanju. Ovdje ne ide odgovor na pitanje.</small></form>`;
 }
 function poveziVezu(s) {

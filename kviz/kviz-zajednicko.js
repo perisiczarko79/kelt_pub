@@ -357,6 +357,16 @@ export function ocijeni(odgovor, pitanje) {
   return 0;
 }
 
+// Veza se često napiše rečenicom („sve je bijelo“, „bijela stvar u svakom“, „boje u nazivu“): ako cijeli odgovor ne prolazi,
+// probaj bez riječi koje ništa ne govore. Ostalo mora proći običnu provjeru.
+const PRAZNE_U_VEZI = new Set('u svakom svakoj svaki svaka svako svim svima svi sve je su ima imaju naziv nazivu nazivima ime imenu imenima stvar stvari nesto odgovor odgovori odgovoru odgovorima rijec rijeci pojam pojmovi'.split(' '));
+export function ocijeniVezu(odgovor, pitanje) {
+  const v = ocijeni(odgovor, pitanje);
+  if (v) return v;
+  const sve = normalizuj(odgovor).split(' ').filter(Boolean), bitne = sve.filter((w) => !PRAZNE_U_VEZI.has(w));
+  return bitne.length && bitne.length < sve.length ? ocijeni(bitne.join(' '), pitanje) : 0;
+}
+
 // ---------- Moj broj: računanje izraza ----------
 // Dozvoljeno: + - × ÷ ( ) i zadani brojevi, svaki najviše jednom. Dijeljenje mora biti bez ostatka.
 export function izracunaj(izraz, dozvoljeni) {

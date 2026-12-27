@@ -203,7 +203,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
-import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
+import { baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { nadjiSetove, ucitajSet } from './setovi.js';
@@ -221,7 +221,7 @@ const SETOVI = SVI_SETOVI.filter((x) => !x.greska);
 const SET = SETOVI.find((x) => x.id === ls.get('kviz-set')) || SETOVI.find(ISPRAVAN) || SETOVI[0];
 const RUNDE = SET.RUNDE;
 // Runda veza: zadnje pitanje ovdje nosi 1 bod (ko vezu pogodi ranije, dobija više); u solo kvizu ostaje kako piše u fajlu
-for (const R of RUNDE) if (jeVeza(R)) R.pitanja[R.pitanja.length - 1].bodovi = BOD_VEZE_KRAJ / MNOZILAC;
+if (!SOLO) for (const R of RUNDE) if (jeVeza(R)) R.pitanja[R.pitanja.length - 1].bodovi = BOD_VEZE_KRAJ / MNOZILAC;
 // teme svih kvizova za izbor nove igre (bez stalnih rundi)
 // cijeli redoslijed kviza za izbor na panelu: sve runde kako idu, a uz igre i koje su
 const IGRE_IME = { mojbroj: 'Moj broj', spojnice: 'Spojnice', sef: 'Sef', asocijacija: 'Asocijacija' };
@@ -473,7 +473,7 @@ async function start() {
     const R = RUNDE[r];
     return db.postavi(P.stanje(igraId), {
       set: SET.id,
-      faza: 'najava', r, rundaNaziv: R.naziv, opis: jeVeza(R) ? 'Svi odgovori kriju jednu vezu. Pogodite je što ranije: poslije prvog odgovora nosi 9 bodova, pa 8, pa 7… a na kraju samo 1. Pogrešna veza: −2 boda.' : R.opis || '', brojPitanja: R.pitanja.length,
+      faza: 'najava', r, rundaNaziv: R.naziv, opis: jeVeza(R) && !SOLO ? 'Svi odgovori kriju jednu vezu. Pogodite je što ranije: poslije prvog odgovora nosi 9 bodova, pa 8, pa 7… a na kraju samo 1. Pogrešna veza: −2 boda.' : R.opis || '', brojPitanja: R.pitanja.length,
       brojRundi: RUNDE.length, dzokerDozvoljen: dzokerVazi(R) && !Object.keys(ocjene).some((k) => k.startsWith(`${r}-`))
     });
   }
@@ -489,7 +489,10 @@ async function start() {
       faza: 'pitanje', tip, r, q, kljuc: `${r}-${q}`, rb: q + 1, brojPitanja: R.pitanja.length, brojRundi: RUNDE.length,
       rundaNaziv: R.naziv, tekst: opisIgre(Q), bodovi: osnovniBodovi(Q), bonusBrzine: !Q.tip && !rundaBezBonusa(RUNDE, r), trajanje: traj, pocetak: db.sad(), kraj: db.sad() + traj * 1000
     };
-    if (jeVeza(R) && !Q.tip) st.veza = { kljuc: `${r}-${R.pitanja.length - 1}`, bod: q > 0 && q < R.pitanja.length - 1 ? bodVeze(q) : 0 };
+    if (jeVeza(R) && !Q.tip && !SOLO) {
+      const zadnje = R.pitanja.length - 1, n = prikazano(r, zadnje); // vrijednost ide po stvarno prikazanim odgovorima, pa povratak na rundu ne može vratiti bodove
+      st.veza = { kljuc: `${r}-${zadnje}`, bod: q > 0 && q < zadnje && n > 0 && !vezaOtkrivena(r, zadnje) ? bodVeze(n) : 0 };
+    }
     if (tip === 'mojbroj') Object.assign(st, { cilj: Q.cilj, brojevi: Q.brojevi, pravila: PRAVILA_MOJBROJ });
     if (tip === 'spojnice') Object.assign(st, { lijevo: Q.parovi.map((p) => p[0]), desno: mijesaj(Q.parovi.map((p) => p[1])), bodovi: Q.parovi.length * bodPoParu(Q), pravila: PRAVILA_SPOJNICE });
     if (tip === 'asocijacija') Object.assign(st, { bodovi: 10, pravila: PRAVILA_ASOC });
@@ -504,7 +507,7 @@ async function start() {
   let vez = { kljuc: null, r: 0, zadnje: 0, pok: {}, pres: {}, zna: {}, stiglo: new Set() }, odjaveVeze = [];
   const vezaObradi = new Set();
   function pratiVezu() {
-    const r = stanje && jeVeza(RUNDE[stanje.r]) ? stanje.r : null;
+    const r = stanje && !SOLO && jeVeza(RUNDE[stanje.r]) ? stanje.r : null;
     const kljuc = r == null ? null : `${igraId}/${r}`;
     if (kljuc === vez.kljuc) return;
     odjaveVeze.forEach((f) => f()); odjaveVeze = []; vezaObradi.clear();
@@ -518,17 +521,25 @@ async function start() {
     }
   }
   const znaVezu = (eid) => (vez.kljuc && vez.zna[eid] && vez.zna[eid].veza) || null;
-  // upis za ekipu koja je pogodila vezu na pitanju q
-  const upisVeze = (eid, q, p) => ({
-    [`presude/${vez.r}-${q}/${eid}/veza`]: true,
-    [`rijeseno/${vez.r}-${vez.zadnje}/${eid}/veza`]: { q, bod: bodVeze(q), vrijeme: p.vrijeme || db.sad() },
-    [`ocjene/${vez.r}-${vez.zadnje}/${eid}`]: bodVeze(q),
-    [`ocjene/${vez.r}-${q}k/${eid}`]: null // ručno priznata veza: skini kaznu
-  });
+  // koliko je odgovora runde već prikazano (ocjene/{r}-prikazano/p{q}), prije pitanja „do“
+  const prikazano = (r, dok) => Object.keys(ocjene[`${r}-prikazano`] || {}).filter((k) => +k.slice(1) < dok).length;
+  const vezaOtkrivena = (r, zadnje) => !!(ocjene[`${r}-prikazano`] || {})[`p${zadnje}`];
+  // koliko je veza vrijedila kad je ekipa poslala pokušaj na pitanju q (zapisano uz presudu)
+  const bodPokusaja = (eid, q) => ((vez.pres[q] || {})[eid] || {}).bod || bodVeze(prikazano(vez.r, q) || q);
+  // upis za ekipu koja je pogodila vezu na pitanju q; od tog pokušaja nadalje nema kazni, jer je vezu već znala
+  const upisVeze = (eid, q, p, bod) => {
+    const u = {
+      [`presude/${vez.r}-${q}/${eid}`]: { veza: true, bod },
+      [`rijeseno/${vez.r}-${vez.zadnje}/${eid}/veza`]: { q, bod, vrijeme: p.vrijeme || db.sad() },
+      [`ocjene/${vez.r}-${vez.zadnje}/${eid}`]: bod
+    };
+    for (let i = q; i < vez.zadnje; i++) u[`ocjene/${vez.r}-${i}k/${eid}`] = null;
+    return u;
+  };
   // voditelju iskoči svaki pokušaj; pogrešan stoji duže, da stigne priznati ako su mislili tačno
   function javiVezu(eid, p, bod) {
     const e = ekipe[eid]; if (!e || skrivene[eid]) return;
-    iskoci(bod ? `🔗 <b>${esc(e.ime)}</b> zna vezu! +${bod}` : `🔗 <b>${esc(e.ime)}</b> misli da je veza „${esc(p.tekst)}“ ✗ −${KAZNA_VEZE}<br><span style="font-weight:600;font-size:.85em">Ako je ipak tačno, dodirni „Priznaj“ ispod pitanja</span>`,
+    iskoci(bod ? `🔗 <b>${esc(e.ime)}</b> zna vezu! +${bod}${dzokeri[eid] === vez.r ? ' ×2 🃏' : ''}` : `🔗 <b>${esc(e.ime)}</b> misli da je veza „${esc(p.tekst)}“ ✗ −${KAZNA_VEZE}<br><span style="font-weight:600;font-size:.85em">Ako je ipak tačno, dodirni „Priznaj“ ispod pitanja</span>`,
       bod ? { trajanje: 6000, boja: '#1f7a45' } : { trajanje: 9000, boja: '#8a5a12' });
   }
   function sudiVezu() {
@@ -539,9 +550,10 @@ async function start() {
       const p = x && x.veza;
       if (!p || (vez.pres[q][eid] || {}).veza != null || vezaObradi.has(`${q}/${eid}`)) continue;
       vezaObradi.add(`${q}/${eid}`);
-      if (!znaVezu(eid) && !sad[eid] && ocijeni(p.tekst, Q) === 1) { sad[eid] = true; Object.assign(upd, upisVeze(eid, q, p)); javiVezu(eid, p, bodVeze(q)); }
+      const bod = (stanje && stanje.r === vez.r && stanje.q === q && stanje.veza && stanje.veza.bod) || bodPokusaja(eid, q);
+      if (!znaVezu(eid) && !sad[eid] && ocijeniVezu(p.tekst, Q) === 1) { sad[eid] = true; Object.assign(upd, upisVeze(eid, q, p, bod)); javiVezu(eid, p, bod); }
       else {
-        upd[`presude/${vez.r}-${q}/${eid}/veza`] = false;
+        upd[`presude/${vez.r}-${q}/${eid}`] = { veza: false, bod };
         if (!znaVezu(eid) && !sad[eid]) { upd[`ocjene/${vez.r}-${q}k/${eid}`] = -KAZNA_VEZE; javiVezu(eid, p, 0); } // poseban ključ, da ne dira ocjenu samog pitanja
       }
     }
@@ -558,11 +570,12 @@ async function start() {
     const znaju = Object.keys(ekipe).filter((id) => !skrivene[id] && znaVezu(id));
     d.innerHTML = `<b>🔗 Veza: ${esc(pitanje(vez.r, vez.zadnje).o)}</b> <span class="sivo mali">· ${stanje.veza.bod ? `sad vrijedi ${stanje.veza.bod} · ` : ''}znaju: ${znaju.length} od ${brojE()}</span>
       ${red.length ? `<table><tbody>${red.map((x) => `<tr><td>${esc(ekipe[x.eid].ime)}<div class="sivo mali">na ${x.q + 1}. pitanju</div></td><td>${esc(x.p.tekst)}</td>
-        <td style="text-align:right">${x.ok === true ? `<b class="zeleno">✓ ${bodVeze(x.q)}</b>` : x.ok === false ? (znaVezu(x.eid) ? `<span class="crveno">✗ −${KAZNA_VEZE}</span>` : `<span class="crveno mali">−${KAZNA_VEZE}</span> <button type="button" class="sporedno" data-priznaj="${x.eid}" data-q="${x.q}">Priznaj</button>`) : '…'}</td></tr>`).join('')}</tbody></table>` : ''}`;
+        <td style="text-align:right">${x.ok === true ? `<b class="zeleno">✓${znaVezu(x.eid) && znaVezu(x.eid).q === x.q ? ' ' + znaVezu(x.eid).bod : ''}</b>` : x.ok === false ? (znaVezu(x.eid) && znaVezu(x.eid).q < x.q ? '<span class="sivo mali">✗ bez kazne</span>' : `<span class="crveno mali">−${KAZNA_VEZE}</span> <button type="button" class="sporedno" data-priznaj="${x.eid}" data-q="${x.q}">Priznaj</button>`) : '…'}</td></tr>`).join('')}</tbody></table>` : ''}`;
     d.querySelectorAll('[data-priznaj]').forEach((b) => { b.onclick = async () => {
       const eid = b.dataset.priznaj, q = +b.dataset.q, p = ((vez.pok[q] || {})[eid] || {}).veza;
-      if (!p || znaVezu(eid) || !(await potvrdi(`Priznati ekipi ${ekipe[eid].ime} vezu „${p.tekst}“ (${bodVeze(q)} ${bodVeze(q) > 4 ? 'bodova' : 'boda'}, bez kazne)?`, 'Priznaj'))) return;
-      db.azuriraj(P.igra(igraId), upisVeze(eid, q, p)).catch((e) => obavijest('Greška: ' + e.message));
+      const bod = bodPokusaja(eid, q), vecZna = () => znaVezu(eid) && znaVezu(eid).q <= q; // raniji pokušaj vrijedi više, pa se može priznati i ako su vezu pogodili kasnije
+      if (!p || vecZna() || !(await potvrdi(`Priznati ekipi ${ekipe[eid].ime} vezu „${p.tekst}“ s ${q + 1}. pitanja (${bod} ${bod > 4 ? 'bodova' : 'boda'}, bez kazne)?`, 'Priznaj')) || vecZna()) return;
+      db.azuriraj(P.igra(igraId), upisVeze(eid, q, p, bod)).catch((e) => obavijest('Greška: ' + e.message));
     }; });
     return d;
   }
@@ -747,7 +760,7 @@ async function start() {
     for (const [eid, o] of Object.entries(SUDIJA.includes(Q.tip) || Q.tip === 'spojnice' ? {} : svi)) {
       if (!Q.tip && ocjene[kljuc] && typeof ocjene[kljuc][eid] === 'number') continue; // ručne ocjene ostaju
       const x = ocijeniIgru(Q, o, svi, eid);
-      upd[eid] = x.bodovi;
+      upd[eid] = x.bodovi || (jeVeza(RUNDE[r]) && q === RUNDE[r].pitanja.length - 1 && ocijeniVezu(o.tekst, Q) === 1 ? osnovniBodovi(Q) : x.bodovi);
       if (Q.tip === 'mojbroj' && x.tacno && typeof o.vrijeme === 'number') brz[eid] = { v: o.vrijeme };
     }
     // greška ovdje (npr. stara pravila baze) ne smije spriječiti upis ocjena
@@ -757,8 +770,10 @@ async function start() {
   function prikaziOdgovor() {
     const { r, q, kljuc } = stanje;
     const Q = pitanje(r, q);
-    const tacnih = Object.values(ocjene[kljuc] || {}).filter((v) => v > 0).length;
-    const upd = { faza: 'odgovor', tacnih, odgovorilo: Object.keys(odgovori[kljuc] || {}).length };
+    const vidi = (id) => ekipe[id] && !skrivene[id];
+    const tacnih = Object.entries(ocjene[kljuc] || {}).filter(([id, v]) => v > 0 && vidi(id)).length;
+    if (jeVeza(RUNDE[r]) && !SOLO) db.postavi(`${P.ocjene(igraId)}/${r}-prikazano/p${q}`, 1).catch((e) => console.error(e));
+    const upd = { faza: 'odgovor', tacnih, odgovorilo: Object.keys(odgovori[kljuc] || {}).filter(vidi).length };
     if (Q.tip !== 'pivo') Object.assign(upd, brzoStanje(Q, kljuc));
     if (!Q.tip) upd.odgovor = Q.o;
     upd.objasnjenje = Q.objasnjenje || null; // kratko objašnjenje ispod tačnog odgovora (TV i telefoni)
