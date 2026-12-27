@@ -78,6 +78,9 @@
   .poredak .i { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .poredak .bar { height: 1.1em; background: rgba(0,0,0,.3); border-radius: 99px; overflow: hidden; }
   .poredak .bar div { height: 100%; background: linear-gradient(90deg, var(--zlatna), var(--zlatna-svijetla)); border-radius: 99px; transition: width .8s; }
+  .poredak .pomak { margin-left: .5em; font-size: .75em; font-weight: 800; }
+  .poredak .gore, .lista-poredak .gore { color: #7fdca0; } .poredak .dolje { color: #ff9a8c; }
+  .poredak li.naj { background: rgba(217,169,59,.22); border-radius: .4em; }
   .poredak .b { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
   .pobjednik { text-align: center; }
   .pobjednik .trofej { font-size: 6em; }
@@ -364,11 +367,17 @@ function crtaj() {
         <div class="podnaslov">Tačno odgovorilo: <b class="zlatno">${s.tacnih}</b> ekipa</div>
         ${brziTV(s)}`);
     }
+    case 'runda': {
+      const l = s.lista || [], max = Math.max(1, ...l.map((x) => x.bodovi));
+      return postavi(`<div class="naslov" style="font-size:2.6em">${esc(s.rundaNaziv)} <span class="sivo" style="font-size:.5em">bodovi samo iz ove runde</span></div>
+        <ol class="poredak">${l.slice(0, 10).map((x) => `<li class="${x.mjesto === 1 && x.bodovi > 0 ? 'naj' : ''}"><span class="m">${x.mjesto}.</span><span class="i">${esc(x.ime)}${x.mjesto === 1 && x.bodovi > 0 ? ' ⭐' : ''}</span>
+          <span class="bar"><div style="width:${Math.max(0, 100 * x.bodovi / max).toFixed(1)}%"></div></span><span class="b">${fmt(x.bodovi)}</span></li>`).join('')}</ol>`);
+    }
     case 'poredak': {
       const max = Math.max(1, ...poredak.map((x) => x.bodovi));
       return postavi(`<div class="naslov" style="font-size:2.6em">Poredak <span class="sivo" style="font-size:.5em">poslije runde ${s.r + 1} od ${s.brojRundi}</span></div>
-        <ol class="poredak">${poredak.slice(0, 10).map((x, i) => `<li><span class="m">${x.mjesto || i + 1}.</span><span class="i">${esc(x.ime)}${oznakaIzj(x)}</span>
-          <span class="bar"><div style="width:${(100 * x.bodovi / max).toFixed(1)}%"></div></span><span class="b">${fmt(x.bodovi)}</span></li>`).join('')}</ol>`);
+        <ol class="poredak">${poredak.slice(0, 10).map((x, i) => `<li><span class="m">${x.mjesto || i + 1}.</span><span class="i">${esc(x.ime)}${pomakTV((s.pomak || {})[x.id])}${oznakaIzj(x)}</span>
+          <span class="bar"><div style="width:${Math.max(0, 100 * x.bodovi / max).toFixed(1)}%"></div></span><span class="b">${fmt(x.bodovi)}</span></li>`).join('')}</ol>`);
     }
     case 'kraj': {
       const [p1, p2, p3] = poredak;
@@ -440,6 +449,7 @@ setInterval(() => {
   el.style.opacity = 0;
   setTimeout(() => { el.textContent = PRAVILA_KRATKO[praviloI % PRAVILA_KRATKO.length]; el.style.opacity = 1; }, 500);
 }, 7000);
+const pomakTV = (n) => (!n ? '' : n > 0 ? `<span class="pomak gore">▲${n}</span>` : `<span class="pomak dolje">▼${-n}</span>`);
 const oznakaIzj = (x) => x.izj === 'pivo' ? '<span class="izj">🍺 bolje pivo</span>' : x.izj === 'finale' ? '<span class="izj">bolje finale</span>' : x.izj === 'dijele' ? '<span class="izj">dijele mjesto</span>' : '';
 
 function trkaSefaTV() {
