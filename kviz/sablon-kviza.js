@@ -1,11 +1,13 @@
 // =====================================================================
 // ŠABLON ZA NOVI KVIZ — prazna ljuštura; logika (bodovi, igre, TV, panel) radi sama.
 //
-// 1. Na GitHubu otvori ovaj fajl → Copy raw → Add file → Create new file
-//    u folderu kviz, ime: pitanja-6.js (sljedeći je pitanja-7.js …), zalijepi.
-// 2. Popuni prazna mjesta '' (naziv rundi slobodno promijeni). Commit.
-// 3. U panelu se kviz sam pojavi kao „Kviz 6“ i sam se provjeri: ako nešto
-//    fali ili ne valja, panel napiše tačno koja runda i koje pitanje.
+// OVAJ FAJL JE SAMO OPIS FORMATA. Popunjen kviz NE stavljati u repo: repo je
+// javan i svako može pročitati odgovore, čak i kad se fajl poslije obriše.
+//
+// 1. Pitanja se slažu u fajl kviz-N.json (N = broj kviza), van repoa:
+//    { "kviz": N, "naziv": "Kviz N", "runde": [ … isto što i RUNDE ispod … ] }
+// 2. U panelu: „Uvezi kviz“ → izaberi fajl → „Provjeri i uvezi“.
+// 3. Ako nešto fali ili ne valja, panel napiše tačno koja runda i koje pitanje.
 //
 // OBIČNO PITANJE — dovoljno je p (pitanje) i o (odgovor):
 //   { p: 'U kom gradu je Kelt Pub?', o: 'Foča' }
