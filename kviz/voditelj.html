@@ -161,6 +161,16 @@
     </details>
   </section>
 
+  <section class="kartica" id="memorijaKartica">
+    <details>
+      <summary>Memorija <span id="memBroj" class="znacka"></span></summary>
+      <div style="display:grid; gap:12px; margin-top:12px">
+        <p class="sivo mali" style="margin:0">Pitanja koja na kvizu niko nije znao. Upišu se sama kad proglasiš pobjednika. Kad ih bude pet, kopiraj ih za rundu „Memorija“ u sljedećem kvizu.</p>
+        <div id="memorija" class="mali"></div>
+      </div>
+    </details>
+  </section>
+
   <section class="kartica" id="uvozKartica">
     <details>
       <summary>Uvezi kviz</summary>
@@ -235,7 +245,7 @@
   kvizCuvar.kreni();
 </script>
 <script type="module" onerror="kvizCuvar.mreza(['kviz-zajednicko.js', 'setovi.js'])">
-import { prijavaVoditelja, baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa, PRESKOCENO, rijecEkipa } from './kviz-zajednicko.js';
+import { pregledIgre, kljucPitanja, jeMemorija, MEMORIJA_EKIPA, MEMORIJA_PITANJA, MEMORIJA_BEZ, prijavaVoditelja, baza, P, CONFIG, noviId, esc, ls, demoTraka, ocijeni, ocijeniVezu, SOLO, potvrdi, obavijest, DEMO, izracunaj, SLOVA, fmtSek, bodoviAsocijacije, trkaAsocijacije, PRAVILA_ASOC, PAUZA_ASOC, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, PRAVILA_SEF, sefPovratno, bodoviSefa, trkaSefa, lampice, bonusBrzine, dzokerVazi, jeVeza, bodVeze, BOD_VEZE_KRAJ, KAZNA_VEZE, MNOZILAC, mjestoPoBrzini, PRAVILA_MOJBROJ, PRAVILA_SPOJNICE, PRAVILA_PIVO, budanEkran, najavaHtml, provjeriSet, PAUZA_MIN, iskoci, pratiIzlaske, osnovniBodovi, bodPoParu, bonusPitanja, rundaBezBonusa, PRESKOCENO, rijecEkipa } from './kviz-zajednicko.js';
 budanEkran();
 if (DEMO) document.getElementById('pinForma').insertAdjacentHTML('beforeend', `<p class="sivo mali" style="margin:0">Demo PIN: ${CONFIG.pinVoditelja}</p>`);
 import { nadjiSetove, ucitajSet, procitajUvoz } from './setovi.js';
@@ -553,6 +563,7 @@ async function start() {
   }
   async function novaIgra(setId = SET.id) {
     if (igraId) { try { await arhiviraj(); } catch (e) { console.error(e); } }
+    await sakupiPoslijeKraja();
     const g = new Date().toISOString().slice(0, 10) + '-' + noviId(5);
     const pocetak = db.sad();
     ls.set('kviz-set', setId); // panel se sam prebaci na taj kviz (vidi stanje.set)
@@ -901,7 +912,7 @@ async function start() {
   }
   const rezultatRunde = (r) => db.postavi(P.stanje(igraId), { faza: 'runda', set: SET.id, r, brojRundi: RUNDE.length, rundaNaziv: RUNDE[r].naziv, lista: listaRunde(r) });
   const poredak = (r) => db.postavi(P.stanje(igraId), { faza: 'poredak', set: SET.id, r, brojRundi: RUNDE.length, rundaNaziv: RUNDE[r].naziv, pomak: SOLO ? null : pomakPoslije(r) });
-  const kraj = async () => { await db.postavi(P.stanje(igraId), { faza: 'kraj', set: SET.id }); arhiviraj().catch((e) => console.error(e)); };
+  const kraj = async () => { await db.postavi(P.stanje(igraId), { faza: 'kraj', set: SET.id }); arhiviraj().catch((e) => console.error(e)); sakupi(igraId); };
   const ocjena = (kljuc, eid, v) => db.postavi(`${P.ocjene(igraId)}/${kljuc}/${eid}`, v);
 
   // otkucaj: dok je panel živ, upisuje vrijeme svakih 4 s; telefoni i TV vide ako je panel stao
@@ -951,8 +962,8 @@ async function start() {
 
   // ---------- prikaz arhive ----------
   $('cuvajDana').textContent = CONFIG.cuvajDana;
-  db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); });
-  db.slusaj(P.indeks(), (v) => { indeks = v || {}; crtajArhivu(); });
+  db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); crtajMemoriju(); });
+  db.slusaj(P.indeks(), (v) => { indeks = v || {}; crtajArhivu(); crtajMemoriju(); });
   // 1 ekipa, 2–4 ekipe, 5+ ekipa (21 ekipa, 22 ekipe)
   function crtajArhivu() {
     const vecer = Object.entries(arhiva).sort((a, b) => b[1].datum - a[1].datum);
@@ -1008,10 +1019,109 @@ async function start() {
     e.target.disabled = false;
   };
 
+  // ---------- Memorija: pitanja koja niko nije znao ----------
+  // kvizMemorija/kelt/pitanja/{oznaka} → { stanje: novo | iskoristeno | izbaceno, tekst (JSON pitanja), kviz, runda, igra, datum, ekipa, odgovorilo }
+  // kvizMemorija/kelt/igre/{igra}      → { datum, kviz, ekipa, uspjeh: JSON [[pitanje, tačnih], …] } ili { datum, preskoceno: true }
+  let mem = { pitanja: {}, igre: {} }, memGreska = '';
+  async function ucitajMemoriju() {
+    try {
+      if (!(await pitanjaZasticena(P.memorija()))) throw new Error('permission');
+      const v = (await db.procitaj(P.memorija())) || {};
+      mem = { pitanja: v.pitanja || {}, igre: v.igre || {} }; memGreska = '';
+      // pitanje koje je već u rundi „Memorija“ nekog kviza više se ne nudi
+      const upd = {};
+      for (const S of SETOVI) for (const R of S.RUNDE) if (jeMemorija(R)) for (const Q of R.pitanja) {
+        const id = Q.p && kljucPitanja(Q.p);
+        if (id && mem.pitanja[id] && mem.pitanja[id].stanje === 'novo') { mem.pitanja[id].stanje = 'iskoristeno'; upd[`pitanja/${id}/stanje`] = 'iskoristeno'; }
+      }
+      if (Object.keys(upd).length) await db.azuriraj(P.memorija(), upd);
+    } catch (e) {
+      memGreska = /permission/i.test(`${e && e.code} ${e && e.message}`) ? 'Baza još ne čuva Memoriju: objavi nova pravila u Firebase konzoli, pa osvježi panel.' : 'Memorija se nije učitala. Provjeri internet i osvježi panel.';
+    }
+    crtajMemoriju();
+    return !memGreska;
+  }
+  // rucno = dugme „Pokupi“ za stariju igru; inače se poziva kad se proglasi pobjednik (i još jednom kad se igra zatvori, zbog kasnijih ispravki bodova)
+  async function sakupi(g, rucno = false) {
+    if (SOLO || !g) return null;
+    try {
+      if (!(await ucitajMemoriju())) return null;
+      if (!rucno && mem.igre[g] && mem.igre[g].preskoceno) return null;
+      const d = (await db.procitaj(P.igra(g))) || {}, S = SETOVI.find((x) => x.id === String((d.stanje || {}).set));
+      if (!S || MEMORIJA_BEZ.includes(S.id)) return null;
+      const { ekipa, pitanja } = pregledIgre(S.RUNDE, d);
+      if (ekipa < MEMORIJA_EKIPA || !pitanja.length) return null;
+      const datum = (await db.procitaj(`${P.indeks()}/${g}`)) || db.sad(), upd = {};
+      for (const x of pitanja) {
+        const id = kljucPitanja(x.Q.p), staro = mem.pitanja[id];
+        if (x.tacnih) { if (staro && staro.igra === g && staro.stanje === 'novo') upd[`pitanja/${id}`] = null; } // naknadno priznat odgovor
+        else if (!staro) upd[`pitanja/${id}`] = { stanje: 'novo', tekst: JSON.stringify(x.Q), kviz: S.naziv, runda: x.runda, igra: g, datum, ekipa, odgovorilo: x.odgovorilo };
+      }
+      upd[`igre/${g}`] = { datum, kviz: S.naziv, ekipa, uspjeh: JSON.stringify(pitanja.map((x) => [x.Q.p, x.tacnih])) };
+      await db.azuriraj(P.memorija(), upd);
+      await ucitajMemoriju();
+      return pitanja.filter((x) => !x.tacnih).length;
+    } catch (e) { console.error('Memorija', e); return null; }
+  }
+  // najviše 4 s, da slab internet ne zadrži novu igru
+  const sakupiPoslijeKraja = () => (igraId && stanje && stanje.faza === 'kraj' ? Promise.race([sakupi(igraId), new Promise((r) => setTimeout(r, 4000))]) : null);
+  const memNova = () => Object.entries(mem.pitanja).filter(([, x]) => x && x.stanje === 'novo').sort((a, b) => a[1].datum - b[1].datum);
+  async function kopirajTekst(tekst, poruka) {
+    try { await navigator.clipboard.writeText(tekst); obavijest(poruka); }
+    catch (e) { const t = $('memTekst'); t.classList.remove('skriveno'); t.value = tekst; t.focus(); t.select(); obavijest('Kopiranje nije dozvoljeno. Tekst je ispod spiska: označi ga cijelog i kopiraj ručno.'); }
+  }
+  function crtajMemoriju() {
+    if (SOLO) return;
+    const l = memNova(), datum = (t) => new Date(t).toLocaleDateString('sr-Latn-BA', { day: 'numeric', month: 'numeric', year: 'numeric' }), el = $('memorija');
+    $('memBroj').textContent = memGreska ? '!' : `${l.length} od ${MEMORIJA_PITANJA}`;
+    if (memGreska) { el.innerHTML = `<p class="crveno" style="margin:0">${esc(memGreska)}</p>`; return; }
+    const igre = Object.entries(mem.igre).filter(([, x]) => x && !x.preskoceno).sort((a, b) => b[1].datum - a[1].datum);
+    const posto = (x) => { try { const u = JSON.parse(x.uspjeh); return Math.round(u.reduce((z, [, n]) => z + n, 0) / (u.length * x.ekipa) * 100); } catch (e) { return '?'; } };
+    const uObzir = (naziv) => { const S = SETOVI.find((x) => x.naziv === naziv); return !!S && !MEMORIJA_BEZ.includes(S.id); };
+    const stare = Object.entries(indeks).filter(([g]) => g !== igraId && !mem.igre[g] && arhiva[g] && arhiva[g].ekipa >= MEMORIJA_EKIPA && uObzir(arhiva[g].set)).sort((a, b) => b[1] - a[1]);
+    el.innerHTML = (l.length ? l.map(([id, x]) => { let Q = {}; try { Q = JSON.parse(x.tekst); } catch (e) {}
+      return `<div style="border-top:1px solid rgba(217,169,59,.3);padding:10px 0"><b>${esc(Q.p)}</b><br><span class="zlatno">${esc(Q.o)}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><span class="sivo">${esc(x.kviz)} · ${datum(x.datum)} · ${esc(x.runda)} · odgovorilo ${x.odgovorilo} od ${x.ekipa}</span>
+        <button type="button" class="sporedno" style="flex:none;white-space:nowrap;width:auto" data-mem-izbaci="${esc(id)}">Izbaci</button></div></div>`; }).join('') : '<p class="sivo" style="margin:0 0 8px">Još nema sačuvanih pitanja.</p>') +
+      (l.length ? `<button type="button" data-mem-kopiraj style="width:100%;margin:8px 0">Kopiraj ${l.length > MEMORIJA_PITANJA ? `prvih ${MEMORIJA_PITANJA}` : 'pitanja'} za rundu</button>` : '') +
+      '<textarea id="memTekst" class="skriveno" rows="4" readonly></textarea>' +
+      (stare.length ? `<details style="margin-top:10px"><summary>Ranije igre koje nisu pregledane (${stare.length})</summary>${stare.map(([g, t]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><span>${datum(t)} · ${esc(arhiva[g].set || '?')} · ${arhiva[g].ekipa} ${rijecEkipa(arhiva[g].ekipa)}</span><button type="button" class="sporedno" style="flex:none;white-space:nowrap;width:auto" data-mem-pokupi="${esc(g)}">Pokupi</button></div>`).join('')}</details>` : '') +
+      (igre.length ? `<details style="margin-top:10px"><summary>Uspješnost po kvizu</summary>${igre.map(([g, x]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><span>${datum(x.datum)} · ${esc(x.kviz)} · ${x.ekipa} ${rijecEkipa(x.ekipa)}<br><b>${posto(x)}% tačnih odgovora</b></span><button type="button" class="sporedno" style="flex:none;white-space:nowrap;width:auto" data-mem-ponisti="${esc(g)}">Izbaci igru</button></div>`).join('')}
+        <button type="button" class="sporedno" data-mem-uspjeh style="width:100%">Kopiraj uspješnost svih pitanja</button></details>` : '');
+  }
+  if (SOLO) $('memorijaKartica').remove();
+  else {
+    ucitajMemoriju();
+    $('memorija').addEventListener('click', async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const D = b.dataset;
+      b.disabled = true;
+      try {
+        if (D.memIzbaci && (await potvrdi('Izbaciti ovo pitanje? Više se neće sakupljati za Memoriju.', 'Izbaci'))) { await db.postavi(`${P.memorija()}/pitanja/${D.memIzbaci}/stanje`, 'izbaceno'); await ucitajMemoriju(); }
+        if (D.memPokupi) {
+          const n = await sakupi(D.memPokupi, true);
+          obavijest(n == null ? 'Igra nije pregledana: nema dovoljno ekipa, kviz više nije u panelu ili nema interneta.' : `Pregledano. Pitanja koja niko nije znao: ${n}.`);
+        }
+        if (D.memPonisti && (await potvrdi('Izbaciti ovu igru iz Memorije? Brišu se njena sakupljena pitanja i uspješnost (npr. ako je bila probna).', 'Izbaci'))) {
+          const upd = { [`igre/${D.memPonisti}`]: { datum: mem.igre[D.memPonisti].datum, preskoceno: true } };
+          for (const [id, x] of Object.entries(mem.pitanja)) if (x && x.igra === D.memPonisti && x.stanje === 'novo') upd[`pitanja/${id}`] = null;
+          await db.azuriraj(P.memorija(), upd); await ucitajMemoriju();
+        }
+        if ('memKopiraj' in D) {
+          const pitanja = memNova().slice(0, MEMORIJA_PITANJA).map(([, x]) => { const Q = JSON.parse(x.tekst); delete Q.bodovi; return Q; });
+          await kopirajTekst(JSON.stringify({ naziv: 'Memorija', opis: 'Ova pitanja na ranijim kvizovima niko nije znao. Ko je zapamtio odgovore?', pitanja }, null, 1), 'Runda „Memorija“ je kopirana. Pošalji je Claudeu za sljedeći kviz. Kad taj kviz uvezeš, ova pitanja se sama sklanjaju sa spiska.');
+        }
+        if ('memUspjeh' in D) await kopirajTekst(Object.values(mem.igre).filter((x) => x && !x.preskoceno).map((x) => `${x.kviz} · ${x.ekipa} ${rijecEkipa(x.ekipa)}\n` + JSON.parse(x.uspjeh).map(([p, n]) => `${n}/${x.ekipa} ${p}`).join('\n')).join('\n\n'), 'Uspješnost je kopirana.');
+      } catch (er) { obavijest('Nije uspjelo. Provjeri internet i pokušaj ponovo.'); }
+      b.disabled = false;
+    });
+  }
+
   // završi igru bez nove: TV prelazi na reklamu, panel nudi izbor kviza
   async function zavrsiIgru() {
     if (!igraId) return;
     try { await arhiviraj(); } catch (e) { console.error(e); }
+    await sakupiPoslijeKraja();
     await db.postavi(P.aktivna(), null);
   }
   // aktivna igra po kvizu koji se nije skinuo: pokušavaj ga skinuti svakih 5 s, pa osvježi panel čim uspije
@@ -1032,9 +1142,9 @@ async function start() {
   }
   const igraSe = (broj) => !!(igraId && stanje && stanje.faza !== 'kraj' && String(stanje.set) === String(broj));
   // Prije upisa: baza mora ODBITI čitanje pitanja bez prijave. Ako ga dozvoli, nova pravila nisu objavljena i odgovori bi bili javni.
-  async function pitanjaZasticena() {
+  async function pitanjaZasticena(cvor = P.pitanja()) {
     if (DEMO) return true;
-    const r = await fetch(`${CONFIG.firebase.databaseURL}/${P.pitanja()}.json?shallow=true`, { cache: 'no-store' });
+    const r = await fetch(`${CONFIG.firebase.databaseURL}/${cvor}.json?shallow=true`, { cache: 'no-store' });
     if (r.status === 401 || r.status === 403) return true;
     if (r.ok) return false;
     throw new Error('veza');

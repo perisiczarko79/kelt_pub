@@ -72,6 +72,8 @@ Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljen
 kvizAktivna/kelt            → id aktivne igre
 kvizIndeks/kelt/{igra}      → vrijeme početka (za čišćenje)
 kvizArhiva/kelt/{igra}      → sažetak: datum, broj ekipa, poredak (trajno)
+kvizMemorija/kelt/pitanja    → pitanja koja niko nije znao (stanje: novo / iskoristeno / izbaceno) — samo voditelj
+kvizMemorija/kelt/igre/{igra} → uspješnost po pitanju (trajno) — samo voditelj
 kvizIgre/{igra}/
   stanje                    → faza, trenutno pitanje/igra, kraj vremena (piše voditelj)
   ekipe/{e}                 → ime
@@ -82,6 +84,8 @@ kvizIgre/{igra}/
 ```
 
 Šifra sefa i sadržaj polja asocijacije nikad nisu u `stanje` — zna ih samo panel voditelja, koji ekipama šalje polja i ocjenjuje pokušaje. **Zato panel voditelja mora biti otvoren dok traju asocijacija i sef.**
+
+**Memorija:** pri „Proglasi pobjednika“ panel (`sakupi`) upiše obična pitanja koja nijedna ekipa nije znala (ni pola boda), s opisom i priznatim odgovorima. Ne računaju se igre, Runda veza, „Plus ili minus“, runda „Memorija“, pitanja koja nisu pokrenuta igre s manje od `MEMORIJA_EKIPA` (3) ekipe i kvizovi iz `MEMORIJA_BEZ` (1, 2 i 3: Memorija kreće od Kviza 5, a proba s Kvizom 1 ništa ne upisuje). Kartica „Memorija“ u panelu nudi izbacivanje, kopiranje runde od `MEMORIJA_PITANJA` (5) pitanja i ručno „Pokupi“ za starije igre (dok im podaci nisu obrisani). Runda mora imati „Memorija“ u nazivu: kad se kviz s njom uveze, pitanja se sama označe kao iskorištena. Isto pitanje se prepoznaje po tekstu (`kljucPitanja`) i vraća se samo jednom.
 
 **Arhiva i čišćenje:** pri „Proglasi pobjednika“ i pri novoj igri upisuje se sažetak; igre starije od `cuvajDana` (30) brišu se pri pokretanju nove igre ili ručno u panelu (odjeljak „Arhiva i čišćenje“).
 
