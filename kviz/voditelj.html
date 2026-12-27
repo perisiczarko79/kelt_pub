@@ -382,12 +382,14 @@ async function start() {
   });
 
   // ---------- bodovi i poredak ----------
-  function bodoviEkipe(id) {
+  // samoR: bodovi samo iz te runde (bez njega: cijeli kviz)
+  function bodoviEkipe(id, samoR = null) {
     let b = 0;
     for (const [kljuc, po] of Object.entries(ocjene)) {
       const v = po && po[id];
       if (typeof v !== 'number') continue;
       const r = parseInt(kljuc.split('-')[0]);
+      if (samoR != null && r !== samoR) continue;
       const dupl = dzokeri[id] === r && dzokerVazi(RUNDE[r]);
       b += v * (dupl && !kljuc.endsWith('k') ? 2 : 1) + bonusZa(kljuc, id); // bonus za brzinu i kaznu u Rundi veza (ključ na „k“) džoker ne duplira; minus u rundi „Plus ili minus“ duplira
     }
@@ -460,11 +462,33 @@ async function start() {
     });
     return l.map(({ fin, ...x }) => x);
   }
+  // rezultat jedne runde (TV i telefoni): isti broj bodova = isto mjesto
+  function listaRunde(r) {
+    const l = Object.entries(ekipe).filter(([id]) => !skrivene[id]).map(([id, e]) => ({ id, ime: e.ime, bodovi: bodoviEkipe(id, r) }))
+      .sort((a, b) => b.bodovi - a.bodovi || a.ime.localeCompare(b.ime));
+    l.forEach((x, i) => { x.mjesto = i && l[i - 1].bodovi === x.bodovi ? l[i - 1].mjesto : i + 1; });
+    return l;
+  }
+  // strelice u ukupnom poretku: za koliko je mjesta ekipa skočila (+) ili pala (−) zbog runde r; null ako prije nje nije bilo bodova
+  function pomakPoslije(r) {
+    const l = listaPoretka(), prije = {};
+    for (const x of l) prije[x.id] = Math.round((x.bodovi - bodoviEkipe(x.id, r)) * 100) / 100;
+    if (!Object.values(prije).some((b) => b !== 0)) return null;
+    // isti broj bodova: kao u poretku, bolje pivo (osim ako je pivo tek natočeno u ovoj rundi)
+    const pivo = (x) => (RUNDE[r].pitanja.some((Q) => Q.tip === 'pivo') ? 0 : x.pivo);
+    const mjesto = (x) => 1 + l.filter((y) => prije[y.id] > prije[x.id] || (prije[y.id] === prije[x.id] && pivo(y) > pivo(x))).length;
+    return Object.fromEntries(l.map((x) => [x.id, mjesto(x) - x.mjesto]));
+  }
+  // rezultat runde se ne prikazuje poslije piva (nema bodova), poslije finala (otkrio bi pobjednika) i u solo kvizu
+  const imaRezultat = (r) => !SOLO && r < RUNDE.length - 1 && RUNDE[r].pitanja.some((Q) => Q.tip !== 'pivo');
   function racunaj() {
     if (!igraId || POTREBNO.some((x) => !ucitano.has(x))) return;
     const l = listaPoretka();
     const j = JSON.stringify(l);
     if (j !== zadnjiPoredak) { zadnjiPoredak = j; db.postavi(P.poredak(igraId), l); }
+    // ispravka bodova ili skrivena ekipa dok je na TV-u rezultat runde ili ukupni poredak
+    if (stanje && stanje.faza === 'runda') { const x = listaRunde(stanje.r); if (isti(x) !== isti(stanje.lista || [])) db.azuriraj(P.stanje(igraId), { lista: x }); }
+    if (stanje && stanje.faza === 'poredak' && !SOLO) { const x = pomakPoslije(stanje.r); if (isti(x) !== isti(stanje.pomak ?? null)) db.azuriraj(P.stanje(igraId), { pomak: x }); }
     // voditelj ispravio ocjenu poslije prikaza odgovora → osvježi „najbrži“ na TV-u i telefonima
     const Qs = stanje && stanje.kljuc && RUNDE[stanje.r] && RUNDE[stanje.r].pitanja[stanje.q];
     if (stanje && stanje.faza === 'odgovor' && Qs && Qs.tip !== 'pivo') {
@@ -865,7 +889,8 @@ async function start() {
     }
     return db.azuriraj(P.stanje(igraId), upd);
   }
-  const poredak = (r) => db.postavi(P.stanje(igraId), { faza: 'poredak', set: SET.id, r, brojRundi: RUNDE.length, rundaNaziv: RUNDE[r].naziv });
+  const rezultatRunde = (r) => db.postavi(P.stanje(igraId), { faza: 'runda', set: SET.id, r, brojRundi: RUNDE.length, rundaNaziv: RUNDE[r].naziv, lista: listaRunde(r) });
+  const poredak = (r) => db.postavi(P.stanje(igraId), { faza: 'poredak', set: SET.id, r, brojRundi: RUNDE.length, rundaNaziv: RUNDE[r].naziv, pomak: SOLO ? null : pomakPoslije(r) });
   const kraj = async () => { await db.postavi(P.stanje(igraId), { faza: 'kraj', set: SET.id }); arhiviraj().catch((e) => console.error(e)); };
   const ocjena = (kljuc, eid, v) => db.postavi(`${P.ocjene(igraId)}/${kljuc}/${eid}`, v);
 
@@ -1163,7 +1188,16 @@ async function start() {
         <div class="pit">${esc(s.tekst)}</div><div class="odg-tacan">Odgovor: ${esc(s.odgovor)}</div>${s.objasnjenje ? `<p class="sivo mali">ℹ️ ${esc(s.objasnjenje)}</p>` : ''}
         <p class="sivo mali">${s.tip === 'pivo' ? `Natočilo: ${s.tacnih} ekipa` : s.veza && s.kljuc === s.veza.kljuc ? `Vezu zna: ${s.tacnih} od ${brojE()} ekipa` : `Tačno: ${s.tacnih} od ${s.odgovorilo} odgovora`}</p>`;
       if (s.q < RUNDE[s.r].pitanja.length - 1) glavno(`Sljedeće pitanje (${s.q + 2}/${s.brojPitanja})`, () => pokreni(s.r, s.q + 1));
-      else glavno(`Prikaži poredak poslije runde ${s.r + 1}`, () => poredak(s.r));
+      else if (imaRezultat(s.r)) {
+        glavno(`Rezultat runde: ${s.rundaNaziv}`, () => rezultatRunde(s.r));
+        sporedno('Preskoči na ukupni poredak', () => poredak(s.r));
+      } else glavno(`Prikaži poredak poslije runde ${s.r + 1}`, () => poredak(s.r));
+    } else if (s.faza === 'runda') {
+      const l = listaRunde(s.r), prvi = l.filter((x) => x.mjesto === 1 && x.bodovi > 0);
+      el.innerHTML = `<h3>Rezultat runde: ${esc(s.rundaNaziv)}</h3>
+        ${prvi.length ? `<p>⭐ Najbolji: <b class="zlatno">${prvi.map((x) => esc(x.ime)).join(', ')}</b> (${fmt(prvi[0].bodovi)})</p>` : ''}
+        <ul class="lista-poredak">${l.map((x) => `<li><span class="mjesto">${x.mjesto}.</span><span class="ime">${esc(x.ime)}</span><span class="bod">${fmt(x.bodovi)}</span></li>`).join('')}</ul>`;
+      glavno(`Ukupni poredak poslije runde ${s.r + 1}`, () => poredak(s.r));
     } else if (s.faza === 'poredak') {
       if (s.pauzaDo) {
         el.innerHTML = `<h3>☕ Pauza poslije runde ${s.r + 1}</h3>

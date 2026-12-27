@@ -96,6 +96,9 @@ Kratko vrijeme za odgovor, jedan odgovor po pitanju (pravila baze), i oznaka ⚠
 - Pravila baze imaju `kelt` upisano za aktivnu igru — ako se mijenja `kvizId`, promijeniti i tamo.
 - Demo igre izvan kviza (zasebni artifakti): **Rafting na Tari** (trka splavova, telefon kao veslo) i **Natoči Jelena** (točenje piva, nagrada: tura na račun kuće). Još nisu spojene s kvizom.
 
+## Rezultat runde
+Poslije zadnjeg pitanja runde panel nudi „Rezultat runde“ (faza `runda`, `stanje/lista` = `[{ id, ime, bodovi, mjesto }]`), pa „Ukupni poredak“ (faza `poredak`, `stanje/pomak` = `{ ekipa: +2 / −1 }` za strelice). Bodovi runde uključuju džoker, bonus i minuse; ručna ispravka ih odmah mijenja. Nema ga poslije piva, finala i u solo kvizu (`imaRezultat`).
+
 ## Natoči pivo za ekipu
 Runda u sredini kviza (poslije Muzike i filma) u sva tri seta: `{ tip: 'pivo', trajanje: 75 }`.
 Svaka ekipa toči jednom, svi imaju iste uslove (sjeme iz stanja). Odgovor ekipe je `{ ocjena: 0–100, vrijeme }`.

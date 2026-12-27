@@ -564,10 +564,18 @@ function prikazi() {
         ${(() => { const dz = mojDzoker === s.r && b !== 0, u = dz ? b * 2 : b; return `<span class="${u < 0 ? '' : 'zlatno'}" style="${u < 0 ? 'color:var(--crvena)' : ''}"><b>${u < 0 ? '−' + fmt(-u) : '+' + fmt(u)}</b> ${rijecBod(Math.abs(u))}${dz ? ' (džoker ×2)' : ''}</span>`; })()}${brziMoj(s)}</p>${vezaKraj(s) ? '' : vezaKutija(s, false)}`);
     }
 
+    case 'runda': {
+      const l = s.lista || [], ja = l.find((x) => x.id === ekipaId);
+      const red = (x) => `<li class="${x.id === ekipaId ? 'ja' : ''}"><span class="mjesto">${x.mjesto}.</span><span class="ime">${esc(x.ime)}${x.mjesto === 1 && x.bodovi > 0 ? ' ⭐' : ''}</span><span class="bod">${fmt(x.bodovi)}</span></li>`;
+      return postaviHtml(`<span class="znacka">Rezultat runde</span><h2>${esc(s.rundaNaziv)}</h2>
+        ${ja ? `<p>${ja.mjesto === 1 && ja.bodovi > 0 ? '⭐ Najbolji ste u ovoj rundi! ' : ''}Bodovi u rundi: <b class="zlatno">${fmt(ja.bodovi)}</b> · <b>${ja.mjesto}.</b> mjesto od ${l.length}</p>` : ''}
+        <ul class="lista-poredak">${l.slice(0, 5).map(red).join('')}${ja && l.indexOf(ja) > 4 ? red(ja) : ''}</ul>`);
+    }
+
     case 'poredak': {
       const ja = mojePoredak();
       return postaviHtml(`${s.pauzaDo ? `<div class="pauza-tel">☕ Pauza — nastavljamo za <b id="pauzaSat">${fmtSek(Math.max(0, Math.ceil((s.pauzaDo - db.sad()) / 1000)))}</b><br><small>Telefon ostaje na stolu 😉</small></div>` : ''}<h2>Poredak poslije runde ${s.r + 1}</h2>
-        ${ja ? `<p>Vi ste <b class="zlatno">${ja.mjesto}.</b> od ${poredak.length} s <b>${fmt(ja.bodovi)}</b> bodova.</p>` : ''}
+        ${ja ? `<p>Vi ste <b class="zlatno">${ja.mjesto}.</b> od ${poredak.length} s <b>${fmt(ja.bodovi)}</b> bodova.${((n) => (!n ? '' : n > 0 ? ` <b style="color:#7fdca0">▲${n}</b>` : ` <b style="color:#ff9a8c">▼${-n}</b>`))((s.pomak || {})[ekipaId])}</p>` : ''}
         ${listaPoretka(5)}`);
     }
 
