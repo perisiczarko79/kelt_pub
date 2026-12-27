@@ -204,7 +204,7 @@ https://kelt-pub.vercel.app/kviz/veza.html — otvori na telefonu za stolom ili 
 
 ## Runda „Plus ili minus“ (ponuđeni odgovori)
 - Obično pitanje (bez `tip`) s poljem `ponudjeni` (3 ili 4 odgovora); `o` mora biti jedan od ponuđenih.
-- Telefon: velika dugmad A–D, tap šalje odmah (bez mijenjanja). TV: ponuđeni odgovori u mreži 2×2; poslije rješenja tačan zeleno i uz svaki koliko ga je ekipa izabralo.
+- Telefon: velika dugmad A–D, tap šalje odmah (bez mijenjanja). Ispod je „Preskoči“: kao odgovor se upiše `PRESKOCENO` (0 bodova), pa ekipa ulazi u brojač i TV može javiti da su svi odgovorili; poslije rješenja `stanje/preskocilo` kaže koliko ih je. TV: ponuđeni odgovori u mreži 2×2; poslije rješenja tačan zeleno i uz svaki koliko ga je ekipa izabralo.
 - Bodovi: tačno +2, netačno −2, bez odgovora 0. Bonus za brzinu (+1,5/+1/+0,5) kao na pitanjima iz oblasti. Džoker duplira i plus i minus (netačno sa džokerom = −4).
 - Panel: ručna ispravka ✓ / 0 / ✗ −2. Tačan odgovor ne ide u `stanje` dok voditelj ne prikaže rješenje.
 

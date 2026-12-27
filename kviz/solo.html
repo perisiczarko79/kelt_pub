@@ -131,7 +131,7 @@ const PRAVILA = `<h3>Pitanja</h3><ul>
     <li>Tačan odgovor nosi <b>2 boda</b>, djelimično tačan <b>1</b>.</li>
     <li>Sitne greške u kucanju se priznaju, a slova č, ć, š, ž i đ nisu obavezna.</li>
     <li>Zadnje pitanje Runde veze i svako pitanje u finalu nose <b>4 boda</b>.</li>
-    <li>➕➖ <b>Plus ili minus</b> (Kviz 1): tapneš jedan od ponuđenih odgovora. Tačno <b>+2</b>, netačno <b>−2</b>, bez odgovora <b>0</b>. Džoker duplira i plus i minus.</li></ul>
+    <li>➕➖ <b>Plus ili minus</b> (Kviz 1): tapneš jedan od ponuđenih odgovora. Tačno <b>+2</b>, netačno <b>−2</b>, „Preskoči“ ili bez odgovora <b>0</b>. Džoker duplira i plus i minus.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan za cijeli kviz. Igraš ga dok je runda najavljena, prije prvog pitanja. Duplira bodove te runde. Ne važi u igrama i finalu.</li></ul>
   <h3>🎮 Igre</h3><ul>
@@ -367,7 +367,7 @@ const ZAMJENE = [
   [/Pauza za šank: svaka ekipa jednom toči.*/, 'Pauza za šank: jednom točiš pivo na telefonu — pivo do zlatne linije, pjena do ruba. Bez bodova u kvizu.'],
   [/^Natoči pivo za ekipu$/, 'Natoči pivo'],
   [/^Niste poslali odgovor\.$/, 'Bez odgovora.'], [/^Niste odgovorili\.$/, 'Bez odgovora.'], [/^Niste natočili pivo\.$/, 'Pivo nije natočeno.'],
-  [/— tapnite jedan\./, '— tapni jedan.'], [/^Vi ste izabrali:/, 'Tvoj izbor:'],
+  [/— tapnite jedan\./, '— tapni jedan.'], [/^Preskočili ste pitanje\.$/, 'Pitanje preskočeno.'], [/^Vi ste izabrali:/, 'Tvoj izbor:'],
   [/^Vi ste napisali:/, 'Tvoj odgovor:'], [/^Vi:/, 'Ti:'], [/\(vi: /, '(ti: '], [/^✓ vi$/, '✓ ti'],
   [/Riješili ste: /, 'Riješeno: '], [/Niste riješili ništa\./, 'Ništa nije riješeno.'], [/otvorili ste (\d+) polja/, 'otvorenih polja: $1'],
   [/Imate jedan džoker za cijeli kviz\. Igrate li ga na ovu rundu\?/, 'Imaš jedan džoker za cijeli kviz. Igraš li ga na ovu rundu?'],

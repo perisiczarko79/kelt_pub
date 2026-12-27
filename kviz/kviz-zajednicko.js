@@ -497,6 +497,10 @@ export function budanEkran() {
 export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedno točenje po ekipi · najbolje pivo = tura na račun kuće 🍺';
 
 // ---------- Asocijacije ----------
+// „Plus ili minus“: dugme „Preskoči“ upiše ovaj tekst kao odgovor (0 bodova, ulazi u brojač „odgovorilo“)
+export const PRESKOCENO = '⏭ Preskočeno';
+// 1 ekipa, 2–4 ekipe, 5–20 ekipa, 21 ekipa, 22 ekipe …
+export const rijecEkipa = (n) => { const j = n % 10, d = n % 100; return j >= 2 && j <= 4 && (d < 12 || d > 14) ? 'ekipe' : 'ekipa'; };
 export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
 // Bodovanje kao u TV Slagalici (decembar 2026), samo s manjim brojevima:
@@ -642,7 +646,7 @@ export const PRAVILA_NAJAVA = [
     ['🍀 Krećemo', 'Naručite piće, telefon na sto i sretno!']
   ]]
 ];
-const NAJAVA_PLUS_MINUS = ['➕➖ Plus ili minus', 'Jedna runda ima ponuđene odgovore. Tačan nosi 2 boda, a pogrešan odnosi 2. Ako ne znate, ne morate odgovoriti, to je nula. Džoker duplira i plus i minus.'];
+const NAJAVA_PLUS_MINUS = ['➕➖ Plus ili minus', 'Jedna runda ima ponuđene odgovore. Tačan nosi 2 boda, a pogrešan odnosi 2. Ako ne znate, tapnite „Preskoči“, to je nula. Džoker duplira i plus i minus.'];
 // RUNDE izabranog kviza: „Plus ili minus“ se pominje samo ako ga taj kviz ima
 export const najavaHtml = (RUNDE = []) => PRAVILA_NAJAVA.map(([dio, l]) => [dio, RUNDE.some((R) => R.pitanja.some((q) => q.ponudjeni)) ? l.flatMap((x) => (x[0] === '🔗 Runda veza' ? [NAJAVA_PLUS_MINUS, x] : [x])) : l]).map(([dio, l]) => `<p class="mali zlatno" style="margin:14px 0 6px;font-weight:800">${esc(dio)}</p>` +
   l.map(([n, t]) => `<p style="margin:0 0 10px;line-height:1.45"><b>${esc(n)}</b><br>${esc(t)}</p>`).join('')).join('');
@@ -657,7 +661,7 @@ export function pravilaHtml() {
     <li>Tačan odgovor <b>2 boda</b>, djelimično tačan <b>1</b> (npr. jedan od dva dijela).</li>
     <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>, po vremenu slanja odgovora. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
     <li>Svako pitanje u finalu nosi <b>4 boda</b>.</li>
-    <li>➕➖ <b>Plus ili minus</b> (ponuđeni odgovori): tapnete jedan od ponuđenih — tačno <b>+2</b>, netačno <b>−2</b>, bez odgovora <b>0</b>. Bonus za brzinu važi; džoker duplira i plus i minus.</li></ul>
+    <li>➕➖ <b>Plus ili minus</b> (ponuđeni odgovori): tapnete jedan od ponuđenih — tačno <b>+2</b>, netačno <b>−2</b>, „Preskoči“ ili bez odgovora <b>0</b>. Bonus za brzinu važi; džoker duplira i plus i minus.</li></ul>
   <h3>🔗 Runda veza</h3><ul>
     <li>Svi odgovori u rundi imaju nešto zajedničko. ${esc(PRAVILA_VEZA)}.</li>
     <li>Vezu možete pogađati od drugog pitanja, <b>jednom po pitanju</b>, dugmetom „Znamo vezu“. Svaki promašaj odnosi 2 boda, a džoker tu kaznu ne duplira. Na zadnjem pitanju kazne nema.</li></ul>
