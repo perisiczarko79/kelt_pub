@@ -69,7 +69,7 @@ button.sporedno { background: transparent; color: var(--krem); border: 1px solid
 button.opasno { background: var(--crvena); color: #fff; }
 button.puno { width: 100%; }
 
-input[type=text], input[type=number], input[type=password] {
+input[type=text], input[type=number], input[type=password], input[type=email], textarea {
   font: inherit; width: 100%; padding: 14px; font-size: 1.1rem;
   border-radius: 12px; border: 2px solid rgba(217, 169, 59, .4);
   background: rgba(0, 0, 0, .25); color: var(--krem); outline: none;
