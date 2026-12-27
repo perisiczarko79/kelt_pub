@@ -79,6 +79,17 @@ export const RUNDE = [
     ]
   },
   {
+    naziv: 'Plus ili minus',
+    opis: 'Ponuđena su 4 odgovora — tapnite jedan. Tačno +2, netačno −2, bez odgovora 0. Džoker duplira i plus i minus.',
+    pitanja: [
+      { p: 'Koja planeta je najbliža Suncu?', ponudjeni: ['Venera', 'Merkur', 'Mars', 'Zemlja'], o: 'Merkur', objasnjenje: 'Ipak, najtoplija je Venera, zbog guste atmosfere.' },
+      { p: 'Koji okean je najveći?', ponudjeni: ['Atlantski', 'Indijski', 'Tihi', 'Sjeverni ledeni'], o: 'Tihi', objasnjenje: 'Pokriva skoro trećinu Zemlje, više nego sva kopna zajedno.' },
+      { p: 'Koliko zvjezdica ima zastava Evropske unije?', ponudjeni: ['10', '12', '15', '27'], o: '12', objasnjenje: 'Broj zvjezdica nema veze s brojem država članica.' },
+      { p: 'Koliko tipki ima standardni klavir?', ponudjeni: ['76', '80', '88', '96'], o: '88', objasnjenje: 'Od toga su 52 bijele i 36 crnih.' },
+      { p: 'Koji sisar jedini zaista leti?', ponudjeni: ['Leteća vjeverica', 'Slijepi miš', 'Leteći lemur', 'Leteći oposum'], o: 'Slijepi miš', objasnjenje: 'Ostali samo jedre s drveta na drvo.' }
+    ]
+  },
+  {
     naziv: 'Natoči pivo za ekipu',
     opis: 'Pauza za šank: svaka ekipa jednom toči pivo na telefonu — pivo do zlatne linije, pjena do ruba. Najbolje natočeno pivo dobija turu na račun kuće! Bez bodova u kvizu.',
     bezDzokera: true,
