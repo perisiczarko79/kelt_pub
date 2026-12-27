@@ -73,7 +73,7 @@ export const RUNDE = [
       { p: 'Na kom novozelandskom ostrvu su glavni grad Velington i najveći grad Okland?', o: 'Sjeverno ostrvo', prihvati: ['sjeverno ostrvo', 'sjeverno', 'severno ostrvo', 'sjeverni otok', 'north island'], objasnjenje: 'Novi Zeland čine dva velika ostrva, Sjeverno i Južno; na Sjevernom živi oko tri četvrtine stanovnika.' },
       {"p": "Koja južnoamerička država ima ustavni glavni grad Sukre, a sjedište vlade u La Pazu, visoko u Andima?", "o": "Bolivija", "prihvati": ["bolivija", "bolivia"], "objasnjenje": "La Paz je na oko 3.600 m — najviše sjedište vlade na svijetu."},
       {"p": "U kom pojasu vegetacije se najčešće nalazi permafrost — tlo koje je stalno zamrznuto?", "o": "Tundra", "prihvati": ["tundra", "tundri", "tundre"], "objasnjenje": "Permafrost ima i u tajgi, ali je najrašireniji u tundri."},
-      {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi pola boda)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]], "objasnjenje": "Brazil zauzima skoro polovinu kontinenta."},
+      {"p": "Samo dvije južnoameričke države ne graniče sa Brazilom. Koje su to? (svaka nosi 1 bod)", "o": "Čile i Ekvador", "dijelovi": [["čile", "cile", "chile"], ["ekvador", "ecuador"]], "objasnjenje": "Brazil zauzima skoro polovinu kontinenta."},
       {"p": "Kmerski jezik se govori u više država, ali je službeni samo u jednoj. U kojoj?", "o": "Kambodža", "prihvati": ["kambodža", "kambodza", "cambodia", "kampučija"], "objasnjenje": "Kmeri su sagradili i čuveni hram Angkor Vat."},
       {"p": "Koji grad Evropske unije ima najviše stanovnika u granicama samog grada?", "o": "Berlin", "prihvati": ["berlin"], "objasnjenje": "Oko 3,7 miliona; Pariz je veći samo kad se računa cijelo šire gradsko područje."},
       {"p": "Koja država ima najdužu kopnenu granicu na svijetu, preko 22.000 km?", "o": "Kina", "prihvati": ["kina", "china", "narodna republika kina"], "objasnjenje": "Graniči sa 14 država — kao i Rusija."},
@@ -112,11 +112,11 @@ export const RUNDE = [
       { p: 'Za koji film je Kevin Kostner dobio Oskara za režiju?', o: 'Ples s vukovima', prihvati: ['ples s vukovima', 'ples sa vukovima', 'plesovi s vukovima', 'plesač s vukovima', 'dances with wolves'], objasnjenje: 'Film je osvojio sedam Oskara, među njima i onaj za najbolji film.' },
       {"p": "Pod kojim „psećim“ imenom nastupa američki reper Armando Kristijan Perez?", "o": "Pitbul", "prihvati": ["pitbul", "pitbull", "pit bull", "pit bul"], "objasnjenje": "Rođen je u Majamiju, u porodici kubanskih doseljenika."},
       {"p": "Koji član Bitlsa je za album „Abbey Road“ napisao i „Something“ i „Here Comes the Sun“?", "o": "Džordž Harison", "prihvati": ["džordž harison", "george harrison", "harison", "harrison", "dzordz harison"], "objasnjenje": "Harison je obično imao samo jednu-dvije pjesme po albumu — ovo su mu dvije najpoznatije."},
-      {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
-      {"p": "Koji isti naziv nose Bouvijev singl i balada grupe Blek Sabat, oba iz 1972?", "o": "Changes", "prihvati": ["changes", "čendžiz", "cendziz", "čejndžiz", "promjene"], "objasnjenje": "Bouvijeva je s albuma „Hunky Dory“, a pjesma Blek Sabata s albuma „Vol. 4“."},
       { p: 'Kako se zove autobuska firma iz filma „Ko to tamo peva“?', o: 'Krstić i sin', prihvati: ['krstić i sin', 'krstic & sin', 'krstić sin'], pola: ['krstić'], objasnjenje: 'Konduktera Krstića glumi Pavle Vuisić, a sina Miška, vozača, Aleksandar Berček.' },
-      { p: 'Iz kog grada je grupa Zoster?', o: 'Mostar', prihvati: ['mostar'], objasnjenje: 'Grupa je osnovana 2000. godine.' },
+      {"p": "Liverpulova himna „You'll Never Walk Alone“ je pjesma iz kog mjuzikla?", "o": "Karusel (Carousel)", "prihvati": ["karusel", "carousel", "karusel carousel", "vrtuljak", "ringišpil"], "objasnjenje": "Mjuzikl Rodžersa i Hamerstina iz 1945; navijači su je preuzeli 60-ih, u verziji grupe Gerry and the Pacemakers."},
       { p: 'Šta je Vilson, jedini „prijatelj“ Toma Henksa na pustom ostrvu?', o: 'Lopta', prihvati: ['lopta', 'odbojkaška lopta', 'lopta za odbojku'], objasnjenje: 'Odbojkaška lopta iz filma „Cast Away“ (2000); ime je dobila po proizvođaču.' },
+      {"p": "Koji isti naziv nose Bouvijev singl i balada grupe Blek Sabat, oba iz 1972?", "o": "Changes", "prihvati": ["changes", "čendžiz", "cendziz", "čejndžiz", "promjene"], "objasnjenje": "Bouvijeva je s albuma „Hunky Dory“, a pjesma Blek Sabata s albuma „Vol. 4“."},
+      { p: 'Iz kog grada je grupa Zoster?', o: 'Mostar', prihvati: ['mostar'], objasnjenje: 'Grupa je osnovana 2000. godine.' },
       { p: 'Koji instrument Ijan Anderson iz grupe Jethro Tull svira stojeći na jednoj nozi?', o: 'Flauta', prihvati: ['flauta', 'flute'], objasnjenje: 'Grupa nosi ime engleskog poljoprivrednika iz 18. vijeka, izumitelja sijačice.' },
       { p: 'U kom engleskom gradu se dešava serija „Piki Blajnders“?', o: 'Birmingem', prihvati: ['birmingem', 'birmingham', 'birmingen'], objasnjenje: 'Radnja počinje 1919, a Tomija Šelbija glumi Kilijan Marfi.' },
     ]
@@ -143,16 +143,16 @@ export const RUNDE = [
     naziv: 'Runda veza',
     opis: 'Odgovori 1–9 imaju nešto zajedničko; deseto pitanje traži tu vezu.',
     pitanja: [
-      { p: 'Koja muza je u grčkoj mitologiji zaštitnica istorije?', o: 'Klio', prihvati: ['klio', 'klia', 'clio'] },
-      { p: 'Kako se zove divlji konj sjevernoameričkih prerija?', o: 'Mustang', prihvati: ['mustang', 'mustanzi'] },
       { p: 'Koji španski grad, nekadašnja prijestonica, je vijekovima poznat po čeliku i mačevima?', o: 'Toledo', prihvati: ['toledo'] },
-      { p: 'Kako se završava latinska izreka „Per aspera ad …“ (kroz trnje do zvijezda)?', o: 'Astra', prihvati: ['astra', 'ad astra'] },
-      { p: 'Koji sport je Tajger Vuds učinio svjetski popularnim?', o: 'Golf', prihvati: ['golf'] },
-      { p: 'Koja je najveća divlja mačka Amerike?', o: 'Jaguar', prihvati: ['jaguar'] },
-      { p: 'Koje ostrvo Balearskog arhipelaga je poznato po noćnom životu i DJ-evima?', o: 'Ibica', prihvati: ['ibica', 'ibiza', 'ibisa'] },
       { p: 'Kako se na španskom kaže zabava ili proslava?', o: 'Fiesta', prihvati: ['fiesta', 'fijesta'] },
+      { p: 'Koja je najveća divlja mačka Amerike?', o: 'Jaguar', prihvati: ['jaguar'] },
+      { p: 'Koja muza je u grčkoj mitologiji zaštitnica istorije?', o: 'Klio', prihvati: ['klio', 'klia', 'clio'] },
+      { p: 'Koje ostrvo Balearskog arhipelaga je poznato po noćnom životu i DJ-evima?', o: 'Ibica', prihvati: ['ibica', 'ibiza', 'ibisa'] },
+      { p: 'Kako se završava latinska izreka „Per aspera ad …“ (kroz trnje do zvijezda)?', o: 'Astra', prihvati: ['astra', 'ad astra'] },
       { p: 'Koji sport igraju jahači na konjima, udarajući lopticu dugim palicama?', o: 'Polo', prihvati: ['polo'] },
-      { p: 'Šta povezuje svih devet odgovora?', o: 'Modeli automobila', bodovi: 2, objasnjenje: 'Renault Clio, Ford Mustang, Seat Toledo, Opel Astra, VW Golf, Jaguar, Seat Ibiza, Ford Fiesta, VW Polo.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto', 'kola', 'modeli kola'], pola: ['marke automobila', 'marke auta'] }
+      { p: 'Koji sport je Tajger Vuds učinio svjetski popularnim?', o: 'Golf', prihvati: ['golf'] },
+      { p: 'Kako se zove divlji konj sjevernoameričkih prerija?', o: 'Mustang', prihvati: ['mustang', 'mustanzi'] },
+      { p: 'Šta povezuje svih devet odgovora?', o: 'Automobili', bodovi: 2, objasnjenje: 'Seat Toledo, Ford Fiesta, Jaguar, Renault Clio, Seat Ibiza, Opel Astra, VW Polo, VW Golf, Ford Mustang.', prihvati: ['modeli automobila', 'automobili', 'auta', 'modeli auta', 'imena automobila', 'nazivi automobila', 'auto', 'kola', 'modeli kola', 'marke automobila', 'marke auta', 'marke kola', 'vozila'] }
     ]
   },
   {
@@ -160,11 +160,11 @@ export const RUNDE = [
     opis: 'Svako pitanje nosi 4 boda. Džoker ne važi.',
     bezDzokera: true,
     pitanja: [
-      {"p": "Svi znaju gdje se prave Mercedes, Audi i Folksvagen. A u kom gradu se pravio istočnonjemački Vartburg?", "o": "Ajzenah (Eisenach)", "prihvati": ["ajzenah", "eisenach", "ajzenach", "ajsenah"], "bodovi": 2, "objasnjenje": "Auto je dobio ime po dvorcu Vartburg iznad Ajzenaha."},
       {"p": "U kojoj evropskoj državi je pivo bilo zabranjeno od 1915. sve do 1989. godine?", "o": "Island", "prihvati": ["island", "iceland"], "bodovi": 2, "objasnjenje": "Zabrana je ukinuta 1. marta 1989 — Islanđani taj dan i danas slave kao Dan piva."},
       { p: 'Koji skijaš je Jugoslaviji donio prvu zimsku olimpijsku medalju, u Sarajevu 1984?', o: 'Jure Franko', prihvati: ['jure franko', 'franko', 'jure franco'], bodovi: 2, objasnjenje: 'Srebro u veleslalomu; Sarajevo je skandiralo „Volimo Jureka više od bureka“.' },
       { p: 'Kojoj planeti jedan okret oko ose traje duže nego put oko Sunca?', o: 'Venera', prihvati: ['venera', 'venus'], bodovi: 2, objasnjenje: 'Okret traje 243 zemaljska dana, a put oko Sunca 225.' },
-      { p: 'Koje je boje „crna kutija“ u avionu?', o: 'Narandžasta', prihvati: ['narandžasta', 'narandzasta', 'narančasta', 'narancasta', 'oranž', 'orange'], bodovi: 2, objasnjenje: 'Da se lakše nađe poslije nesreće.' }
+      { p: 'Koje je boje „crna kutija“ u avionu?', o: 'Narandžasta', prihvati: ['narandžasta', 'narandzasta', 'narančasta', 'narancasta', 'oranž', 'orange'], bodovi: 2, objasnjenje: 'Da se lakše nađe poslije nesreće.' },
+      {"p": "Svi znaju gdje se prave Mercedes, Audi i Folksvagen. A u kom gradu se pravio istočnonjemački Vartburg?", "o": "Ajzenah (Eisenach)", "prihvati": ["ajzenah", "eisenach", "ajzenach", "ajsenah"], "bodovi": 2, "objasnjenje": "Auto je dobio ime po dvorcu Vartburg iznad Ajzenaha."}
     ]
   }
 ];
