@@ -59,12 +59,12 @@ Bodovi u tabeli su oni koje ekipe dobiju (već ×2, vidi `MNOZILAC`). U `pitanja
 |---|---|---|
 | `mojbroj` | `cilj`, `brojevi` (6), `rjesenje` | tačno 4; najbliži 2 ako niko ne pogodi |
 | `spojnice` | `naslov`, `parovi` [[lijevo, desno]…], `bodPoParu` | 1 po paru (`bodPoParu` 0,5 × 2) |
-| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 2 (1 ako 3–4 otvorena polja); konačno 4 / 3 / 2 po otvorenim poljima + 2 po neriješenoj koloni; pogrešan odgovor zaključa tablu 5 s |
+| `asocijacija` | `kolone` (4 × `polja`, `rjesenje`, `prihvati`), `konacno`, `prihvatiKonacno` | svaka ekipa svoja tabla; kolona 1 + 0,5 po neotvorenom polju; konačno 3 + neriješene kolone po istom pravilu (kao u TV Slagalici); pogrešan odgovor zaključa tablu 5 s |
 | `sef` | `sifra` (4 indeksa simbola: 0 smajli, 1 tref, 2 pik, 3 srce, 4 karo, 5 zvijezda — kao u Skočku) | 1–3 pokušaja 6, 4–5 → 4, 6. → 2 |
 
-U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+3 / +2 / +1** (kolona asocijacije +2 / +1 / +0,5). Bonus se čuva odvojeno od ocjene (`brzina/{kljuc}`), pa ga džoker ne duplira. `trajanje` (sekunde) se može zadati po igri.
+U svim igrama prvi, drugi i treći po brzini (među tačnima) dobijaju **+3 / +2 / +1** (u asocijaciji samo za konačno). Bonus se čuva odvojeno od ocjene (`brzina/{kljuc}`), pa ga džoker ne duplira. `trajanje` (sekunde) se može zadati po igri.
 
-Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena).
+Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljena). Ne važi u rundama s igrama (svako pitanje s `tip`), ni gdje je `bezDzokera: true` (`dzokerVazi`).
 
 ## Baza (Realtime Database)
 
@@ -143,6 +143,21 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Reklama: za nove snimke ekrana privremeno kopiraj `promo/pitanja-promo.js` kao sljedeći `pitanja-N.js`, pa ga obriši.
 
 
+## Solo kviz: solo.html
+- https://kelt-pub.vercel.app/kviz/solo.html — cijeli kviz za jednog igrača, bez voditelja (izbor između kvizova iz spiska `JAVNI`): 20 s po pitanju, igre traju 3/4 vremena, bez bonusa za brzinu, rezultat i poziv na kviz na kraju.
+- Koristi prave `igra.html` i `voditelj.html` u okvirima (`?demo=solo`); `solo.html` umjesto voditelja pritiska dugmad panela. Ako se promijeni natpis glavnog dugmeta na panelu, promijeni i `DUGME` u `solo.html`; rečenice o TV-u i ekipama se mijenjaju u `ZAMJENE`.
+- Igre se uklapaju u jedan ekran (`UKLOPI` u `solo.html`), a „Počni kviz“ na Androidu otvara cijeli ekran. Test: visina 560–830 px.
+- Sve ostaje u tabu (sessionStorage), ništa ne ide u bazu i skida se samo izabrani kviz. **Novi kviz u solo:** dodaj njegov broj u `JAVNI` u `solo.html`, tek kad je odigran u pubu i kad Žarko odobri. `solo.html?kviz=2` otvara određeni kviz. Datum u pozivu: `KVIZ` na vrhu skripte (poslije datuma se sam skloni).
+
+## Prava igra preko cijelog ekrana: igra2.html
+- https://kelt-pub.vercel.app/kviz/igra2.html — okvir oko obične `igra.html`: cijeli ekran, zaključana rotacija, okvir se smanji kad se otvori tastatura, igre staju u jedan ekran (`uklapanje.js`, isto koristi i solo). `igra.html` se ne mijenja.
+- Podijeljen ekran (kviz na pola, pretraga na drugoj polovini) igraču pokaže upozorenje, a panelu se javi kao izlazak iz aplikacije.
+  Hvata se i ekran podijeljen prije otvaranja kviza (nizak prozor uspravnog telefona). Tastatura, okretanje, zum, traka s
+  obavještenjima i izlaz iz cijelog ekrana ne dižu uzbunu.
+- Mozilla na telefonu ne može prijaviti ekipu (tu se pretraga preko kviza ne vidi): umjesto prijave stoji „Kviz se igra u Chromeu“ i kopiranje linka. Isto i preko `igra.html`. Ko je već prijavljen igra dalje, solo radi. Oznaka `preg: 'Mozilla'` na panelu ostaje za računare i slično.
+- Huawei Browser se sam prebaci na `igra.html` (`igra2.html?nova` ga zadrži na novoj, za probu).
+- Ista baza i ista ekipa na telefonu: ako nešto zapne, ekipa na istom telefonu i u istom pregledniku otvori `igra.html` i nastavlja. QR na TV-u i link u panelu vode na `igra2.html` (`igraUrl` u `ekran.html` i `voditelj.html`).
+
 ## Stranica za goste: upoznaj.html
 - https://kelt-pub.vercel.app/kviz/upoznaj.html — link za reklamu (story): kako izgleda veče, 10 rundi, bodovanje, česta pitanja i proba svih igara (pitanje, Moj broj, spojnice, asocijacija, sef, točenje piva). Radi bez Firebasea, ništa ne čuva. Koristi pitanja iz Kviza 1 (probni, javni) i `pravilaHtml()`, pa su pravila uvijek ista kao u igri. Nigdje nema pravog QR koda.
 
@@ -161,7 +176,8 @@ Kad ekipa tokom pitanja (prije slanja odgovora) napusti stranicu, iskoči crvena
 Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne funkcije: `iskoci` i `pratiIzlaske` u `kviz-zajednicko.js`.
 
 ## Bodovanje (od 22.12.2026, udvostručeno + bonus za brzinu)
-- `MNOZILAC = 2` u `kviz-zajednicko.js`: u `pitanja-N.js` se i dalje piše stari broj (`bodovi: 2` za finale/vezu), sistem ga množi. Tačno 2, djelimično 1, finale i zadnje pitanje veze 4.
+- `MNOZILAC = 2` u `kviz-zajednicko.js`: u `pitanja-N.js` se i dalje piše stari broj (`bodovi: 2` za finale/vezu), sistem ga množi. Tačno 2, djelimično 1, finale 4. Zadnje pitanje Runde veza u solo kvizu nosi 4, a u pravom kvizu 1, jer se veza može pogoditi ranije.
+- **Runda veza** (`jeVeza`: naziv sadrži „veza“): od 2. pitanja telefon nudi „Znamo vezu“, jedan pokušaj po pitanju. Pokušaj ide u `pokusaji/{r}-{q}/{ekipa}/veza`, panel ga provjeri (`sudiVezu`), upiše `presude`, `rijeseno/{r}-{zadnje}/{ekipa}/veza` i odmah ocjenu zadnjeg pitanja (`bodVeze`: 9, 8, 7 … 2). Vrijednost ide po stvarno prikazanim odgovorima (`ocjene/{r}-prikazano/p{q}`), pa skok ili povratak na rundu ne vraća bodove, a kad je veza otkrivena dugmeta više nema. U solo kvizu svega ovoga nema. Pogrešan pokušaj nosi −2 (`KAZNA_VEZE`), upisan kao `ocjene/{r}-{q}k/{ekipa}`; džoker ga ne duplira. Voditelj pogrešan pokušaj može priznati ručno, pa se briše ta kazna i sve poslije nje; ako ekipa ima raniji pogrešan pokušaj, i on se može priznati.
 - **Bonus za brzinu na pitanjima iz oblasti** (`BONUS_PITANJA`): prva tri *potpuno* tačna odgovora po vremenu slanja (strogo, u milisekundama) dobijaju +1,5 / +1 / +0,5. Ne važi u Rundi veza i finalu (`rundaBezBonusa`; može i `bezBonusa: true` na rundi). Džoker ga ne duplira. Računa se uživo iz ocjena, pa ručna ispravka ✓/✗ odmah mijenja ko je dobio bonus (i na TV-u).
 - Igre ×2: Moj broj 4 (najbliži 2), Spojnice 1 po paru, Sef 6/4/2, Asocijacija kolona 2 (1), konačno 4/3/2 + 2 po neriješenoj koloni; bonus u igrama +3/+2/+1, za kolonu +2/+1/+0,5.
 - Panel prikazuje vrijeme u desetinkama i ⚡ mjesto; TV pokazuje ko je dobio bonus (vrijeme u stotinkama), telefon u desetinkama. Isto i za igre: Moj broj (najbrži tačni), Spojnice (najbrži sa svim parovima), Sef, Asocijacija (najbrži do konačnog). U igrama je bonus već u bodovima igre.
@@ -186,3 +202,11 @@ https://kelt-pub.vercel.app/kviz/veza.html — otvori na telefonu za stolom ili 
 - Telefon: velika dugmad A–D, tap šalje odmah (bez mijenjanja). TV: ponuđeni odgovori u mreži 2×2; poslije rješenja tačan zeleno i uz svaki koliko ga je ekipa izabralo.
 - Bodovi: tačno +2, netačno −2, bez odgovora 0. Bonus za brzinu (+1,5/+1/+0,5) kao na pitanjima iz oblasti. Džoker duplira i plus i minus (netačno sa džokerom = −4).
 - Panel: ručna ispravka ✓ / 0 / ✗ −2. Tačan odgovor ne ide u `stanje` dok voditelj ne prikaže rješenje.
+
+## Loš internet (čuvar učitavanja)
+- Ako se Firebase, zajednički fajl ili fajl kviza ne skine, stranica pokaže „📶 Slab internet — povezujem se ponovo…“, provjerava svake 3 s baš taj fajl (ne stranicu) i sama se osvježi kad proradi (`window.kvizCuvar`). Ako ni 4 osvježavanja ne pomognu, provjerava svakih 15 s — nema vrtnje u krug.
+- `setovi.js`: 404 = tog kviza nema; prekid veze nije isto — 4 pokušaja, pa `mreza: true`. Import koji padne iako se fajl čita proba se još jednom s novom adresom (pregledač pamti prekid). Panel ne radi dok se svi kvizovi ne skinu.
+- Panel nikad ne ocjenjuje igru po kvizu koji nije njen (`nepoznatSet`): sam pokušava skinuti taj kviz svakih 5 s i osvježi se čim uspije. „Završi tu igru“ arhivira poredak iz baze.
+- Vrijeme pitanja se produži za onoliko koliko je panel stajao (pozadina, zatvoren, bez interneta duže od 12 s); obično osvježavanje ga ne mijenja. Mjeri se po `stanje/otkucaj` iz baze.
+- Ručni bodovi (✓ ½ ✗, odnosno − / +) mogu se dati i ekipi koja nije poslala odgovor; bez bonusa za brzinu.
+- Asocijacija: telefon ne šalje novi pokušaj dok prethodni nema presudu.

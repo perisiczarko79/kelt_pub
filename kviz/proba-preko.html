@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Proba: pretraga preko stranice</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #0b2318; color: #f3ead2; font: 1rem/1.45 system-ui, sans-serif; min-height: 100vh; }
+  h1 { font-size: 1.25rem; margin: 0 0 10px; }
+  button { display: block; width: 100%; margin: 10px 0; padding: 15px; border: 1px solid #d9a93b; border-radius: 12px; background: none; color: #f3ead2; font: 700 1.02rem system-ui, sans-serif; text-align: left; }
+  button.g { background: #d9a93b; color: #0b2318; text-align: center; }
+  input { width: 100%; padding: 13px; font-size: 1.05rem; border-radius: 12px; border: 1px solid #d9a93b; background: #123a26; color: #fff; }
+  #sat { font-size: 2.6rem; font-weight: 800; color: #f0c95e; }
+  #uputa { font-size: 1.25rem; font-weight: 700; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .78rem/1.4 ui-monospace, monospace; background: #071a11; padding: 10px; border-radius: 10px; user-select: text; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!-- Samo proba, nije dio kviza: bilježi šta pregledač javi dok je pretraga ekrana preko stranice. Ništa se ne šalje i ne čuva. -->
+<div id="meni">
+  <h1>Proba: vidi li se pretraga ekrana</h1>
+  <p>Uradi sve tri probe, pa na kraju kopiraj rezultat.</p>
+  <button data-t="obicno">1. Obična stranica</button>
+  <button data-t="cijeli">2. Cijeli ekran</button>
+  <button data-t="tastatura">3. Otvorena tastatura</button>
+  <div id="rez" hidden><button class="g" id="kopiraj">Kopiraj rezultat</button><pre id="ispis"></pre></div>
+</div>
+<div id="rad" hidden>
+  <div id="sat">0</div>
+  <p id="uputa"></p>
+  <input id="polje" placeholder="Polje za upis" autocomplete="off" hidden>
+  <button class="g" id="gotovo" hidden>Vratio sam se</button>
+</div>
+<script>
+var $ = function (i) { return document.getElementById(i); }, NAZIV = { obicno: '1. OBIČNO', cijeli: '2. CIJELI EKRAN', tastatura: '3. TASTATURA' };
+var MIR = 5, t = null, rez = {};
+function sek() { return (performance.now() - t.p) / 1000; }
+function pisi(x) { if (t) t.log.push(sek().toFixed(1) + ' ' + x); }
+// 1) događaji koje pregledač javi
+function slusaj(o, ime, lista) { lista.split(' ').forEach(function (d) { o.addEventListener(d, function (e) {
+  if (!t) return; var meta = e.target === window ? 'window' : e.target === document ? 'document' : (e.target && (e.target.id || e.target.tagName)) || '';
+  pisi(d + '(' + (ime === 'vv' ? 'vv' : meta) + ')'); }, true); }); }
+slusaj(window, 'w', 'focus blur visibilitychange pagehide pageshow freeze resume resize orientationchange fullscreenchange pointerdown pointercancel touchcancel mouseleave contextmenu selectionchange beforeunload languagechange offline online');
+if (window.visualViewport) slusaj(visualViewport, 'vv', 'resize scroll');
+// 2) stanje: zapiše se samo kad se promijeni
+function stanje() {
+  var v = window.visualViewport, a = document.activeElement;
+  return { fokus: document.hasFocus(), skrivena: document.hidden, prozor: innerWidth + 'x' + innerHeight, spolja: outerWidth + 'x' + outerHeight, vidljivo: v ? Math.round(v.width) + 'x' + Math.round(v.height) : '-',
+    ekran: screen.width + 'x' + screen.height + '/' + screen.availHeight, polozaj: Math.round(window.screenX) + ',' + Math.round(window.screenY), cijeli: !!document.fullscreenElement, aktivno: a ? a.id || a.tagName : '-', dpr: devicePixelRatio,
+    hover: matchMedia('(hover: hover)').matches, budan: lock ? !lock.released : '-' };
+}
+var staro = null, zadnji = 0, lock = null;
+setInterval(function () {
+  if (!t) return; var s = stanje(), sad = performance.now();
+  if (zadnji && sad - zadnji > 400) pisi('TAJMER stao ' + Math.round(sad - zadnji) + ' ms'); zadnji = sad;
+  if (staro) Object.keys(s).forEach(function (k) { if (s[k] !== staro[k]) pisi(k + ': ' + staro[k] + ' → ' + s[k]); });
+  staro = s;
+}, 100);
+// 3) crtanje: broj sličica u svakoj sekundi i zastoji
+var zf = 0;
+function crta(n) { if (t) { var i = Math.floor(sek()); t.fps[i] = (t.fps[i] || 0) + 1; if (zf && n - zf > 250) pisi('CRTANJE stalo ' + Math.round(n - zf) + ' ms'); zf = n; } requestAnimationFrame(crta); }
+requestAnimationFrame(crta);
+
+function pocni(vrsta) {
+  var cekaj = Promise.resolve();
+  if (vrsta === 'cijeli') try { cekaj = document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {});
+  $('meni').hidden = true; $('rad').hidden = false; $('gotovo').hidden = true; $('polje').hidden = vrsta !== 'tastatura';
+  if (vrsta === 'tastatura') { $('polje').value = ''; $('polje').focus(); }
+  $('uputa').textContent = 'Ne diraj ništa…'; $('sat').textContent = MIR;
+  cekaj.then(function () { setTimeout(function () {
+    staro = null; zadnji = 0; zf = 0; t = { v: vrsta, p: performance.now(), log: [], fps: [] };
+    var kuca = setInterval(function () {
+      if (!t) return clearInterval(kuca);
+      var s = sek();
+      if (s < MIR) { $('sat').textContent = Math.ceil(MIR - s); return; }
+      if (!t.kreni) { t.kreni = true; pisi('--- UKLJUČI PRETRAGU ---'); $('gotovo').hidden = false;
+        $('uputa').textContent = 'SAD uključi pretragu ekrana (zaokruži za pretragu). Drži je otvorenu 10 sekundi, zatvori je, pa pritisni dugme.'; }
+      $('sat').textContent = Math.floor(s - MIR) + ' s';
+    }, 200);
+  }, 1200); });
+}
+$('gotovo').onclick = function () {
+  if (!t) return; pisi('--- VRATIO SE ---'); rez[t.v] = t; t = null;
+  if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  if (lock) { lock.release().catch(function () {}); lock = null; }
+  $('rad').hidden = true; $('meni').hidden = false; $('rez').hidden = false;
+  var b = document.querySelector('[data-t="' + Object.keys(rez).slice(-1)[0] + '"]'); if (b.textContent.indexOf('✓') < 0) b.textContent += ' ✓';
+  $('ispis').textContent = tekst();
+};
+function tekst() {
+  return navigator.userAgent + '\n' + Object.keys(NAZIV).filter(function (k) { return rez[k]; }).map(function (k) {
+    var r = rez[k], fps = []; for (var i = 0; i < r.fps.length; i++) fps.push(r.fps[i] || 0);
+    return '\n== ' + NAZIV[k] + ' ==\n' + r.log.join('\n') + '\nsličica/s: ' + fps.join(' ');
+  }).join('\n');
+}
+document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { pocni(b.dataset.t); }; });
+$('kopiraj').onclick = function () {
+  var ok = function () { $('kopiraj').textContent = '✓ Kopirano, zalijepi u razgovor'; };
+  var rucno = function () { var r = document.createRange(); r.selectNodeContents($('ispis')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); if (document.execCommand('copy')) ok(); else $('kopiraj').textContent = 'Označeno je: drži prst i izaberi „Kopiraj“'; };
+  if (navigator.clipboard) navigator.clipboard.writeText(tekst()).then(ok, rucno); else rucno();
+};
+</script>
+</body>
+</html>

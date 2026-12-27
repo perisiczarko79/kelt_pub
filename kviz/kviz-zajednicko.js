@@ -26,6 +26,10 @@ export const DEMO =
   new URLSearchParams(location.search).has('demo') ||
   !fb.apiKey || fb.apiKey === 'UPISI' ||
   !fb.databaseURL || fb.databaseURL === 'UPISI';
+// solo.html (?demo=solo): jedan igrač, bez voditelja. Sve ostaje u tom tabu (sessionStorage), pa ne dira ni demo ni
+// podešavanja pravog panela na istom telefonu. Bonusa za brzinu nema jer nema protivnika.
+export const SOLO = DEMO && new URLSearchParams(location.search).get('demo') === 'solo';
+const spremiste = () => (SOLO ? sessionStorage : localStorage);
 
 // ---------- putanje u bazi ----------
 export const P = {
@@ -82,7 +86,7 @@ function najvisiProzor() {
 // Dijeli stanje između tabova (localStorage) i između okvira iste stranice (demo.html).
 function lokalnaBaza() {
   const K = 'kviz-demo-baza';
-  const citaj = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
+  const citaj = () => { try { return JSON.parse(spremiste().getItem(K)) || {}; } catch (e) { return {}; } };
   const vrh = najvisiProzor();
   if (!vrh.__kvizDemo) {
     const z = citaj();
@@ -94,7 +98,7 @@ function lokalnaBaza() {
   });
   const sacuvaj = () => {
     D.t = Math.max(Date.now(), D.t + 1);
-    try { localStorage.setItem(K, JSON.stringify({ t: D.t, s: D.s })); } catch (e) {}
+    try { spremiste().setItem(K, JSON.stringify({ t: D.t, s: D.s })); } catch (e) {}
     obavijesti();
   };
   // promjene iz drugih tabova; okviri iste stranice dijele D pa njihove (starije) poruke preskačemo
@@ -124,8 +128,11 @@ function lokalnaBaza() {
 // ---------- Firebase baza ----------
 async function firebaseBaza() {
   const V = '10.12.2';
-  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-  const f = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+  // oba modula odjednom (ne jedan pa drugi) — brže na slabom internetu
+  const [{ initializeApp }, f] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`)
+  ]);
   const app = initializeApp(CONFIG.firebase, 'kelt-kviz');
   const d = f.getDatabase(app);
   let pomak = 0;
@@ -142,7 +149,14 @@ async function firebaseBaza() {
 
 let _baza = null;
 export async function baza() {
-  if (!_baza) _baza = DEMO ? lokalnaBaza() : await firebaseBaza();
+  if (_baza) return _baza;
+  if (DEMO) return (_baza = lokalnaBaza());
+  try { _baza = await firebaseBaza(); }
+  catch (e) {
+    // Firebase se nije skinuo (slab internet): poruka i samo osvježavanje kad veza proradi, umjesto vječnog „Učitavam…“
+    if (window.kvizCuvar) { window.kvizCuvar.mreza('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'); return new Promise(() => {}); }
+    throw e;
+  }
   return _baza;
 }
 
@@ -161,9 +175,9 @@ export function esc(s) {
 }
 
 export const ls = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  get(k) { try { return spremiste().getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { spremiste().setItem(k, v); } catch (e) {} },
+  del(k) { try { spremiste().removeItem(k); } catch (e) {} }
 };
 
 // ---------- dijalozi u stranici (alert/confirm ne rade svuda) ----------
@@ -187,7 +201,7 @@ export const potvrdi = (tekst, da = 'Da') => modal(tekst, [['Odustani', false, '
 export const obavijest = (tekst) => modal(tekst, [['U redu', true]]);
 
 // iskačuća poruka koja sama nestane (ne traži klik) — npr. ekipa izašla iz aplikacije
-export function iskoci(html, { trajanje = 7000, velicina = '1rem' } = {}) {
+export function iskoci(html, { trajanje = 7000, velicina = '1rem', boja = '' } = {}) {
   let k = document.getElementById('iskoci');
   if (!k) {
     k = document.createElement('div'); k.id = 'iskoci';
@@ -198,6 +212,7 @@ export function iskoci(html, { trajanje = 7000, velicina = '1rem' } = {}) {
   }
   const d = document.createElement('div');
   d.style.cssText = `font-size:${velicina};background:#c0392b;color:#fff;font-weight:800;padding:.7em 1em;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:2px solid #ffb4a8;text-align:center;line-height:1.25`;
+  if (boja) { d.style.background = boja; d.style.borderColor = '#8fd6ab'; }
   d.innerHTML = html; k.append(d);
   setTimeout(() => { d.style.opacity = '0'; d.style.transform = 'translateY(-30%)'; }, trajanje);
   setTimeout(() => d.remove(), trajanje + 600);
@@ -286,6 +301,15 @@ function odgovara(a0, p) {
   return tol > 0 && lev(a, b) <= tol;
 }
 
+// iste riječi drugim redom: „kobra kraljevska“ = „Kraljevska kobra“, „Klark Artur“ = „Artur Klark“ (svaka riječ tačna ili u padežu)
+function obrnutRed(a0, p) {
+  const rA = bezPrijedloga(a0).split(' '), rB = normalizuj(p).split(' ');
+  if (rB.length < 2 || rB.length > 5 || rA.length !== rB.length) return false;
+  const slozi = (i, ostalo) => i === rB.length || ostalo.some((w, j) =>
+    (w === rB[i] || (!/\d/.test(rB[i]) && padez(w, rB[i]))) && slozi(i + 1, ostalo.filter((_, k) => k !== j)));
+  return slozi(0, rA);
+}
+
 // broj iz odgovora za „raspon“: decimale sa zarezom ili tačkom, razmak kao hiljade, litre → ml
 function brojIzOdgovora(sirovo, raspon) {
   const t = String(sirovo).replace(/(\d)[ .](?=\d{3}\b)/g, '$1');
@@ -312,6 +336,7 @@ export function varijanteOdgovora(o) {
 export function ocijeni(odgovor, pitanje) {
   const a = normalizuj(odgovor);
   if (!a) return 0;
+  if (pitanje.o != null && normalizuj(pitanje.o) === a) return 1; // cijeli službeni odgovor, i sa zagradom
   if (!pitanje.prihvati && !pitanje.dijelovi && !pitanje.raspon && pitanje.o != null) pitanje = { ...pitanje, prihvati: varijanteOdgovora(pitanje.o) };
   if ((pitanje.prihvati || []).some((p) => normalizuj(p) === a)) return 1; // tačno kao prihvaćeno (i „Palme d'Or“)
   if (/\b(ili|or)\b/.test(a)) return 0; // dva odgovora odjednom ne priznajemo automatski
@@ -327,9 +352,19 @@ export function ocijeni(odgovor, pitanje) {
     if (pogodak === pitanje.dijelovi.length - 1 && pogodak > 0) return 0.5;
     return 0;
   }
-  if ((pitanje.prihvati || []).some((p) => odgovara(a, p))) return 1;
+  if ((pitanje.prihvati || []).some((p) => odgovara(a, p) || obrnutRed(a, p))) return 1;
   if ((pitanje.pola || []).some((p) => odgovara(a, p))) return 0.5;
   return 0;
+}
+
+// Veza se često napiše rečenicom („sve je bijelo“, „bijela stvar u svakom“, „boje u nazivu“): ako cijeli odgovor ne prolazi,
+// probaj bez riječi koje ništa ne govore. Ostalo mora proći običnu provjeru.
+const PRAZNE_U_VEZI = new Set('u svakom svakoj svaki svaka svako svim svima svi sve je su ima imaju naziv nazivu nazivima ime imenu imenima stvar stvari nesto odgovor odgovori odgovoru odgovorima rijec rijeci pojam pojmovi'.split(' '));
+export function ocijeniVezu(odgovor, pitanje) {
+  const v = ocijeni(odgovor, pitanje);
+  if (v) return v;
+  const sve = normalizuj(odgovor).split(' ').filter(Boolean), bitne = sve.filter((w) => !PRAZNE_U_VEZI.has(w));
+  return bitne.length && bitne.length < sve.length ? ocijeni(bitne.join(' '), pitanje) : 0;
 }
 
 // ---------- Moj broj: računanje izraza ----------
@@ -382,12 +417,21 @@ export const MNOZILAC = 2;
 export const osnovniBodovi = (Q) => (Q.bodovi || (Q.tip === 'mojbroj' ? 2 : 1)) * MNOZILAC;
 export const bodPoParu = (Q) => (Q.bodPoParu || 0.5) * MNOZILAC;
 // bonus za brzinu u igrama (Moj broj, Spojnice, Sef, konačno u Asocijaciji): prvi, drugi, treći
-export const bonusBrzine = (mjesto) => [0, 3, 2, 1][mjesto] || 0;
+export const bonusBrzine = (mjesto) => (SOLO ? 0 : [0, 3, 2, 1][mjesto] || 0);
 // bonus za brzinu na pitanjima iz oblasti (samo potpuno tačni; ne u Rundi veza ni finalu; džoker ga ne duplira)
 export const BONUS_PITANJA = [0, 1.5, 1, 0.5];
 export const bonusPitanja = (mjesto) => BONUS_PITANJA[mjesto] || 0;
 // runde bez bonusa za brzinu na pitanjima: finale (zadnja), Runda veza, ili runda s bezBonusa: true
-export const rundaBezBonusa = (RUNDE, r) => r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
+export const rundaBezBonusa = (RUNDE, r) => SOLO || r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
+// džoker ne važi u rundama s igrama (Moj broj, Spojnice, Sef, Asocijacija), ni gdje piše bezDzokera: true (pivo, finale)
+export const dzokerVazi = (R) => !!R && !R.bezDzokera && !(R.pitanja || []).some((q) => q.tip);
+// Runda veza: zadnje pitanje je „šta povezuje odgovore“, a ekipa vezu može pogoditi i ranije, jednom po pitanju.
+// otkriveno = koliko je odgovora već prikazano (redni broj tekućeg pitanja od nule); na zadnjem pitanju vrijedi 1
+export const jeVeza = (R) => !!R && /veza/i.test(R.naziv || '') && (R.pitanja || []).length > 2;
+export const bodVeze = (otkriveno) => Math.max(1, 10 - otkriveno); // poslije prvog odgovora 9, drugog 8 … na zadnjem pitanju 1
+export const BOD_VEZE_KRAJ = 1;
+export const KAZNA_VEZE = 2; // pogrešna veza prije zadnjeg pitanja: toliko bodova manje (džoker je ne duplira)
+export const PRAVILA_VEZA = 'Ko vezu pogodi ranije, dobija više: poslije prvog odgovora 9 bodova, poslije drugog 8, i tako redom do 1 na zadnjem pitanju. Pogrešna veza prije zadnjeg pitanja: −2 boda';
 // mjesto ekipe među onima koje ispunjavaju uslov, po vremenu (1 = prvi), 0 ako ne ispunjava
 export function mjestoPoBrzini(svi, eid, uslov) {
   const red = Object.entries(svi || {}).filter(([id, o]) => o && typeof o.vrijeme === 'number' && uslov(o, id)).sort((a, b) => a[1].vrijeme - b[1].vrijeme).map(([id]) => id);
@@ -428,10 +472,13 @@ export const PRAVILA_PIVO = 'Pivo do zlatne linije, pjena do ruba čaše · jedn
 // ---------- Asocijacije ----------
 export const SLOVA = ['A', 'B', 'C', 'D'];
 export const PAUZA_ASOC = 5000; // ms zaključane table nakon pogrešnog odgovora
-// Bodovanje (u koracima od 0,5):
-//   kolona:  2 boda ako su otvorena najviše 2 polja te kolone, inače 1;  prva ekipa +2, druga +1, treća +0,5
-//   konačno: 4 boda ako je otvoreno najviše 6 polja, 3 do 10 polja, inače 2;  prva ekipa +3, druga +2, treća +1;  svaka neriješena kolona +2
-export const PRAVILA_ASOC = 'Kolona 2 boda (1 ako su otvorena 3–4 polja), prvi +2, drugi +1, treći +0,5 · Konačno 4 boda do 6 otvorenih polja, 3 do 10, inače 2 · prvi +3, drugi +2, treći +1 · konačno donosi i svaku neriješenu kolonu po 2 boda';
+// Bodovanje kao u TV Slagalici (decembar 2026), samo s manjim brojevima:
+//   kolona:  1 bod + 0,5 za svako njeno neotvoreno polje (u trenutku kad je riješena)
+//   konačno: 3 boda + bodovi svih neriješenih kolona po istom pravilu
+//   bonus za brzinu samo za konačno: prva ekipa +3, druga +2, treća +1
+export const bodKolone = (otvoreno) => 1 + 0.5 * Math.max(0, 4 - (otvoreno || 0));
+export const BOD_KONACNO = 3;
+export const PRAVILA_ASOC = 'Kolona 1 bod + 0,5 za svako neotvoreno polje · Konačno 3 boda + bodovi neriješenih kolona · brzina se računa samo za konačno: prvi +3, drugi +2, treći +1';
 
 function redoslijed(rijeseno, dio) {
   return Object.entries(rijeseno || {}).filter(([, x]) => x && x[dio])
@@ -443,20 +490,18 @@ export function bodoviAsocijacije(rijeseno, eid) {
   const opis = [];
   for (let k = 0; k < 4; k++) {
     const x = r[`k${k}`]; if (!x) continue;
-    const m = redoslijed(rijeseno, `k${k}`).indexOf(eid) + 1;
-    osnovno += x.otvKol <= 2 ? 2 : 1;
-    bonus += [0, 2, 1, 0.5][m] || 0;
-    opis.push(`${SLOVA[k]} ✓${m <= 3 ? ` ${m}.` : ''}`);
+    osnovno += bodKolone(x.otvKol);
+    opis.push(`${SLOVA[k]} ✓`);
   }
   if (r.konacno) {
     mjesto = redoslijed(rijeseno, 'konacno').indexOf(eid) + 1;
     const x = r.konacno;
-    osnovno += x.otvUk <= 6 ? 4 : x.otvUk <= 10 ? 3 : 2;
+    osnovno += BOD_KONACNO;
     bonus += bonusBrzine(mjesto);
-    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, po 2 boda
-    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]).length;
-    osnovno += nerijesene * 2;
-    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene ? ` + ${nerijesene} kolone` : ''}`);
+    // kao u Slagalici: konačno donosi i kolone koje ekipa nije riješila, svaku po njenim neotvorenim poljima
+    const nerijesene = [0, 1, 2, 3].filter((k) => !r[`k${k}`]);
+    osnovno += nerijesene.reduce((z, k) => z + bodKolone(x.otvPoKol ? x.otvPoKol[k] : Math.ceil((x.otvUk || 0) / 4)), 0);
+    opis.push(`Konačno ✓ ${mjesto}. (${x.otvUk} polja)${nerijesene.length ? ` + ${nerijesene.length} kolone` : ''}`);
   }
   // bonus za brzinu se čuva odvojeno jer ga džoker ne duplira
   return { bodovi: osnovno + bonus, osnovno, bonus, opis: opis.join(' · ') || '—', mjesto };
@@ -542,13 +587,38 @@ export const PRAVILA_KRATKO = [
   '⏱️ Na pitanje imate 30 sekundi, a odgovor se šalje samo jednom',
   '✅ Tačan odgovor 2 boda · djelimično tačan 1 · u finalu 4 boda',
   '⚡ Brzina se isplati: prva tri potpuno tačna odgovora dobijaju +1,5 · +1 · +0,5 (ne u rundi veza i finalu)',
-  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde, bez bonusa za brzinu (ne važi u finalu)',
+  '🔗 Runda veza: devet odgovora krije jednu vezu — što je prije pogodite, dobijate više (9 · 8 · 7 … 1), ali promašaj košta 2 boda',
+  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde, bez bonusa za brzinu (ne važi u igrama i finalu)',
   '🎮 U igrama najbrži dobijaju bonus: prvi +3, drugi +2, treći +1',
   '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
   '⚖️ Kod istog broja bodova odlučuje finale, pa bolje natočeno pivo'
 ];
-export const PRAVILA_NAJAVA = 'Dobro veče i dobro došli na Kelt kviz! Jedan telefon po ekipi, od početka do kraja — kad krenemo, prijave se zatvaraju. Na pitanja imate 30 sekundi i odgovor šaljete samo jednom — piše se, a sitne greške u kucanju se priznaju. Tačan odgovor nosi 2 boda, a prve tri ekipe koje tačno odgovore dobijaju i bonus za brzinu. Svaka ekipa ima jedan džoker koji duplira bodove jedne runde; igra se na najavi runde, ne važi u finalu. Ne izlazite iz aplikacije i ne guglajte — vidim ko je izašao. U sredini kviza točite pivo na telefonu: najbolje pivo dobija turu na račun kuće. Kod istog broja bodova odlučuje finale, pa pivo. Sretno!';
+// podsjetnik voditelju, po dijelovima: prvi se kaže dok se ekipe prijavljuju, ostali kad su svi tu, prije prve runde
+export const PRAVILA_NAJAVA = [
+  ['Dok se prijavljuju', [
+    ['📷 Prijava', 'Skenirajte QR kod sa TV-a i upišite ime ekipe. Ime se poslije ne može mijenjati.'],
+    ['🌐 Pregledač', 'Kviz se igra u Chromeu, a na ajfonu u Safariju. Ako vam se otvori Mozilla, kopirajte link u Chrome.'],
+    ['📱 Telefon', 'Jedan telefon po ekipi, od početka do kraja. Uzmite onaj s najviše baterije, isključite štednju baterije i uključite „Ne uznemiravaj“. Ako vam je internet slab, spojite se na naš WiFi.']
+  ]],
+  ['Kad su svi tu', [
+    ['👋 Dobrodošlica', 'Dobro veče i dobro došli na Kelt kviz! Igramo oko dva sata, uz kratke pauze. Kad najavim prvu rundu, prijave se zatvaraju. Jesu li sve ekipe unutra?'],
+    ['⏱️ Pitanja', 'Pitanje je na TV-u i na telefonu. Imate 30 sekundi, odgovor kucate i šaljete samo jednom, pa ga provjerite prije slanja. Sitne greške u kucanju se priznaju.'],
+    ['✅ Bodovi', 'Tačan odgovor nosi 2 boda, djelimično tačan 1, a u finalu 4. Prve tri ekipe s tačnim odgovorom dobijaju i bonus za brzinu, osim u Rundi veza i finalu.'],
+    ['🃏 Džoker', 'Imate jedan za cijeli kviz i duplira bodove te runde. Igrate ga kad najavim rundu, prije prvog pitanja. Ne važi u igrama ni u finalu, zato ga ne čuvajte za kraj.'],
+    ['🎮 Igre', 'Čekaju vas moj broj, spojnice, sef i asocijacija. I tu najbrži dobijaju bonus, a pravila svake igre pišu na telefonu.'],
+    ['🔗 Runda veza', 'Devet odgovora krije jednu vezu. Ne morate čekati kraj: čim je vidite, dodirnite „Znamo vezu“ na telefonu. Poslije prvog odgovora nosi 9 bodova, poslije drugog 8, i tako sve manje, do jednog boda na kraju. Imate jedan pokušaj po pitanju, ali pazite: svaka pogrešna veza vam odnosi 2 boda.'],
+    ['🍺 Pivo', 'U sredini kviza točite pivo na telefonu, samo jednom. Najbolje natočeno dobija turu na račun kuće.'],
+    ['🚫 Fer igra', 'Dok traje pitanje, ne izlazite iz kviza i ne tražite odgovore. Ja to vidim, a vidi se i na TV-u. I ne dobacujte odgovore, čuje vas susjedni sto.'],
+    ['🙋 Ako nešto zapne', 'Osvježite stranicu, ostajete u igri. Ako ne pomogne, podignite ruku. Ako mislite da vam je odgovor trebalo priznati, recite odmah.'],
+    ['⚖️ Isti broj bodova', 'Odlučuje finale, a ako je i tu isto, bolje natočeno pivo.'],
+    ['🍀 Krećemo', 'Naručite piće, telefon na sto i sretno!']
+  ]]
+];
+const NAJAVA_PLUS_MINUS = ['➕➖ Plus ili minus', 'Jedna runda ima ponuđene odgovore. Tačan nosi 2 boda, a pogrešan odnosi 2. Ako ne znate, ne morate odgovoriti, to je nula. Džoker duplira i plus i minus.'];
+// RUNDE izabranog kviza: „Plus ili minus“ se pominje samo ako ga taj kviz ima
+export const najavaHtml = (RUNDE = []) => PRAVILA_NAJAVA.map(([dio, l]) => [dio, RUNDE.some((R) => R.pitanja.some((q) => q.ponudjeni)) ? l.flatMap((x) => (x[0] === '🔗 Runda veza' ? [NAJAVA_PLUS_MINUS, x] : [x])) : l]).map(([dio, l]) => `<p class="mali zlatno" style="margin:14px 0 6px;font-weight:800">${esc(dio)}</p>` +
+  l.map(([n, t]) => `<p style="margin:0 0 10px;line-height:1.45"><b>${esc(n)}</b><br>${esc(t)}</p>`).join('')).join('');
 export function pravilaHtml() {
   return `<h2 style="margin-top:0">📜 Pravila kviza</h2>
   <h3>Osnovno</h3><ul>
@@ -559,11 +629,14 @@ export function pravilaHtml() {
   <h3>Bodovanje</h3><ul>
     <li>Tačan odgovor <b>2 boda</b>, djelimično tačan <b>1</b> (npr. jedan od dva dijela).</li>
     <li>⚡ <b>Bonus za brzinu:</b> prva tri potpuno tačna odgovora dobijaju <b>+1,5</b>, <b>+1</b> i <b>+0,5</b>, po vremenu slanja odgovora. Ne važi u Rundi veza i finalu, a džoker ga ne duplira.</li>
-    <li>Zadnje pitanje Runde veze nosi <b>4 boda</b>, a svako pitanje u finalu <b>4 boda</b>.</li>
+    <li>Svako pitanje u finalu nosi <b>4 boda</b>.</li>
     <li>➕➖ <b>Plus ili minus</b> (ponuđeni odgovori): tapnete jedan od ponuđenih — tačno <b>+2</b>, netačno <b>−2</b>, bez odgovora <b>0</b>. Bonus za brzinu važi; džoker duplira i plus i minus.</li></ul>
+  <h3>🔗 Runda veza</h3><ul>
+    <li>Svi odgovori u rundi imaju nešto zajedničko. ${esc(PRAVILA_VEZA)}.</li>
+    <li>Vezu možete pogađati od drugog pitanja, <b>jednom po pitanju</b>, dugmetom „Znamo vezu“. Svaki promašaj odnosi 2 boda, a džoker tu kaznu ne duplira. Na zadnjem pitanju kazne nema.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
-    <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u finalu.</li></ul>
+    <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u igrama i finalu.</li></ul>
   <h3>🎮 Igre</h3><ul>
     <li><b>Moj broj:</b> ${esc(PRAVILA_MOJBROJ)}</li>
     <li><b>Spojnice:</b> ${esc(PRAVILA_SPOJNICE)}</li>

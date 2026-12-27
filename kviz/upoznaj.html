@@ -2,6 +2,7 @@
 <html lang="sr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2318">
 <title>Kelt KVIZ VEČE — kako se igra i probaj igre</title>
@@ -21,7 +22,10 @@
 <meta name="twitter:image" content="https://kelt-pub.vercel.app/kviz/og-kviz.jpg">
 <link rel="icon" href="logo-krigla.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- font se učitava u pozadini: stranica se prikaže odmah, i na slabom internetu -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="kviz.css">
 <style>
   main { max-width: 560px; margin: 0 auto; padding: 18px 16px 60px; }
@@ -211,7 +215,7 @@
       <li><i>6</i><div>Oblast pitanja</div></li>
       <li><i>7</i><div>Oblast pitanja</div></li>
       <li class="igre"><i>8</i><div><b>Igre iz Slagalice</b><small>Drugi set — revanš</small></div></li>
-      <li><i>9</i><div>Runda veza<small>Devet odgovora krije jednu vezu — ko je prvi vidi?</small></div></li>
+      <li><i>9</i><div>Runda veza<small>Devet odgovora krije jednu vezu — ko je ranije vidi, dobija više</small></div></li>
       <li><i>10</i><div>Finale<small>Svako pitanje 4 boda — tu se okreću poreci</small></div></li>
     </ol>
   </section>
@@ -245,19 +249,20 @@
     <div class="bod-mreza">
       <div class="bod"><b>2</b><span>boda za svaki tačan odgovor</span></div>
       <div class="bod"><b>1</b><span>bod kad pitanje traži dvije stvari, a vi pogodite jednu</span></div>
-      <div class="bod"><b>4</b><span>boda nosi svako pitanje u finalu i zadnje pitanje runde veze</span></div>
-      <div class="bod"><b>0</b><span>za netačan odgovor — ništa se ne oduzima</span></div>
+      <div class="bod"><b>4</b><span>boda nosi svako pitanje u finalu</span></div>
+      <div class="bod" style="grid-column:1/-1"><b>🔗 9 · 8 · 7 … 1</b><span>toliko nosi veza u Rundi veza — što je prije pogodite, to više, a promašaj košta 2 boda</span></div>
+      <div class="bod"><b>0</b><span>za netačan odgovor — ništa se ne oduzima, osim za promašenu vezu</span></div>
       <div class="bod" style="grid-column:1/-1"><b>⚡ +1,5 · +1 · +0,5</b><span>bonus za brzinu: dobijaju ga prve tri ekipe koje tačno odgovore, po vremenu slanja odgovora (ne važi u rundi veza i finalu)</span></div>
     </div>
 
-    <div class="istaknuto" style="margin-top:12px"><b>🃏 Džoker — duplirajte rundu</b><br><span class="sivo">Svaka ekipa ima <b>jedan</b> džoker za cijelo veče. Kad voditelj najavi rundu, a vi mislite da vam ta tema leži — pritisnete „Igraj džoker“ i bodovi iz te runde se <b>dupliraju</b> (bonus za brzinu ostaje isti). Mora se odlučiti prije prvog pitanja runde. Ne važi u finalu i na točenju piva.</span></div>
+    <div class="istaknuto" style="margin-top:12px"><b>🃏 Džoker — duplirajte rundu</b><br><span class="sivo">Svaka ekipa ima <b>jedan</b> džoker za cijelo veče. Kad voditelj najavi rundu, a vi mislite da vam ta tema leži — pritisnete „Igraj džoker“ i bodovi iz te runde se <b>dupliraju</b> (bonus za brzinu ostaje isti). Mora se odlučiti prije prvog pitanja runde. Ne važi u igrama, u finalu i na točenju piva.</span></div>
 
     <h3 class="podnas">Bodovi u igrama iz Slagalice</h3>
     <p class="sivo mali" style="margin-top:0">U igrama se nagrađuje i <b>brzina</b>: od ekipa koje urade tačno, najbrža dobija <b>+3</b>, druga <b>+2</b>, treća <b>+1</b> bod.</p>
     <div class="igre-bod">
       <div><b>🔢 Moj broj</b><p>Tačan traženi broj — <b>4 boda</b>. Ako ga niko ne pogodi, ekipa koja je bila <b>najbliža</b> dobija <b>2 boda</b>.</p></div>
       <div><b>🔗 Spojnice</b><p>Svaki tačno spojen par — <b>1 bod</b> (8 parova = do 8 bodova). Svaki pojam ima <b>jedan pokušaj</b>: zeleno je tačno, crveno nije.</p></div>
-      <div><b>🧩 Asocijacija</b><p>Riješena kolona — <b>2 boda</b> (1 ako ste otvorili 3 ili 4 polja te kolone). Konačno rješenje — <b>4 boda</b> ako ste otvorili do 6 polja, <b>3</b> do 10, inače <b>2</b>, plus <b>2 boda za svaku kolonu koju niste riješili</b>. Bonus za brzinu: svaka kolona prvi +2, drugi +1, treći +½, a konačno prvi +3, drugi +2, treći +1. Pogrešan odgovor zaključa tablu na 5 sekundi.</p></div>
+      <div><b>🧩 Asocijacija</b><p>Riješena kolona — <b>1 bod</b> i još <b>½ za svako njeno neotvoreno polje</b>. Konačno rješenje — <b>3 boda</b>, plus bodovi svih kolona koje niste riješili, po istom pravilu. Bonus za brzinu važi samo za konačno: prvi +3, drugi +2, treći +1. Pogrešan odgovor zaključa tablu na 5 sekundi.</p></div>
       <div><b>🔐 Otključaj sef</b><p>Otključate u 1.–3. pokušaju — <b>6 bodova</b>, u 4. ili 5. — <b>4</b>, u šestom — <b>2</b>. Zeleni krug: simbol na pravom mjestu, žuti: simbol postoji, ali je na drugom mjestu.</p></div>
       <div><b>🍺 Natoči pivo</b><p>Ne donosi bodove u kvizu, ali najbolje natočeno pivo donosi <b>turu za cijeli sto na račun kuće</b>. Toči se samo jednom.</p></div>
     </div>
@@ -294,7 +299,7 @@
 </main>
 
 <script type="module">
-import { esc, ocijeni, izracunaj, SLOVA, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, sefPovratno, PAUZA_ASOC, pravilaHtml } from './kviz-zajednicko.js';
+import { esc, ocijeni, izracunaj, SLOVA, SIMBOLI, SIMBOLI_IME, SEF_POKUSAJA, sefPovratno, PAUZA_ASOC, bodKolone, BOD_KONACNO, pravilaHtml } from './kviz-zajednicko.js';
 import { RUNDE } from './pitanja.js'; // Kviz 1 je probni — njegova pitanja smiju biti javna
 
 document.getElementById('pravila').innerHTML = pravilaHtml();
@@ -445,10 +450,9 @@ function pokreniAsoc() {
       if (ok) {
         st.rij[st.cilj] = true;
         if (st.cilj === 'konacno') {
-          const nerij = [0, 1, 2, 3].filter((k) => !st.rij[`k${k}`]).length, n = st.otv.size;
-          const kol = [0, 1, 2, 3].filter((k) => st.rij[`k${k}`]).reduce((s, k) => s + ([0, 1, 2, 3].filter((r) => st.otv.has(`${k}-${r}`)).length <= 2 ? 2 : 1), 0);
-          const b = kol + (n <= 6 ? 4 : n <= 10 ? 3 : 2) + nerij * 2;
-          st.poruka = `<div class="rez dobro">🏆 Konačno rješenje: <b class="v">${esc(Q.konacno)}</b>Otvorili ste ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'polje' : 'polja'} — ${String(b).replace('.', ',')} bodova (bez bonusa za brzinu). Neriješene kolone donose po 2 boda.</div>`;
+          const n = st.otv.size;
+          const b = BOD_KONACNO + [0, 1, 2, 3].reduce((s, k) => s + bodKolone([0, 1, 2, 3].filter((r) => st.otv.has(`${k}-${r}`)).length), 0);
+          st.poruka = `<div class="rez dobro">🏆 Konačno rješenje: <b class="v">${esc(Q.konacno)}</b>Otvorili ste ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'polje' : 'polja'} — ${String(b).replace('.', ',')} bodova (bez bonusa za brzinu). Svako neotvoreno polje donijelo je pola boda.</div>`;
         } else { st.cilj = 'konacno'; st.poruka = '<div class="rez dobro">✅ Tačno! Kolona je otvorena.</div>'; }
       } else {
         st.kazna = Date.now() + PAUZA_ASOC;

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kelt Pub kviz — video za TV</title>
+<link rel="icon" href="ikona.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b2318; overflow: hidden; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0b2318; }
+  #poruka { position: fixed; inset: 0; display: grid; place-items: center; color: #f3ead2; font: 700 1.6rem system-ui, sans-serif; text-align: center; padding: 20px; }
+  #cijeli { position: fixed; right: 20px; bottom: 20px; z-index: 2; padding: 14px 24px; border: 0; border-radius: 99px; background: #d9a93b; color: #0b2318; font: 800 1.1rem system-ui, sans-serif; cursor: pointer; transition: opacity .3s; }
+  body.mirno { cursor: none; } body.mirno #cijeli, :fullscreen #cijeli { opacity: 0; pointer-events: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!-- Samo video u krug za TV, ne zavisi od kviza ni od baze. Da se zamijeni video: novi promo/videopromo.mp4. -->
+<video id="v" muted loop playsinline></video>
+<div id="poruka">Učitavam video…</div>
+<button id="cijeli" type="button">⛶ Cijeli ekran</button>
+<script>
+var v = document.getElementById('v'), poruka = document.getElementById('poruka'), IZVOR = 'promo/videopromo.mp4', lock = null, miruj;
+function pusti() { var p = v.play(); if (p) p.then(function () { poruka.hidden = true; }, function () { poruka.hidden = false; poruka.textContent = 'Dodirnite ekran da video krene'; }); }
+// Cijeli video se prvo skine u memoriju, pa se vrti i kad WiFi padne. Ako to ne uspije, pušta se direktno.
+fetch(IZVOR).then(function (r) {
+  if (!r.ok || !r.body) throw 0;
+  var uk = +r.headers.get('content-length') || 0, n = 0, dio = [], c = r.body.getReader();
+  return (function dalje() { return c.read().then(function (x) { if (x.done) return new Blob(dio, { type: 'video/mp4' }); dio.push(x.value); n += x.value.length; if (uk) poruka.textContent = 'Učitavam video… ' + Math.min(100, Math.round(100 * n / uk)) + '%'; return dalje(); }); })();
+}).then(function (b) { v.src = URL.createObjectURL(b); pusti(); }, function () { v.src = IZVOR; pusti(); });
+// ekran se ne gasi dok je stranica vidljiva
+function budan() { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {}); }
+budan();
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { budan(); if (v.src) pusti(); } });
+// ako video iz bilo kog razloga stane, sam nastavi
+setInterval(function () { if (v.src && v.paused && !document.hidden) pusti(); if (!lock || lock.released) budan(); }, 5000);
+function cijeli() { var d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(function () {}); } catch (e) {} }
+document.getElementById('cijeli').onclick = cijeli;
+document.addEventListener('click', function () { if (v.src && v.paused) pusti(); });
+v.ondblclick = cijeli;
+function pokret() { document.body.classList.remove('mirno'); clearTimeout(miruj); miruj = setTimeout(function () { document.body.classList.add('mirno'); }, 3000); }
+document.addEventListener('mousemove', pokret); pokret();
+</script>
+</body>
+</html>

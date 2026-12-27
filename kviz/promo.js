@@ -1,7 +1,7 @@
 // =====================================================================
 // Kelt Pub kviz — reklama na TV-u dok igra nije pokrenuta
 // TV pušta gotov video (promo/promo.mp4, u krug, bez zvuka) jer video
-// ide glatko i na slabijim TV pregledačima. Izvor videa: promo/animacija.js.
+// ide glatko i na slabijim TV pregledačima. Bez datuma i bez QR koda (QR se pojavi kad se kviz pokrene).
 // =====================================================================
 import { PAUZA_SALE } from './kviz-zajednicko.js';
 
