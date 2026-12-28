@@ -154,10 +154,10 @@ export function napraviSat(sistem = () => Date.now(), stoperica = () => performa
       zadnji = vrijeme;
       if (prvi) { pomak = p; budjenje = false; zapamti(); return; }
       if (d > 0) { pomak = p; budjenje = false; provjera = null; javi.forEach((cb) => cb(d)); return; }
-      // osigurač: ako je sat ipak ispred, a pokaže to više uzoraka zaredom, vraća se nazad (jedan spor uzorak ne mijenja ništa)
+      // osigurač: ako je sat ipak ispred, a pokaže to više uzoraka zaredom, vraća se nazad
       if (!provjera) provjera = { n: 0, max: -Infinity, od: t };
       provjera.n++; provjera.max = Math.max(provjera.max, p);
-      const [uzoraka, trajanje, razlika] = budjenje ? [3, 6000, 500] : [4, 12000, 2000];
+      const [uzoraka, trajanje, razlika] = budjenje ? [3, 6000, 500] : [8, 28000, 5000]; // strogo, da loša veza ne vrati ispravan sat
       if (provjera.n < uzoraka || t - provjera.od < trajanje) return;
       if (pomak - provjera.max > razlika) pomak = provjera.max;
       budjenje = false; provjera = null;

@@ -941,8 +941,11 @@ async function start() {
   // Sat ovog panela je kasnio, a po njemu je pokrenuo pitanje: kad se sat popravi, pomjeri se i kraj pitanja, da ekipama
   // ostane puno vrijeme (baza prima odgovore po vremenu servera). Pitanje pokrenuto s drugog panela se ne dira.
   // Početak se pomjera samo odmah pri pokretanju: kasnije bi već poslani odgovori ispali stariji od pitanja i ostali bez bonusa.
+  let satPopravljen = false;
   db.naPomak((d) => {
-    const x = mojePitanje;
+    const x = mojePitanje, prva = !satPopravljen; satPopravljen = true;
+    // panel osvježen usred pitanja na sporoj vezi: prva popravka sata nije stajanje panela, pa se vrijeme ne produžava
+    if (prva && !x && zadnjiOtkucaj) zadnjiOtkucaj += d;
     if (d < 300 || !x || !igraId || zatvaram || !stanje || stanje.faza !== 'pitanje' || stanje.kljuc !== x.kljuc || stanje.pocetak !== x.pocetak) return;
     if (zadnjiOtkucaj) zadnjiOtkucaj += d;
     const upd = { kraj: Math.round(stanje.kraj + d) };
