@@ -124,7 +124,7 @@ function lokalnaBaza() {
     async azuriraj(path, obj) { for (const k in obj) upisi(D.s, `${path}/${k}`, klon(obj[k])); sacuvaj(); },
     async obrisi(path) { upisi(D.s, path, null); sacuvaj(); },
     async procitaj(path) { return klon(uzmi(D.s, path)); },
-    otkucaj(path, obj, novo) { const v = { ...obj, otkucaj: Date.now() }; return novo ? this.postavi(path, v) : this.azuriraj(path, v); },
+    otkucaj(path, obj, novo) { return novo ? this.postavi(path, obj) : this.azuriraj(path, obj); },
     uskladi() {},
     naPomak() {},
     sad: () => Date.now()
@@ -135,34 +135,38 @@ function lokalnaBaza() {
 // Svi uređaji (panel, TV, telefoni) računaju po vremenu servera. Svako vrijeme servera koje stigne (uzorak) već malo kasni,
 // jer je putovalo kroz mrežu, pa pravo vrijeme ne može biti iza njega: važi uzorak koji pokaže najkasnije vrijeme.
 // Firebase sam mjeri samo pri spajanju: ako je baš tad veza bila spora, uređaj ostane iza ostalih i pokazuje više vremena
-// (npr. TV 13 s, a telefon 6 s). Zato svako pitanje i svaki otkucaj panela nose novo vrijeme servera.
+// (npr. TV 13 s, a telefon 6 s). Zato svako pitanje i otkucaji panela nose novo vrijeme servera (stanje.satServera).
 // Između uzoraka broji štoperica (performance.now), da promjena sata na uređaju usred kviza ne pomjeri vrijeme pitanja.
 export function napraviSat(sistem = () => Date.now(), stoperica = () => performance.now()) {
   let pomak = sistem() - stoperica(); // vrijeme servera − štoperica
-  let zadnji = 0;                     // zadnji uzorak; stariji i isti ne govore ništa novo
-  let odSistema = 0;                  // koliko je uređaj bio ispred svog sistemskog sata kad je ekran ugašen
-  let provjera = null;                // poslije buđenja: uzorci koji provjeravaju sistemski sat
+  let zadnji = null;                  // zadnji uzorak; isti ne govori ništa novo
+  let odSistema = 0;                  // koliko je vrijeme servera ispred sistemskog sata uređaja
+  let budjenje = false;               // vrijeme je nadoknađeno po sistemskom satu, pa ga treba brže provjeriti
+  let provjera = null;                // uzorci zaredom koji kažu da je sat ispred
   const javi = [];
+  const zapamti = () => { odSistema = stoperica() + pomak - sistem(); };
   return {
     sad: () => Math.round(stoperica() + pomak),
     naPomak(cb) { javi.push(cb); },
     uzorak(vrijeme) {
-      if (typeof vrijeme !== 'number' || !(vrijeme > zadnji)) return;
-      const prvi = !zadnji, p = vrijeme - stoperica(), d = p - pomak;
+      if (typeof vrijeme !== 'number' || !(vrijeme > 0) || vrijeme === zadnji) return;
+      const prvi = zadnji === null, t = stoperica(), p = vrijeme - t, d = p - pomak;
       zadnji = vrijeme;
-      if (prvi) { pomak = p; return; }
-      if (d > 0) { pomak = p; provjera = null; javi.forEach((cb) => cb(d)); return; }
-      if (!provjera) return;
+      if (prvi) { pomak = p; budjenje = false; zapamti(); return; }
+      if (d > 0) { pomak = p; budjenje = false; provjera = null; javi.forEach((cb) => cb(d)); return; }
+      // osigurač: ako je sat ipak ispred, a pokaže to više uzoraka zaredom, vraća se nazad (jedan spor uzorak ne mijenja ništa)
+      if (!provjera) provjera = { n: 0, max: -Infinity, od: t };
       provjera.n++; provjera.max = Math.max(provjera.max, p);
-      if (provjera.n < 3 || stoperica() - provjera.od < 6000) return;
-      if (pomak - provjera.max > 500) pomak = provjera.max; // sistemski sat je skočio dok je ekran bio ugašen
-      provjera = null;
+      const [uzoraka, trajanje, razlika] = budjenje ? [3, 6000, 500] : [4, 12000, 2000];
+      if (provjera.n < uzoraka || t - provjera.od < trajanje) return;
+      if (pomak - provjera.max > razlika) pomak = provjera.max;
+      budjenje = false; provjera = null;
     },
     // dok telefon spava štoperica može stajati, pa se poslije buđenja vrijeme nadoknadi po sistemskom satu
-    spava() { odSistema = stoperica() + pomak - sistem(); },
+    spava: zapamti,
     budan() {
       const p = sistem() + odSistema - stoperica();
-      if (p - pomak > 500) { pomak = p; provjera = { n: 0, max: -Infinity, od: stoperica() }; }
+      if (p - pomak > 500) { pomak = p; budjenje = true; provjera = null; }
     }
   };
 }
@@ -205,7 +209,7 @@ async function firebaseBaza() {
   const sat = napraviSat();
   f.onValue(f.ref(d, '.info/serverTimeOffset'), (s) => { if (s.val()) sat.uzorak(Date.now() + s.val()); });
   document.addEventListener('visibilitychange', () => (document.hidden ? sat.spava() : sat.budan()));
-  let uToku = 0;
+  let ceka = 0; // upisi s vremenom servera koje server još nije potvrdio
   return {
     slusaj: (path, cb) => f.onValue(f.ref(d, path), (s) => cb(s.val())),
     postavi: (path, val) => f.set(f.ref(d, path), val),
@@ -214,12 +218,13 @@ async function firebaseBaza() {
     procitaj: async (path) => (await f.get(f.ref(d, path))).val(),
     // upis stanja koji nosi i vrijeme servera (samo panel); kad server potvrdi upis, po istom vremenu se uskladi i sat panela
     async otkucaj(path, obj, novo) {
-      uToku++;
-      try { await (novo ? f.set : f.update)(f.ref(d, path), { ...obj, otkucaj: f.serverTimestamp() }); } finally { uToku--; }
-      if (uToku) return; // dok drugi upis čeka potvrdu, u bazi je procjena ovog uređaja, a ne vrijeme servera
-      try { const v = (await f.get(f.ref(d, `${path}/otkucaj`))).val(); if (!uToku) sat.uzorak(v); } catch (e) {}
+      const nosi = novo || !ceka; // na sporoj vezi otkucaj ide i bez vremena servera, dok se prethodni ne potvrdi
+      if (nosi) ceka++;
+      try { await (novo ? f.set : f.update)(f.ref(d, path), nosi ? { ...obj, satServera: f.serverTimestamp() } : obj); } finally { if (nosi) ceka--; }
+      if (!nosi || ceka) return; // dok upis čeka potvrdu, čita se procjena ovog uređaja, a ne vrijeme servera
+      try { const v = (await f.get(f.ref(d, `${path}/satServera`))).val(); if (!ceka) sat.uzorak(v); } catch (e) {}
     },
-    uskladi: sat.uzorak, // TV i telefoni: vrijeme servera iz stanja (stanje.otkucaj)
+    uskladi: sat.uzorak, // TV i telefoni: vrijeme servera iz stanja (stanje.satServera)
     naPomak: sat.naPomak,
     sad: sat.sad
   };
