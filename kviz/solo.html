@@ -34,7 +34,7 @@
   .tekst h3 { color: var(--zlatna); font-size: 1rem; margin: 14px 0 4px; }
   .tekst ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .92rem; line-height: 1.4; }
   #prijava { display: grid; gap: 12px; }
-  .kvizovi { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+  .kvizovi { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
   .kv { position: relative; cursor: pointer; }
   .kv input { position: absolute; opacity: 0; inset: 0; }
   .kv span { display: grid; gap: 2px; min-height: 58px; align-content: center; text-align: center; border-radius: 12px; border: 2px solid rgba(217,169,59,.35); background: rgba(0,0,0,.25); padding: 6px 4px; }
@@ -116,7 +116,7 @@ import { UKLOPI as UKLOPI_IGRE } from './uklapanje.js';
 import { baza, P, CONFIG, noviId, esc, obavijest, potvrdi, izracunaj, SEF_POKUSAJA, PAUZA_ASOC, dzokerVazi, bodKolone, BOD_KONACNO, osnovniBodovi, bodPoParu } from './kviz-zajednicko.js';
 
 // KVIZOVI U SOLO IGRI: samo oni koji su već odigrani u pubu! Novi se dodaje tek poslije kviz večeri i kad Žarko kaže da može.
-const JAVNI = [1, 2, 3];
+const JAVNI = [1, 2, 3, 5];
 
 const SEKUNDI = 20;                 // po pitanju
 const IGRA_KRACE = 0.75;            // igre traju tri četvrtine vremena s pravog kviza
