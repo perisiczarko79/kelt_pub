@@ -49,7 +49,7 @@ export const RUNDE = [
     pitanja: [
       {"p": "Koji roman počinje rečenicom „Sve srećne porodice liče jedna na drugu“?", "o": "Ana Karenjina", "prihvati": ["ana karenjina", "anna karenjina", "karenjina"]},
       {"p": "Kako se preziva austrijska književnica, nobelovka 2004, autorka „Pijanistkinje“?", "o": "Elfride Jelinek", "prihvati": ["jelinek", "elfride jelinek", "elfriede jelinek"]},
-      {"p": "Ko je napisao „Malog princa“?", "o": "Antoan de Sent Egziperi", "objasnjenje": "Bio je i pilot; nestao je u letu iznad Sredozemlja 1944.", "prihvati": ["egziperi", "sent egziperi", "saint exupery", "antoan de sent egziperi", "eksziperi", "antoine de saint exupery", "exupery"]},
+      {"p": "Ko je napisao „Malog princa“?", "o": "Antoan de Sent Egziperi", "objasnjenje": "Bio je i pilot; nestao je u letu iznad Sredozemlja 1944.", "prihvati": ["egziperi", "sent egziperi", "antoan sent egziperi", "saint exupery", "antoan de sent egziperi", "eksziperi", "antoine de saint exupery", "exupery"]},
       {"p": "Kakvo je stvorenje Bakbik (Buckbeak) iz „Harija Potera“?", "o": "Hipogrif", "objasnjenje": "Pola orao, pola konj.", "prihvati": ["hipogrif", "hippogriff", "hipogrifon"]},
       {"p": "Kako se preziva djevojčica Doroti iz „Čarobnjaka iz Oza“?", "o": "Gejl", "prihvati": ["gejl", "gale", "gejl"]},
       {"p": "Kako se zove grad u kom živi Čarobnjak iz Oza?", "o": "Smaragdni grad", "prihvati": ["smaragdni grad", "smaragdni", "emerald city"]},
@@ -68,14 +68,14 @@ export const RUNDE = [
   {
     naziv: "Film, strip i TV",
     pitanja: [
-      {"p": "Kako se zove najmanji i najzločestiji od braće Dalton?", "o": "Džo", "objasnjenje": "Braća su Džo, Vilijam, Džek i Averel; Averel je najviši i najsmušeniji.", "prihvati": ["džo", "dzo", "joe"]},
-      {"p": "Kako se zove druid iz Asteriksa koji pravi čarobni napitak?", "o": "Aspiriniks (Panoramiks)", "prihvati": ["aspiriniks", "panoramiks", "getafiks", "panoramix", "getafix", "aspirinix"]},
+      {"p": "Kako se zove najmanji i najzločestiji od braće Dalton?", "o": "Džo", "objasnjenje": "Braća su Džo, Vilijam, Džek i Averel; Averel je najviši i najsmušeniji.", "prihvati": ["džo", "dzo", "joe", "džon", "džo dalton", "džon dalton", "joe dalton"]},
+      {"p": "Kako se zove druid iz Asteriksa koji pravi čarobni napitak?", "o": "Aspiriniks (Panoramiks)", "prihvati": ["aspiriniks", "panoramiks", "čudomiks", "getafiks", "panoramix", "getafix", "aspirinix", "čudomix"]},
       {"p": "Kog superheroja su glumili Erik Bana, Edvard Norton i Mark Rafalo?", "o": "Hulk", "prihvati": ["hulk", "halk"]},
       {"p": "U kojoj državi se nalazi grad Batman, čiji je gradonačelnik prijetio tužbom autorima filma „Mračni vitez“ jer su uzeli ime njegovog grada?", "o": "Turska", "objasnjenje": "Ime nosi od 1957, po rijeci Batman, pritoci Tigra.", "prihvati": ["turska", "turkey"]},
       {"p": "Koji superheroj je u svakodnevnom životu Bili Batson?", "o": "Kapetan Marvel (Šazam)", "objasnjenje": "Kad izgovori „Šazam!“, pretvara se u superheroja.", "prihvati": ["šazam", "sazam", "shazam", "kapetan marvel", "captain marvel"]},
       {"p": "Koji strip-lik je 1962. u Italiji pokrenuo „crne stripove“ (fumeti neri)?", "o": "Diabolik", "prihvati": ["diabolik", "diabolic"]},
       {"p": "Kako glasi ime doktora Hausa iz istoimene serije?", "o": "Gregori", "prihvati": ["gregori", "gregory", "greg"]},
-      {"p": "Kako se zove dječak iz „Pokemona“ koji ima Pikačua?", "o": "Eš Kečam", "prihvati": ["eš", "es", "ash", "eš kečam", "ash ketchum"]},
+      {"p": "Kako se zove dječak iz „Pokemona“ koji ima Pikačua?", "o": "Eš Kečam", "prihvati": ["eš", "es", "ash", "eš kečam", "ash kečam", "ash ketchum"]},
       {"p": "Kako se zove serijski ubica kog u Finčerovom filmu „Sedam“ glumi Kevin Spejsi?", "o": "Džon Dou", "prihvati": ["džon dou", "dzon dou", "john doe"]},
       {"p": "Koji Diznijev film gremlini gledaju u bioskopu u „Gremlinima“?", "o": "Snježana i sedam patuljaka", "prihvati": ["snježana", "snjezana", "snjeguljica", "snežana", "snow white", "snježana i sedam patuljaka", "snjeguljica i sedam patuljaka", "snow white and the seven dwarfs"]}
     ]
@@ -85,7 +85,7 @@ export const RUNDE = [
     pitanja: [
       {"p": "Ko je kao tinejdžer dao gol u finalu SP 2018 (Francuska 4:2), prvi poslije Pelea?", "o": "Kilijan Mbape", "objasnjenje": "Imao je 19 godina.", "prihvati": ["mbape", "mbappe", "kilijan mbape"]},
       {"p": "Kako se Muhamed Ali zvao prije prelaska na islam?", "o": "Kasijus Klej", "objasnjenje": "Ime je promijenio 1964, odmah nakon što je postao svjetski prvak.", "prihvati": ["kasijus klej", "cassius clay", "klej", "kasijus"]},
-      {"p": "Za koji klub je Andrij Ševčenko igrao 2006–2008, između dva perioda u Milanu?", "o": "Čelsi", "prihvati": ["čelsi", "celsi", "chelsea"]},
+      {"p": "Za koji klub je Andrij Ševčenko igrao 2006–2008, između dva perioda u Milanu?", "o": "Čelsi", "prihvati": ["čelsi", "celsi", "chelsea", "čelzi"]},
       {"p": "Kog svjetskog šahovskog šampiona je računar Deep Blue 1996. prvi put pobijedio u partiji?", "o": "Gari Kasparov", "objasnjenje": "Kasparov je taj meč ipak dobio, a revanš 1997. izgubio.", "prihvati": ["kasparov", "gari kasparov", "garry kasparov"]},
       {"p": "U kom gradu je održana borba „Rumble in the Jungle“ Ali–Foreman?", "o": "Kinšasa", "objasnjenje": "Bilo je to 1974. u Zairu; Ali je nokautom vratio titulu.", "prihvati": ["kinšasa", "kinsasa", "kinshasa"]},
       {"p": "Ko je 2024. srušio 37 godina star rekord Štefke Kostadinove u skoku u vis?", "o": "Jaroslava Mahučih", "objasnjenje": "Skočila je 2,10 m na mitingu u Parizu 2024.", "prihvati": ["mahučih", "mahucih", "mahuchikh", "jaroslava mahučih"]},
@@ -112,7 +112,7 @@ export const RUNDE = [
       {"p": "U kom marokanskom gradu se odvija radnja filma s Hamfrijem Bogartom iz 1942?", "o": "Kazablanka", "prihvati": ["kazablanka", "casablanca", "kasablanka"]},
       {"p": "Kako se preziva Volter, profesor hemije iz serije „Breaking Bad“?", "o": "Vajt", "prihvati": ["vajt", "white", "wajt", "vait", "volter vajt", "walter white"]},
       {"p": "Kako se preziva Loran, francuski fudbaler koji je na SP 1998. prije utakmica ljubio Barteza u ćelavu glavu?", "o": "Blan", "prihvati": ["blan", "blanc", "blank", "loran blan", "laurent blanc"]},
-      {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick"]},
+      {"p": "Kog kita je proganjao kapetan Ahab?", "o": "Mobi Dik", "prihvati": ["mobi dik", "moby dick", "mobidik", "mobi dick", "mobi", "moby"], "pola": ["bijeli", "bijelog", "bijeli kit", "bijelog kita", "beli", "belog", "beli kit", "belog kita"]},
       {"p": "Kako se starinski i poetski zove Velika Britanija?", "o": "Albion", "prihvati": ["albion", "albija"]},
       {"p": "Koji glavni grad leži na ušću Save u Dunav?", "o": "Beograd", "prihvati": ["beograd", "belgrade", "beograda"]},
       {"p": "Koji rok bend Dejvida Koverdejla pjeva hit „Here I Go Again“?", "o": "Vajtsnejk", "prihvati": ["vajtsnejk", "whitesnake", "vajt snejk", "white snake", "vajtsnek", "vajt snek", "vajtsneik"]},
