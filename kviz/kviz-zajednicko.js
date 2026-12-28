@@ -124,7 +124,46 @@ function lokalnaBaza() {
     async azuriraj(path, obj) { for (const k in obj) upisi(D.s, `${path}/${k}`, klon(obj[k])); sacuvaj(); },
     async obrisi(path) { upisi(D.s, path, null); sacuvaj(); },
     async procitaj(path) { return klon(uzmi(D.s, path)); },
+    otkucaj(path, obj, novo) { const v = { ...obj, otkucaj: Date.now() }; return novo ? this.postavi(path, v) : this.azuriraj(path, v); },
+    uskladi() {},
+    naPomak() {},
     sad: () => Date.now()
+  };
+}
+
+// ---------- sat ----------
+// Svi uređaji (panel, TV, telefoni) računaju po vremenu servera. Svako vrijeme servera koje stigne (uzorak) već malo kasni,
+// jer je putovalo kroz mrežu, pa pravo vrijeme ne može biti iza njega: važi uzorak koji pokaže najkasnije vrijeme.
+// Firebase sam mjeri samo pri spajanju: ako je baš tad veza bila spora, uređaj ostane iza ostalih i pokazuje više vremena
+// (npr. TV 13 s, a telefon 6 s). Zato svako pitanje i svaki otkucaj panela nose novo vrijeme servera.
+// Između uzoraka broji štoperica (performance.now), da promjena sata na uređaju usred kviza ne pomjeri vrijeme pitanja.
+export function napraviSat(sistem = () => Date.now(), stoperica = () => performance.now()) {
+  let pomak = sistem() - stoperica(); // vrijeme servera − štoperica
+  let zadnji = 0;                     // zadnji uzorak; stariji i isti ne govore ništa novo
+  let odSistema = 0;                  // koliko je uređaj bio ispred svog sistemskog sata kad je ekran ugašen
+  let provjera = null;                // poslije buđenja: uzorci koji provjeravaju sistemski sat
+  const javi = [];
+  return {
+    sad: () => Math.round(stoperica() + pomak),
+    naPomak(cb) { javi.push(cb); },
+    uzorak(vrijeme) {
+      if (typeof vrijeme !== 'number' || !(vrijeme > zadnji)) return;
+      const prvi = !zadnji, p = vrijeme - stoperica(), d = p - pomak;
+      zadnji = vrijeme;
+      if (prvi) { pomak = p; return; }
+      if (d > 0) { pomak = p; provjera = null; javi.forEach((cb) => cb(d)); return; }
+      if (!provjera) return;
+      provjera.n++; provjera.max = Math.max(provjera.max, p);
+      if (provjera.n < 3 || stoperica() - provjera.od < 6000) return;
+      if (pomak - provjera.max > 500) pomak = provjera.max; // sistemski sat je skočio dok je ekran bio ugašen
+      provjera = null;
+    },
+    // dok telefon spava štoperica može stajati, pa se poslije buđenja vrijeme nadoknadi po sistemskom satu
+    spava() { odSistema = stoperica() + pomak - sistem(); },
+    budan() {
+      const p = sistem() + odSistema - stoperica();
+      if (p - pomak > 500) { pomak = p; provjera = { n: 0, max: -Infinity, od: stoperica() }; }
+    }
   };
 }
 
@@ -163,15 +202,26 @@ async function firebaseBaza() {
   const [m, f] = await Promise.all([fbModul('app'), fbModul('database')]);
   const app = fbApp(m);
   const d = f.getDatabase(app);
-  let pomak = 0;
-  f.onValue(f.ref(d, '.info/serverTimeOffset'), (s) => { pomak = s.val() || 0; });
+  const sat = napraviSat();
+  f.onValue(f.ref(d, '.info/serverTimeOffset'), (s) => { if (s.val()) sat.uzorak(Date.now() + s.val()); });
+  document.addEventListener('visibilitychange', () => (document.hidden ? sat.spava() : sat.budan()));
+  let uToku = 0;
   return {
     slusaj: (path, cb) => f.onValue(f.ref(d, path), (s) => cb(s.val())),
     postavi: (path, val) => f.set(f.ref(d, path), val),
     azuriraj: (path, obj) => f.update(f.ref(d, path), obj),
     obrisi: (path) => f.remove(f.ref(d, path)),
     procitaj: async (path) => (await f.get(f.ref(d, path))).val(),
-    sad: () => Date.now() + pomak
+    // upis stanja koji nosi i vrijeme servera (samo panel); kad server potvrdi upis, po istom vremenu se uskladi i sat panela
+    async otkucaj(path, obj, novo) {
+      uToku++;
+      try { await (novo ? f.set : f.update)(f.ref(d, path), { ...obj, otkucaj: f.serverTimestamp() }); } finally { uToku--; }
+      if (uToku) return; // dok drugi upis čeka potvrdu, u bazi je procjena ovog uređaja, a ne vrijeme servera
+      try { const v = (await f.get(f.ref(d, `${path}/otkucaj`))).val(); if (!uToku) sat.uzorak(v); } catch (e) {}
+    },
+    uskladi: sat.uzorak, // TV i telefoni: vrijeme servera iz stanja (stanje.otkucaj)
+    naPomak: sat.naPomak,
+    sad: sat.sad
   };
 }
 

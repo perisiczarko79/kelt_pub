@@ -203,6 +203,13 @@ Poruke iskaču samo za nove izlaske, ne pri osvježavanju stranice. Pomoćne fun
 - Drugi pregled (PR #32): produženje radi i kad se panel zaključa odmah po pokretanju (`ucitanOd`, `prviOtkucaj`); poništena asocijacija (ocjena 0) nema bonus; upis `brzina` ne može spriječiti upis ocjena; poređenje stanja ne zavisi od redoslijeda ključeva.
 - Poznato, nije za subotu: vrijeme za bonus šalje telefon (može se lažirati iz konzole unutar trajanja pitanja); „Ponovi“ ne skida stari bonus u asocijaciji.
 
+## Isti sat na svim uređajima (28.12.2026)
+- Panel, TV i telefoni računaju po vremenu servera (`napraviSat` u `kviz-zajednicko.js`, `db.sad()`). Firebase to vrijeme mjeri samo pri spajanju i ne odbija put kroz mrežu: ko se spojio dok je veza bila spora, ostane iza ostalih i pokazuje više vremena (npr. TV 13 s, telefon 6 s).
+- `stanje/otkucaj` je zato vrijeme servera (`serverTimestamp`), a ne sat panela. Upisuje se uz svako pokrenuto pitanje i svake 4 s dok pitanje traje. TV i telefoni ga daju satu (`db.uskladi`) prije crtanja, pa je vrijeme isto od prve sekunde; panel se uskladi kad server potvrdi upis.
+- Svaki uzorak kasni za put kroz mrežu, pa važi onaj koji pokaže najkasnije vrijeme. Između uzoraka broji `performance.now()`: promjena sata na telefonu usred kviza ne mijenja ništa. Poslije buđenja telefona vrijeme se nadoknadi po sistemskom satu i provjeri s tri nova otkucaja.
+- Ako se popravi sat panela koji je pokrenuo pitanje (`db.naPomak`), pomjere se i `stanje/pocetak`, `stanje/kraj` i `pocetci`, da ekipama ostane puno vrijeme.
+- Pravila baze se ne mijenjaju. Demo i solo rade na jednom uređaju, pa usklađivanje tamo ne postoji.
+
 ## Provjera veze (`veza.html`)
 https://kelt-pub.vercel.app/kviz/veza.html — otvori na telefonu za stolom ili na TV-u. Mjeri spajanje na bazu i kašnjenje (čitanje `kvizAktivna/kelt`), prekide i promet; daje 🟢/🟡/🔴. Dugme „kao 20 ekipa“ otvara 20 veza prema bazi i ~90 KB/s prometa (2× najteži dio kviza, pivo). Ništa ne upisuje u bazu.
 
