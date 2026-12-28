@@ -218,7 +218,7 @@ db.slusaj(P.aktivna(), (g) => {
   odjave.forEach((f) => f()); odjave = [];
   igraId = g; stanje = null; ekipe = {}; poredak = []; skrivene = {};
   if (!igraId) return crtaj();
-  odjave.push(db.slusaj(P.stanje(g), (v) => { stanje = v; pratiOdgovore(); pratiVezu(); crtaj(); }));
+  odjave.push(db.slusaj(P.stanje(g), (v) => { db.uskladi(v && v.satServera); stanje = v; pratiOdgovore(); pratiVezu(); crtaj(); }));
   odjave.push(db.slusaj(P.ekipe(g), (v) => { ekipe = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.skrivene(g), (v) => { skrivene = v || {}; crtaj(); }));
   odjave.push(db.slusaj(P.poredak(g), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); crtaj(); }));

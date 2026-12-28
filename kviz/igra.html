@@ -307,6 +307,7 @@ db.slusaj(P.aktivna(), (g) => {
   odjave.push(db.slusaj(P.stanje(igraId), (v) => {
     // novo pitanje ili igra: skloni pravila, da ekipa ne gubi vrijeme
     if (v && pravilaOtvorena() && (v.kljuc !== (stanje && stanje.kljuc) || v.faza !== (stanje && stanje.faza)) && (v.faza === 'pitanje' || v.faza === 'igra')) { if (history.state && history.state.pravila) history.back(); else zatvoriPravila(); }
+    db.uskladi(v && v.satServera); // prije prikaza, da vrijeme odmah bude isto kao na TV-u
     stanje = v; pratiPitanje(); prikazi();
   }));
   odjave.push(db.slusaj(P.poredak(igraId), (v) => { poredak = Array.isArray(v) ? v : Object.values(v || {}); prikazi(); }));

@@ -584,6 +584,7 @@ async function start() {
   const opisIgre = (Q) => Q.tip === 'spojnice' ? Q.naslov : NAZIV_IGRE[Q.tip] || Q.p;
   const mijesaj = (niz) => { const a = [...niz]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+  let mojePitanje = null; // pitanje koje je pokrenuo baš ovaj panel: { kljuc, pocetak, upis } (vidi db.naPomak)
   function pokreni(r, q) {
     const R = RUNDE[r], Q = R.pitanja[q];
     const tip = Q.tip || 'tekst';
@@ -603,7 +604,8 @@ async function start() {
     if (tip === 'sef') Object.assign(st, { bodovi: 6, pravila: PRAVILA_SEF, pokusajaMax: SEF_POKUSAJA });
     if (tip === 'pivo') Object.assign(st, { bodovi: 0, seed: 1 + Math.floor(Math.random() * 1e6), pravila: PRAVILA_PIVO });
     db.postavi(`${P.pocetci(igraId)}/${st.kljuc}`, st.pocetak).catch((e) => console.error(e));
-    return db.postavi(P.stanje(igraId), { ...st, set: SET.id });
+    const moje = mojePitanje = { kljuc: st.kljuc, pocetak: st.pocetak, upis: true };
+    return db.otkucaj(P.stanje(igraId), { ...st, otkucaj: st.pocetak, set: SET.id }, true).finally(() => { moje.upis = false; });
   }
 
   // ---------- Runda veza: ekipa vezu može pogoditi i prije zadnjeg pitanja ----------
@@ -933,9 +935,27 @@ async function start() {
     if (pauza > PRAG_STAJANJA && stanje.kraj > zadnjiOtkucaj) upd.kraj = stanje.kraj + pauza;
     zadnjiOtkucaj = sad;
     stanje = { ...stanje, ...upd }; // odmah i lokalno: da se pitanje ne zatvori po starom vremenu prije nego što se upis vrati iz baze
-    db.azuriraj(P.stanje(igraId), upd).catch(() => {});
+    db.otkucaj(P.stanje(igraId), upd).catch(() => {});
   }
   setInterval(otkucaj, 4000);
+  // Sat ovog panela je kasnio, a po njemu je pokrenuo pitanje: kad se sat popravi, pomjeri se i kraj pitanja, da ekipama
+  // ostane puno vrijeme (baza prima odgovore po vremenu servera). Pitanje pokrenuto s drugog panela se ne dira.
+  // Početak se pomjera samo odmah pri pokretanju: kasnije bi već poslani odgovori ispali stariji od pitanja i ostali bez bonusa.
+  let satPopravljen = false;
+  db.naPomak((d) => {
+    const x = mojePitanje, prva = !satPopravljen; satPopravljen = true;
+    // panel osvježen usred pitanja na sporoj vezi: prva popravka sata nije stajanje panela, pa se vrijeme ne produžava
+    if (prva && !x && zadnjiOtkucaj) zadnjiOtkucaj += d;
+    if (d < 300 || !x || !igraId || zatvaram || !stanje || stanje.faza !== 'pitanje' || stanje.kljuc !== x.kljuc || stanje.pocetak !== x.pocetak) return;
+    if (zadnjiOtkucaj) zadnjiOtkucaj += d;
+    const upd = { kraj: Math.round(stanje.kraj + d) };
+    if (x.upis) {
+      upd.pocetak = x.pocetak = Math.round(x.pocetak + d);
+      db.postavi(`${P.pocetci(igraId)}/${x.kljuc}`, x.pocetak).catch((e) => console.error(e));
+    }
+    stanje = { ...stanje, ...upd };
+    db.azuriraj(P.stanje(igraId), upd).catch((e) => console.error(e));
+  });
 
   // početak mjerenja za novo pitanje: početak pitanja, ili otvaranje panela ako je kasnije (panel zaključan odmah po pokretanju se tako računa)
   // Uzima se zadnji otkucaj iz baze (bilo kojeg panela): ako je panel bio zatvoren usred pitanja, vrijeme se
