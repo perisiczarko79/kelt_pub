@@ -507,7 +507,8 @@ export const bonusPitanja = (mjesto) => BONUS_PITANJA[mjesto] || 0;
 // runde bez bonusa za brzinu na pitanjima: finale (zadnja), Runda veza, ili runda s bezBonusa: true
 export const rundaBezBonusa = (RUNDE, r) => SOLO || r === RUNDE.length - 1 || !!(RUNDE[r] && (RUNDE[r].bezBonusa || /veza/i.test(RUNDE[r].naziv || '')));
 // džoker ne važi u rundama s igrama (Moj broj, Spojnice, Sef, Asocijacija), ni gdje piše bezDzokera: true (pivo, finale)
-export const dzokerVazi = (R) => !!R && !R.bezDzokera && !(R.pitanja || []).some((q) => q.tip);
+// Runda veza: za sad bez džokera (29. 12. 2026). Da se vrati, obrisati „&& !jeVeza(R)“ i ispraviti tekst pravila.
+export const dzokerVazi = (R) => !!R && !R.bezDzokera && !(R.pitanja || []).some((q) => q.tip) && !jeVeza(R);
 // Runda veza: zadnje pitanje je „šta povezuje odgovore“, a ekipa vezu može pogoditi i ranije, jednom po pitanju.
 // otkriveno = koliko je odgovora već prikazano (redni broj tekućeg pitanja od nule); na zadnjem pitanju vrijedi 1
 export const jeVeza = (R) => !!R && /veza/i.test(R.naziv || '') && (R.pitanja || []).length > 2;
@@ -675,7 +676,7 @@ export const PRAVILA_KRATKO = [
   '✅ Tačan odgovor 2 boda · djelimično tačan 1 · u finalu 4 boda',
   '⚡ Brzina se isplati: prva tri potpuno tačna odgovora dobijaju +1,5 · +1 · +0,5 (ne u rundi veza i finalu)',
   '🔗 Runda veza: devet odgovora krije jednu vezu — što je prije pogodite, dobijate više (9 · 8 · 7 … 1), ali promašaj košta 2 boda',
-  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde, bez bonusa za brzinu (ne važi u igrama i finalu)',
+  '🃏 Jedan džoker po kvizu — duplira bodove cijele runde, bez bonusa za brzinu (ne važi u igrama, rundi veza i finalu)',
   '🎮 U igrama najbrži dobijaju bonus: prvi +3, drugi +2, treći +1',
   '🍺 Najbolje natočeno pivo dobija turu na račun kuće',
   '🚫 Ne izlazite iz aplikacije tokom pitanja — voditelj vidi ko je izašao',
@@ -692,7 +693,7 @@ export const PRAVILA_NAJAVA = [
     ['👋 Dobrodošlica', 'Dobro veče i dobro došli na Kelt kviz! Igramo oko dva sata, uz kratke pauze. Kad najavim prvu rundu, prijave se zatvaraju. Jesu li sve ekipe unutra?'],
     ['⏱️ Pitanja', 'Pitanje je na TV-u i na telefonu. Imate 30 sekundi, odgovor kucate i šaljete samo jednom, pa ga provjerite prije slanja. Sitne greške u kucanju se priznaju.'],
     ['✅ Bodovi', 'Tačan odgovor nosi 2 boda, djelimično tačan 1, a u finalu 4. Prve tri ekipe s tačnim odgovorom dobijaju i bonus za brzinu, osim u Rundi veza i finalu.'],
-    ['🃏 Džoker', 'Imate jedan za cijeli kviz i duplira bodove te runde. Igrate ga kad najavim rundu, prije prvog pitanja. Ne važi u igrama ni u finalu, zato ga ne čuvajte za kraj.'],
+    ['🃏 Džoker', 'Imate jedan za cijeli kviz i duplira bodove te runde. Igrate ga kad najavim rundu, prije prvog pitanja. Ne važi u igrama, u Rundi veza ni u finalu, zato ga ne čuvajte za kraj.'],
     ['🎮 Igre', 'Čekaju vas moj broj, spojnice, sef i asocijacija. I tu najbrži dobijaju bonus, a pravila svake igre pišu na telefonu.'],
     ['🔗 Runda veza', 'Devet odgovora krije jednu vezu. Ne morate čekati kraj: čim je vidite, dodirnite „Znamo vezu“ na telefonu. Poslije prvog odgovora nosi 9 bodova, poslije drugog 8, i tako sve manje, do jednog boda na kraju. Imate jedan pokušaj po pitanju, ali pazite: svaka pogrešna veza vam odnosi 2 boda.'],
     ['🍺 Pivo', 'U sredini kviza točite pivo na telefonu, samo jednom. Najbolje natočeno dobija turu na račun kuće.'],
@@ -720,10 +721,10 @@ export function pravilaHtml() {
     <li>➕➖ <b>Plus ili minus</b> (ponuđeni odgovori): tapnete jedan od ponuđenih — tačno <b>+2</b>, netačno <b>−2</b>, „Preskoči“ ili bez odgovora <b>0</b>. Bonus za brzinu važi; džoker duplira i plus i minus.</li></ul>
   <h3>🔗 Runda veza</h3><ul>
     <li>Svi odgovori u rundi imaju nešto zajedničko. ${esc(PRAVILA_VEZA)}.</li>
-    <li>Vezu možete pogađati od drugog pitanja, <b>jednom po pitanju</b>, dugmetom „Znamo vezu“. Svaki promašaj odnosi 2 boda, a džoker tu kaznu ne duplira. Na zadnjem pitanju kazne nema.</li></ul>
+    <li>Vezu možete pogađati od drugog pitanja, <b>jednom po pitanju</b>, dugmetom „Znamo vezu“. Svaki promašaj odnosi 2 boda. Na zadnjem pitanju kazne nema.</li></ul>
   <h3>🃏 Džoker</h3><ul>
     <li>Jedan po kvizu. Igra se dok je runda najavljena, prije prvog pitanja.</li>
-    <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u igrama i finalu.</li></ul>
+    <li>Duplira bodove te runde, ali ne i bonus za brzinu. Ne važi u igrama, Rundi veza i finalu.</li></ul>
   <h3>🎮 Igre</h3><ul>
     <li><b>Moj broj:</b> ${esc(PRAVILA_MOJBROJ)}</li>
     <li><b>Spojnice:</b> ${esc(PRAVILA_SPOJNICE)}</li>

@@ -34,7 +34,7 @@
 //               (po želji prihvati: […] za kolonu i prihvatiKonacno: […])
 //   trajanje = sekundi za igru (može se izostaviti)
 //
-// Runda s igrama nikad ne prima džoker. Ostale se isključuju s bezDzokera: true (pivo i finale).
+// Runda s igrama i Runda veza ne primaju džoker. Ostale se isključuju s bezDzokera: true (pivo i finale).
 // Redoslijed: dvije oblasti → Igre 1 → oblast → pivo → dvije oblasti → Igre 2 → runda veza → finale.
 // =====================================================================
 export const NAZIV = ''; // po želji, npr. 'Kviz 6 — Božićni'; prazno = „Kviz N“
