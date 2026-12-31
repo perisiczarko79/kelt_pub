@@ -59,8 +59,10 @@ const naKifli=(x,y,m)=>KIFLE.some(k=>k.zid==='desni'?x>373.5-k.dub-m&&y>k.a-m&&y
 const PAROVI={'1':[1,3],'2':[1,3],'13':[0,2]};
 // Stolica sa strane ulaza kod stola 19 stoji i pored toga što je tik uz zonu ulaza
 const UZ_ULAZ={'19':1};
+// Raspored za muziku: po sredini (21-24) jedna stolica okrenuta ka muzici, uz prozore i uz zid po dvije, nijedna leđima ka muzici
+const MUZIKA={'21':[1],'22':[1],'23':[1],'24':[1],'14':[1,2],'15':[1,2],'17':[0,1],'18':[0,1],'19':[0,1],'20':[1,2]};
 const BEZ={'10':[3],'11':[3],'12':[1]};
-function chairs(){const out=[];for(const t of tables()){const k=KIFLE.find(k=>k.uz.includes(t.id));for(const s of PAROVI[t.id]?PAROVI[t.id]:k?[k.st]:[0,1,2,3].filter(s=>!BEZ[t.id]?.includes(s)))for(const o of PAROVI[t.id]||k?.dvije.includes(t.id)?[-9,9]:[0]){
+function chairs(){const out=[],muz=L().zones.some(z=>z.accent);for(const t of tables()){const k=KIFLE.find(k=>k.uz.includes(t.id));for(const s of muz&&MUZIKA[t.id]?MUZIKA[t.id]:PAROVI[t.id]?PAROVI[t.id]:k?[k.st]:[0,1,2,3].filter(s=>!BEZ[t.id]?.includes(s)))for(const o of PAROVI[t.id]||k?.dvije.includes(t.id)?[-9,9]:[0]){
  const a=(t.rot+s*90)*Math.PI/180, d=(s%2?t.h:t.w)/2+(PAROVI[t.id]?2:5), x=t.x+Math.cos(a)*d-Math.sin(a)*o, y=t.y+Math.sin(a)*d+Math.cos(a)*o;
  if(!inPoly(x,y,L().outline)||edgeDist(x,y,L().outline)<8)continue;
  if(L().zones.some(z=>{if(z.label==='Ulaz'&&UZ_ULAZ[t.id]===s)return false;const p=zpoly(z);return inPoly(x,y,p)||edgeDist(x,y,p)<8}))continue;
