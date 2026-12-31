@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0d0b">
+<meta name="robots" content="noindex">
+<title>Kelt Pub · Izaberi svoj sto</title>
+<meta name="description" content="Pogledaj salu u 3D i izaberi sto">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kelt Pub">
+<meta property="og:title" content="Kelt Pub · Izaberi svoj sto">
+<meta property="og:description" content="Pogledaj salu u 3D i pošalji rezervaciju">
+<meta property="og:image" content="https://kelt-pub.vercel.app/og-rezervacije.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#0f0d0b;--panel:#16130f;--line:rgba(212,175,110,.22);--gold:#c9a15a;--gold2:#e6c17a;--text:#ece5d8;--dim:#ab9f90;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;padding:18px 14px 40px;overflow-x:clip}
+main,.stub{max-width:640px;width:100%;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{margin:0;font:600 1.6rem/1.15 Georgia,serif;color:var(--gold2)}
+h2{margin:0 0 4px;font-size:1.05rem;color:var(--gold2)}
+p{margin:0}.dim{color:var(--dim);font-size:.92rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{min-height:48px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--text);font:600 1rem/1.2 inherit;font-family:inherit;cursor:pointer;padding:8px 12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:rgba(201,161,90,.12)}
+.glavno{background:var(--gold);border-color:var(--gold);color:#1b1505}.glavno:disabled{opacity:.6}
+#plan{background:#14110d;border:1px solid var(--line);border-radius:10px;padding:4px}
+#plan svg{display:block;width:100%;height:auto}#plan .tb{cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--dim)}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+label{display:grid;gap:4px;font-size:.92rem;color:var(--dim)}
+input,textarea{width:100%;background:#1c1712;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px;font:inherit;font-size:16px}
+#sto{color:var(--gold2);font-weight:700;font-size:1.1rem}
+#msg{color:#f0b09f}#msg:empty{display:none}
+a{color:var(--gold2)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="naslov">Kelt Pub Foča</h1><p class="dim" id="kad">Učitavam…</p></header>
+  <div id="moje" class="box" hidden aria-live="polite"></div>
+  <div id="izbor" hidden>
+    <div class="stub">
+      <p id="uvod">Dodirni slobodan sto da ga izabereš.</p>
+      <div class="tabs"><button type="button" data-m="3d">3D sala</button><button type="button" data-m="2d">Mapa</button></div>
+      <div id="plan"></div>
+      <div class="leg"><span><i style="background:#7c4529"></i>slobodno</span><span><i style="background:#46b563"></i>tvoj izbor</span><span><i style="background:#b8862f"></i>na čekanju</span><span><i style="background:#c0322b"></i>zauzeto</span></div>
+      <form class="box" id="forma" novalidate>
+        <h2>Tvoja rezervacija</h2>
+        <p id="sto" aria-live="polite">Sto još nije izabran</p>
+        <label>Ime<input id="ime" maxlength="40" autocomplete="name"></label>
+        <label>Koliko vas dolazi<input id="osoba" maxlength="7" inputmode="tel" placeholder="npr. 4 ili 4-6"></label>
+        <label>Broj telefona<input id="tel" maxlength="20" type="tel" autocomplete="tel"></label>
+        <label>Napomena (nije obavezno)<textarea id="nap" maxlength="150" rows="2"></textarea></label>
+        <p id="msg" role="alert"></p>
+        <button class="glavno" id="salji">Pošalji zahtjev</button>
+        <p class="dim">Sto je tvoj tek kad ga Kelt Pub potvrdi. Potvrdu vidiš na ovom istom linku. Tvoje ime i telefon ne vide drugi gosti.</p>
+      </form>
+    </div>
+  </div>
+  <p class="dim">Pitanja i izmjene: <a href="tel:+38765387281">065/387-281</a></p>
+</main>
+
+<script type="importmap">
+{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js","firebase/database":"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"}}
+</script>
+<script type="module">
+import { initializeApp } from 'firebase/app';
+import { getDatabase, ref, onValue, set } from 'firebase/database';
+const db = getDatabase(initializeApp({
+  apiKey: "AIzaSyALY3oKvPW_mDZiaBl0EdFCkTjd6fqwisQ",
+  authDomain: "kelt-pub-menu-2df61.firebaseapp.com",
+  databaseURL: "https://kelt-pub-menu-2df61-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "kelt-pub-menu-2df61"
+}));
+// Stranica za goste. Čita SAMO kpLinks/{kod} (vidi "Link za goste" u rezervacije.html): brojeve stolova, bez imena.
+// Raspored mora biti isti kao u rezervacije.html i pregled.html.
+const LAYOUTS = {
+  standard: { name:'Standardni raspored', ...{"w":380,"h":470,"outline":[[6,8],[277,8],[277,84],[374,84],[374,373],[315,373],[315,460],[6,460]],"zones":[{"label":"WC i magacin","poly":[[154,136],[277,136],[277,264],[241,264],[241,324],[154,324]]},{"label":"Ulaz","x":10,"y":380,"w":70,"h":74}],"tables":[{"id":"1","shape":"round","x":49,"y":47,"w":34,"h":34,"rot":0},{"id":"2","shape":"round","x":103,"y":47,"w":34,"h":34,"rot":0},{"id":"3","shape":"rect","x":197,"y":44,"w":40,"h":28,"rot":0},{"id":"4","shape":"rect","x":256,"y":44,"w":40,"h":28,"rot":0},{"id":"5","shape":"rect","x":331,"y":110,"w":32,"h":36,"rot":0},{"id":"6","shape":"rect","x":331,"y":166,"w":32,"h":36,"rot":0},{"id":"7","shape":"rect","x":331,"y":222,"w":32,"h":36,"rot":0},{"id":"8","shape":"rect","x":331,"y":278,"w":32,"h":36,"rot":0},{"id":"9","shape":"rect","x":331,"y":334,"w":32,"h":36,"rot":0},{"id":"10","shape":"round","x":185,"y":117,"w":30,"h":30,"rot":0},{"id":"11","shape":"round","x":247,"y":117,"w":30,"h":30,"rot":0},{"id":"12","shape":"rect","x":197,"y":345,"w":36,"h":28,"rot":0},{"id":"13","shape":"round","x":52,"y":125,"w":34,"h":34,"rot":0},{"id":"14","shape":"rect","x":125,"y":167,"w":30,"h":30,"rot":45},{"id":"15","shape":"rect","x":125,"y":230,"w":30,"h":30,"rot":45},{"id":"16","shape":"rect","x":125,"y":293,"w":30,"h":30,"rot":45},{"id":"17","shape":"rect","x":24,"y":197,"w":33,"h":33,"rot":0},{"id":"18","shape":"rect","x":24,"y":262,"w":33,"h":33,"rot":0},{"id":"19","shape":"rect","x":27,"y":354,"w":34,"h":36,"rot":0},{"id":"Šank","shape":"rect","x":182,"y":419,"w":188,"h":70,"rot":0}]} },
+  muzika:   { name:'Raspored za muziku', ...{"w":380,"h":470,"outline":[[6,8],[277,8],[277,84],[374,84],[374,373],[315,373],[315,460],[6,460]],"zones":[{"label":"WC i magacin","poly":[[154,136],[277,136],[277,264],[241,264],[241,324],[154,324]]},{"label":"Ulaz","x":10,"y":380,"w":70,"h":74},{"label":"Muzika","x":22,"y":26,"w":110,"h":44,"accent":true}],"tables":[{"id":"3","shape":"rect","x":197,"y":44,"w":40,"h":28,"rot":0},{"id":"4","shape":"rect","x":256,"y":44,"w":40,"h":28,"rot":0},{"id":"5","shape":"rect","x":331,"y":110,"w":32,"h":36,"rot":0},{"id":"6","shape":"rect","x":331,"y":166,"w":32,"h":36,"rot":0},{"id":"7","shape":"rect","x":331,"y":222,"w":32,"h":36,"rot":0},{"id":"8","shape":"rect","x":331,"y":278,"w":32,"h":36,"rot":0},{"id":"9","shape":"rect","x":331,"y":334,"w":32,"h":36,"rot":0},{"id":"10","shape":"round","x":185,"y":117,"w":30,"h":30,"rot":0},{"id":"11","shape":"round","x":247,"y":117,"w":30,"h":30,"rot":0},{"id":"12","shape":"rect","x":197,"y":345,"w":36,"h":28,"rot":0},{"id":"14","shape":"rect","x":137.5,"y":195.5,"w":33,"h":33,"rot":0},{"id":"15","shape":"rect","x":137.5,"y":265.5,"w":33,"h":33,"rot":0},{"id":"17","shape":"rect","x":24,"y":197,"w":33,"h":33,"rot":0},{"id":"18","shape":"rect","x":24,"y":262,"w":33,"h":33,"rot":0},{"id":"19","shape":"rect","x":27,"y":354,"w":34,"h":36,"rot":0},{"id":"20","shape":"rect","x":38,"y":124,"w":32,"h":32,"rot":0},{"id":"21","shape":"rect","x":78,"y":124,"w":32,"h":32,"rot":0},{"id":"22","shape":"round","x":80,"y":178,"w":30,"h":30,"rot":0},{"id":"23","shape":"round","x":80,"y":240,"w":30,"h":30,"rot":0},{"id":"24","shape":"round","x":80,"y":302,"w":30,"h":30,"rot":0},{"id":"Šank","shape":"rect","x":182,"y":419,"w":188,"h":70,"rot":0}]} }
+};
+const $ = i => document.getElementById(i);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const kod = (location.pathname.match(/\/g\/([a-z0-9]+)\/?$/i) || [])[1] || new URLSearchParams(location.search).get('g') || '';
+const LS = 'keltgost_' + kod, NAJVISE = 3;
+let cvor = null, izbor = [], nacin = '3d', sala = null, moji = [];
+try{ moji = JSON.parse(localStorage.getItem(LS)) || []; }catch(e){}
+const raspored = () => LAYOUTS[cvor.layout] || LAYOUTS.standard;
+const sank = t => t === 'Šank';
+const nazivi = ids => { const b = ids.filter(t => !sank(t)); return [b.length ? (b.length > 1 ? 'Stolovi ' : 'Sto ') + b.join(', ') : '', ids.some(sank) ? 'Šank' : ''].filter(Boolean).join(' + '); };
+function stanja(){
+  const st = {};
+  (cvor.wait || []).forEach(t => st[t] = 'ceka');
+  // zahtjevi koje pub još nije pregledao
+  Object.entries(cvor.requests || {}).forEach(([q, z]) => { if(!(cvor.status || {})[q]) (z.tableIds || []).forEach(t => { if(!sank(t)) st[t] = 'ceka'; }); });
+  (cvor.taken || []).forEach(t => st[t] = 'zauzeto');
+  return st;
+}
+const BOJE = { ceka:'#b8862f', zauzeto:'#c0322b' };
+function mapa(){
+  const L = raspored(), st = stanja(), pts = a => a.map(p => p.join(',')).join(' ');
+  const txt = (x, y, t, s = 12, c = '#9c9184') => `<text x="${x}" y="${y}" fill="${c}" font-size="${s}" font-weight="${s > 12 ? 700 : 400}" text-anchor="middle" pointer-events="none">${esc(t)}</text>`;
+  let h = `<svg viewBox="0 0 ${L.w} ${L.h}" role="group" aria-label="Mapa stolova"><polygon points="${pts(L.outline)}" fill="#1b1611" stroke="rgba(212,175,110,.35)" stroke-width="1.5"/>`;
+  L.zones.forEach(z => { h += z.poly ? `<polygon points="${pts(z.poly)}" fill="#2a231b"/>` + txt(210, 235, z.label) : `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="5" fill="#2a231b"/>` + txt(z.x + z.w / 2, z.y + z.h / 2 + 4, z.label); });
+  L.tables.forEach(t => { const m = izbor.includes(t.id), f = m ? '#46b563' : BOJE[st[t.id]] || '#4a2f1f', a = `fill="${f}" stroke="${m ? '#fff' : '#8a7450'}" stroke-width="${m ? 2.5 : 1.2}"`;
+    h += `<g class="tb" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(nazivi([t.id]))}, ${st[t.id] || 'slobodno'}"><circle cx="${t.x}" cy="${t.y}" r="24" fill="transparent"/>` + (t.shape === 'round' ? `<circle cx="${t.x}" cy="${t.y}" r="${t.w / 2}" ${a}/>` : `<rect x="${t.x - t.w / 2}" y="${t.y - t.h / 2}" width="${t.w}" height="${t.h}" rx="4" ${a} transform="rotate(${t.rot || 0} ${t.x} ${t.y})"/>`) + txt(t.x, t.y + 5, t.id, 14, m ? '#1b1505' : '#f4ede2') + '</g>'; });
+  return h + '</svg>';
+}
+async function crtaj(){
+  for(const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === nacin);
+  if(nacin === '2d'){ $('plan').innerHTML = mapa(); return; }
+  try{
+    if(!sala){
+      if(!$('plan').firstChild) $('plan').innerHTML = '<p class="dim" style="padding:40px 12px;text-align:center">Učitavam salu…</p>';
+      const m = await import('/sala3d.js');
+      if(!sala) sala = m.napraviSalu({ onTap: dodir });
+    }
+    if(nacin !== '3d') return;
+    if(sala.el.parentNode !== $('plan')) $('plan').replaceChildren(sala.el);
+    const st = stanja(), o = {};
+    raspored().tables.forEach(t => {
+      if(izbor.includes(t.id)) o[t.id] = { color: sank(t.id) ? undefined : '#46b563', active:true };
+      else if(st[t.id]) o[t.id] = { color: BOJE[st[t.id]], name: st[t.id] === 'ceka' ? 'čeka' : 'zauzeto' };
+    });
+    sala.update(raspored(), o);
+  }catch(e){ console.error(e); nacin = '2d'; crtaj(); }
+}
+function dodir(t){
+  const s = stanja()[t];
+  $('msg').textContent = '';
+  if(izbor.includes(t)) izbor = izbor.filter(x => x !== t);
+  else if(s){ $('sto').textContent = `${nazivi([t])} ${s === 'ceka' ? 'već čeka potvrdu' : 'je zauzet'}, izaberi drugi`; return; }
+  else if(!sank(t) && izbor.filter(x => !sank(x)).length >= Math.min(NAJVISE, cvor.room)){
+    // jedan sto se samo zamijeni, za više javi granicu
+    if(cvor.room < 1){ $('sto').textContent = 'Svi stolovi su popunjeni, slobodan je još samo šank'; return; }
+    if(Math.min(NAJVISE, cvor.room) === 1) izbor = [t];
+    else { $('sto').textContent = `Najviše ${Math.min(NAJVISE, cvor.room)} stola. Za veće društvo pozovi nas.`; return; }
+  }
+  else izbor = [...izbor, t].sort((a, b) => a.localeCompare(b, 'sr', { numeric:true }));
+  $('sto').textContent = izbor.length ? '🪑 ' + nazivi(izbor) : 'Sto još nije izabran';
+  crtaj();
+}
+$('plan').addEventListener('click', e => { const g = e.target.closest('[data-t]'); if(g) dodir(g.dataset.t); });
+$('plan').addEventListener('keydown', e => { const g = e.target.closest?.('[data-t]'); if(g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); dodir(g.dataset.t); } });
+document.querySelector('.tabs').addEventListener('click', e => { if(e.target.dataset.m){ nacin = e.target.dataset.m; crtaj(); } });
+
+function prikaziMoje(){
+  $('moje').hidden = !moji.length;
+  $('moje').innerHTML = moji.map(m => {
+    const s = (cvor.status || {})[m.q] || { s: (cvor.requests || {})[m.q] ? 'wait' : 'no' };
+    const t = nazivi(s.t || m.t);
+    return s.s === 'ok' ? `<div><h2>✓ Rezervacija je potvrđena</h2><p>${esc(t)}. Vidimo se!</p></div>`
+      : s.s === 'no' ? `<div><h2 style="color:#f0b09f">Rezervacija nije prihvaćena</h2><p>${esc(t)} nije moguće rezervisati. Izaberi drugi sto ili nas pozovi.</p></div>`
+      : `<div><h2>⏳ Zahtjev je poslan</h2><p>${esc(t)} čeka potvrdu. Ostavi ovaj link, ovdje će se pojaviti odgovor.</p></div>`;
+  }).join('');
+}
+function osvjezi(){
+  const d = new Date(cvor.date + 'T00:00:00'), n = new Date(); n.setHours(0, 0, 0, 0);
+  $('naslov').textContent = cvor.title;
+  $('kad').textContent = `Kelt Pub Foča · ${['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'][d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}.${cvor.time ? ' u ' + cvor.time : ''}`;
+  prikaziMoje();
+  const aktivnih = moji.filter(m => ((cvor.status || {})[m.q] || {}).s !== 'no').length;
+  const moze = cvor.open !== false && d >= n && !aktivnih;
+  $('izbor').hidden = !moze;
+  if(!moze){
+    if(!aktivnih){ $('moje').hidden = false; $('moje').innerHTML += `<p>${d < n ? 'Ovaj događaj je prošao.' : 'Prijave preko linka su zatvorene. Pozovi nas za slobodan sto.'}</p>`; }
+    return;
+  }
+  // ako je neko u međuvremenu uzeo izabrani sto
+  const st = stanja(), izgubljen = izbor.filter(t => st[t]);
+  if(izgubljen.length){ izbor = izbor.filter(t => !st[t]); $('sto').textContent = izbor.length ? '🪑 ' + nazivi(izbor) : 'Sto još nije izabran'; $('msg').textContent = `${nazivi(izgubljen)} je upravo zauzet, izaberi drugi.`; }
+  $('uvod').textContent = cvor.room < 1 ? 'Stolovi su popunjeni, ali možeš izabrati šank.' : 'Dodirni slobodan sto da ga izabereš.';
+  crtaj();
+}
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+// Lične podatke otključava samo stranica puba: u bazi stoje šifrovani
+async function zakljucaj(podaci){
+  const c = crypto.subtle, a = { name:'ECDH', namedCurve:'P-256' };
+  const pub = await c.importKey('raw', Uint8Array.from(atob(cvor.key), x => x.charCodeAt(0)), a, false, []);
+  const par = await c.generateKey(a, true, ['deriveKey']), i = crypto.getRandomValues(new Uint8Array(12));
+  const k = await c.deriveKey({ name:'ECDH', public:pub }, par.privateKey, { name:'AES-GCM', length:256 }, false, ['encrypt']);
+  return { e:b64(await c.exportKey('raw', par.publicKey)), i:b64(i), d:b64(await c.encrypt({ name:'AES-GCM', iv:i }, k, new TextEncoder().encode(JSON.stringify(podaci)))) };
+}
+$('forma').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = $('ime').value.trim(), g = $('osoba').value.trim().replace(/\s*[-–]\s*/, '-'), p = $('tel').value.trim(), t = $('nap').value.trim();
+  const stani = (m, id) => { $('msg').textContent = m; if(id) $(id).focus(); };
+  if(!izbor.length){ stani('Prvo izaberi sto u sali.'); $('plan').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  if(!n) return stani('Upiši ime.', 'ime');
+  if(!/^\d{1,2}(-\d{1,2})?$/.test(g) || !parseInt(g)) return stani('Upiši broj osoba, npr. 4 ili 4-6.', 'osoba');
+  if((p.match(/\d/g) || []).length < 8 || /[^\d+/ ().-]/.test(p)) return stani('Upiši ispravan broj telefona.', 'tel');
+  stani('');
+  $('salji').disabled = true; $('salji').textContent = 'Šaljem…';
+  const q = 'g' + Date.now() + Math.random().toString(36).slice(2, 6), stolovi = [...izbor];
+  try{
+    const z = { ...(await zakljucaj({ n, g, p, t })), tableIds:stolovi, createdAt:Date.now() };
+    moji = [...moji.filter(m => ((cvor.status || {})[m.q] || {}).s !== 'no'), { q, t:stolovi }];
+    izbor = [];
+    await set(ref(db, `kpLinks/${kod}/requests/${q}`), z);
+    try{ localStorage.setItem(LS, JSON.stringify(moji)); }catch(x){}
+    osvjezi();
+    scrollTo({ top:0, behavior:'smooth' });
+  }catch(x){
+    console.error(x);
+    moji = moji.filter(m => m.q !== q); izbor = stolovi; osvjezi();
+    stani('Nije poslano. Provjeri internet i pokušaj ponovo, ili nas pozovi.');
+  }finally{ $('salji').disabled = false; $('salji').textContent = 'Pošalji zahtjev'; }
+});
+const nema = m => { $('kad').textContent = m; $('izbor').hidden = true; $('moje').hidden = true; };
+if(!kod) nema('Link nije potpun. Zatraži novi od Kelt Puba.');
+else onValue(ref(db, `kpLinks/${kod}`), s => { const v = s.val(); if(!v || !v.gost){ nema('Ovaj link više ne važi.'); return; } cvor = v; osvjezi(); }, e => { console.error(e); nema('Ne mogu da učitam salu. Provjeri internet.'); });
+</script>
+</body>
+</html>
