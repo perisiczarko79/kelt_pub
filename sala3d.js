@@ -16,6 +16,9 @@ const CSS=`
 .sala3d-v{position:absolute;left:4px;right:4px;bottom:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .sala3d-v button{min-height:44px;padding:4px 2px;border:1px solid rgba(212,175,110,.3);border-radius:7px;background:#1b1712;color:#ece5d8;font:600 13px/1.15 -apple-system,sans-serif;cursor:pointer}
 .sala3d-v button[aria-pressed=true]{border-color:#c9a15a;color:#e6c17a}
+.hod{position:absolute;left:12px;bottom:78px;width:104px;height:104px;border-radius:50%;background:rgba(15,13,11,.5);border:1.5px solid rgba(230,193,122,.65);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.hod[hidden]{display:none}.hod i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#e6c17a;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+.hod b{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font:600 13px/1 -apple-system,sans-serif;color:#f3ead6;text-shadow:0 0 4px #000;pointer-events:none}
 .sala3d canvas,.sala3d-l{height:calc(100% - 52px)}`;
 const slikaUrl=n=>new URL('./sala3d/'+n+'.jpg',import.meta.url).href;
 // logo.png je crn; za zid iza šanka se boji u zlatno
@@ -298,7 +301,7 @@ const hits=(a,b,p)=>{for(let i=1;i<20;i++){const k=i/20;if(inPoly(a[0]+(b[0]-a[0
 let VP;
 function frame(now){raf=0;if(!main||gl.isContextLost())return;
  const r=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- let q=pose();if(anim){let k=Math.min(1,Math.max(0,now-anim.t0)/650);const s=k*k*(3-2*k);if(k<1)q={e:mix(anim.from.e,q.e,s),t:mix(anim.from.t,q.t,s),f:anim.from.f+(q.f-anim.from.f)*s};else anim=null}cur=q;if(anim)mark();
+ hodaj(now);let q=pose();if(anim){let k=Math.min(1,Math.max(0,now-anim.t0)/650);const s=k*k*(3-2*k);if(k<1)q={e:mix(anim.from.e,q.e,s),t:mix(anim.from.t,q.t,s),f:anim.from.f+(q.f-anim.from.f)*s};else anim=null}cur=q;if(anim)mark();
  VP=mul(persp(q.f,w/h,inside()?3:40,inside()?900:4000),look(q.e,q.t));
  gl.viewport(0,0,w,h);gl.clearColor(20/255,17/255,13/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.useProgram(main.p);gl.uniformMatrix4fv(main.u('vp'),false,VP);gl.uniformMatrix4fv(main.u('lv'),false,LV);gl.uniform3fv(main.u('eye'),q.e);gl.uniform1f(main.u('sun'),inside()?.3:.95);gl.uniform3fv(main.u('lam'),LAMPE.flatMap(([x,z])=>[x,83,z]));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sm);
@@ -308,6 +311,23 @@ function frame(now){raf=0;if(!main||gl.isContextLost())return;
  const wc=L().zones.find(z=>z.poly).poly;
  for(const l of els){const[x,y,ww]=project([l.x,l.h,l.y]);l.sx=x;l.sy=y;l.on=ww>5&&!(inside()&&(l.id==='wc'||hits(q.e,[l.x,l.y],wc)));l.s.style.display=l.on?'':'none';l.s.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
 const project=p=>{const o=[0,1,3].map(r=>VP[r]*p[0]+VP[4+r]*p[1]+VP[8+r]*p[2]+VP[12+r]);return[(o[0]/o[2]*.5+.5)*cv.clientWidth,(.5-o[1]/o[2]*.5)*cv.clientHeight,o[2]]};
+
+// ---- hodanje: džojstik i dodir. Kroz stolove i stolice se prolazi (pogled je iznad njih), zidovi, šank i kifle zaustavljaju
+function slobodno(x,z){const o=L().outline,wc=L().zones.find(q=>q.poly).poly,[a,b]=krajevi();
+ return inPoly(x,z,o)&&edgeDist(x,z,o)>=7&&!inPoly(x,z,wc)&&edgeDist(x,z,wc)>=7&&!naKifli(x,z,5)&&!(x>a-7&&x<b+7&&z>linija(x)-7&&z<linija(x)+30)&&!(x>104&&x<302&&z>438)}
+let palica=null,hodT=0;const joy=document.createElement('div');joy.className='hod';joy.hidden=true;joy.setAttribute('aria-hidden','true');joy.innerHTML='<i></i><b>hodaj</b>';el.append(joy);
+const pomjeri=e=>{const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/34,y=(e.clientY-r.top-r.height/2)/34,d=Math.max(1,Math.hypot(x,y));palica=[x/d,y/d];joy.firstChild.style.transform=`translate(${x/d*34}px,${y/d*34}px)`;mark()};
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);anim=null;hodT=0;pomjeri(e)});
+joy.addEventListener('pointermove',e=>{if(palica)pomjeri(e)});
+for(const t of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,()=>{palica=null;joy.firstChild.style.transform=''});
+function hodaj(now){if(!palica||!inside()){hodT=0;return}
+ const dt=hodT?Math.min(.05,(now-hodT)/1000):.016,s=Math.sin(cam.yaw),c=Math.cos(cam.yaw),v=85*dt,[r,n]=palica,dx=(c*r+s*n)*v,dz=(-s*r+c*n)*v,[x,,z]=cam.pos;hodT=now;
+ // uz zid klizi umjesto da stane
+ for(const[p,q]of[[x+dx,z+dz],[x+dx,z],[x,z+dz]])if(slobodno(p,q)){cam.pos=[p,cam.pos[1],q];break}
+ mark()}
+// Ide pravo prema dodirnutom mjestu i staje pred preprekom
+function idiKa(px,pz){const[x,h,z]=cam.pos,d=Math.hypot(px-x,pz-z),n=Math.ceil(d/2);let k=0;for(let i=1;i<=n;i++){if(!slobodno(x+(px-x)*i/n,z+(pz-z)*i/n))break;k=i/n}
+ if(k*d<3)return;cam.pos=[x+(px-x)*k,h,z+(pz-z)*k];go()}
 
 // ---- dodir
 const ptr=new Map();let moved=0,pinch=0;
@@ -326,14 +346,12 @@ cv.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preven
 cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(d){const s=inside()?-1:1;cam.yaw+=d[0]*.12*s;cam.pitch+=d[1]*.1;pitchLim();mark();e.preventDefault()}else if(e.key==='+')zoom(1.15);else if(e.key==='-')zoom(.87)});
 function tap(e){if(!cur)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  const n=els.filter(l=>l.on&&l.id&&l.id!=='wc').map(l=>[Math.hypot(l.sx-x,l.sy-y),l]).sort((a,b)=>a[0]-b[0])[0];
- if(n&&n[0]<26){onTap(n[1].id);return}
+ if(n&&n[0]<(inside()?20:26)){onTap(n[1].id);return}
  if(!inside())return;
  const z=norm(sub(cur.t,cur.e)),s=norm(cross(z,[0,1,0])),u=cross(s,z),k=Math.tan(cur.f/2),nx=(x/r.width*2-1)*k*r.width/r.height,ny=(1-y/r.height*2)*k,d=z.map((v,i)=>v+s[i]*nx+u[i]*ny);
- if(d[1]>=-.02)return;const t=-cur.e[1]/d[1],px=cur.e[0]+d[0]*t,pz=cur.e[2]+d[2]*t;
- const o=L().outline,wc=L().zones.find(z=>z.poly).poly,b=L().tables.find(t=>t.id==='Šank');
- if(!inPoly(px,pz,o)||edgeDist(px,pz,o)<9||inPoly(px,pz,wc)||edgeDist(px,pz,wc)<9||tblDist(px,pz,b)<9||naKifli(px,pz,8)||px>krajevi()[0]-9&&px<krajevi()[1]+9&&pz>linija(px)-9&&pz<linija(px)+38||hits(cur.e,[px,pz],wc))return;
- cam.pos=[px,70,pz];go()}
-function ui(){for(const b of el.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view)}
+ // dodir iznad horizonta: nekoliko koraka u tom pravcu
+ const t=d[1]<-.05?Math.min(260,-cur.e[1]/d[1]):90/Math.max(.2,Math.hypot(d[0],d[2]));idiKa(cur.e[0]+d[0]*t,cur.e[2]+d[2]*t)}
+function ui(){joy.hidden=!inside();for(const b of el.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view)}
 el.querySelector('.sala3d-v').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)setView(v)});
 new ResizeObserver(mark).observe(cv);
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{if(raspored){init();build()}});
