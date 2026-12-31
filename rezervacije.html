@@ -343,6 +343,7 @@ function subscribeEvents(){
     let first = true;
     onValue(evRef(), snap => {
       events = snap.val() || {};
+      setTimeout(syncGosti, 0);
       if(first){ first = false; resolve(true); return; }
       remoteRefresh();
     }, err => {
@@ -356,6 +357,114 @@ function pendingRequests(ev){
   return Object.entries((ev && ev.requests) || {})
     .filter(([, q]) => q && q.status !== 'rejected')
     .sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+}
+
+// ===== Link za goste (gost.html) =====
+// Gost ne smije vidjeti tuđe rezervacije, zato ne čita događaj nego poseban čvor kpLinks/{guestCode}:
+//   { gost:1, title, date, time, layout, open, room, taken:[...], wait:[...], key, requests:{qid}, status:{qid} }
+// Ime i telefon gost šifruje javnim ključem (key), a otključava ih samo ova stranica (events/{id}/guestKey).
+// Čvor osvježava ova stranica pri svakoj promjeni; novi zahtjevi se prepisuju u events/{id}/requests.
+const gostCvor = {};      // guestCode -> zadnje stanje čvora
+const gostSlusa = new Set();
+const gostUvozi = new Set();
+const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const izB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function otkljucaj(ev, q){
+  const priv = await crypto.subtle.importKey('jwk', JSON.parse(ev.guestKey), { name:'ECDH', namedCurve:'P-256' }, false, ['deriveKey']);
+  const pub = await crypto.subtle.importKey('raw', izB64(q.e), { name:'ECDH', namedCurve:'P-256' }, false, []);
+  const k = await crypto.subtle.deriveKey({ name:'ECDH', public:pub }, priv, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:izB64(q.i) }, k, izB64(q.d))));
+}
+function gostStanje(ev, cvor){
+  const taken = new Set(), wait = new Set(), status = {};
+  resList(ev).forEach(([, r]) => {
+    realTables(resTableIds(r)).forEach(t => taken.add(t));
+    if(r.gq) status[r.gq] = { s:'ok', ...(resTableIds(r).length ? { t: resTableIds(r) } : {}) };
+  });
+  Object.entries(ev.requests || {}).forEach(([qid, q]) => {
+    if(q.status !== 'rejected') realTables(Array.isArray(q.tableIds) ? q.tableIds : []).forEach(t => { if(!taken.has(t)) wait.add(t); });
+    if(q.src === 'gost') status[qid] = { s: q.status === 'rejected' ? 'no' : 'wait' };
+  });
+  // Ono što je ranije bilo poznato, a više ne postoji: rezervacija je otkazana
+  Object.keys((cvor && cvor.status) || {}).forEach(qid => { if(!status[qid]) status[qid] = { s:'no' }; });
+  const out = { gost:1, title:ev.title, date:ev.date, time:ev.time || null, layout:ev.layout || 'standard',
+    open: ev.guestOpen !== false, room: Math.max(0, freeTables(ev) - waitingTables(ev)),
+    taken: taken.size ? sortIds([...taken]) : null, wait: wait.size ? sortIds([...wait]) : null,
+    status: Object.keys(status).length ? status : null };
+  return out;
+}
+async function uveziGosta(evId, qid, q){
+  if(gostUvozi.has(qid)) return;
+  gostUvozi.add(qid);
+  try{
+    const ev = events[evId];
+    let d = null;
+    try{ d = await otkljucaj(ev, q); }catch(e){ console.error('Zahtjev gosta nije čitljiv', e); }
+    const guests = String((d && d.g) || '').trim();
+    if(!d || !String(d.n || '').trim() || !GUESTS_RE.test(guests)){
+      await set(ref(db, `kpLinks/${ev.guestCode}/status/${qid}`), { s:'no' });
+      return;
+    }
+    const valid = new Set(layoutOf(ev).tables.map(t => t.id));
+    const ids = (Array.isArray(q.tableIds) ? q.tableIds : []).filter(t => valid.has(t)).slice(0, 4);
+    const data = { guest:String(d.n).trim().slice(0, 40), guests, phone:String(d.p || '').replace(/[^\d+/ -]/g, '').slice(0, 20),
+      note:String(d.t || '').slice(0, 200), by:'gost, preko linka', src:'gost', status:'pending', createdAt:Number(q.createdAt) || Date.now() };
+    if(ids.length) data.tableIds = ids;
+    await evWrite(`/${evId}/requests/${qid}`, data);
+  }catch(e){ console.error(e); }
+  finally{ gostUvozi.delete(qid); }
+}
+function syncGosti(){
+  if(!loaded) { setTimeout(syncGosti, 300); return; }
+  const danas = fmtKey(new Date());
+  Object.entries(events).forEach(([evId, ev]) => {
+    const code = ev.guestCode;
+    if(!code || !ev.guestKey || ev.date < danas) return;
+    if(!gostSlusa.has(code)){
+      gostSlusa.add(code);
+      onValue(ref(db, `kpLinks/${code}`), snap => { gostCvor[code] = snap.val(); syncGosti(); }, e => console.error('Link za goste:', e));
+      return;
+    }
+    const cvor = gostCvor[code];
+    if(!cvor || !cvor.gost) return; // čvor još nije učitan ili je obrisan
+    Object.entries(cvor.requests || {})
+      .filter(([qid, q]) => q && q.d && !(cvor.status || {})[qid] && !(ev.requests || {})[qid] && !resList(ev).some(([, r]) => r.gq === qid))
+      .slice(0, 40).forEach(([qid, q]) => uveziGosta(evId, qid, q));
+    const novo = gostStanje(ev, cvor), patch = {};
+    const isto = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+    Object.entries(novo).forEach(([k, v]) => { if(isto(v) !== isto(cvor[k] === undefined ? null : cvor[k])) patch[k] = v; });
+    if(Object.keys(patch).length) update(ref(db, `kpLinks/${code}`), patch).catch(e => console.error('Link za goste:', e));
+  });
+}
+async function shareGuestLink(evId){
+  const ev = events[evId];
+  if(!ev || !loaded) return;
+  const nov = !ev.guestCode || !ev.guestKey;
+  if(nov){
+    const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    ev.guestCode = [...crypto.getRandomValues(new Uint8Array(10))].map(b => abc[b % abc.length]).join('');
+  }
+  const code = ev.guestCode;
+  const d = new Date(ev.date + 'T00:00:00');
+  const url = `${location.origin}/g/${code}`;
+  const text = `🍀 Kelt Pub Foča\n${ev.title}\n${DAY_SHORT[d.getDay()]} ${fmtShort(d)}${ev.time ? ' u ' + ev.time : ''}\nIzaberi svoj sto 👉 ${url}`;
+  // Dijeljenje kreće odmah, dok klik još važi; čvor se upisuje paralelno
+  if(navigator.share) navigator.share({ text }).catch(e => { if(e.name !== 'AbortError') console.error(e); });
+  else navigator.clipboard.writeText(text).then(() => setStatus('Link za goste kopiran ✓')).catch(() => prompt('Kopiraj link:', url));
+  if(!nov) return;
+  try{
+    const par = await crypto.subtle.generateKey({ name:'ECDH', namedCurve:'P-256' }, true, ['deriveKey']);
+    const priv = JSON.stringify(await crypto.subtle.exportKey('jwk', par.privateKey));
+    const key = b64(await crypto.subtle.exportKey('raw', par.publicKey));
+    ev.guestKey = priv;
+    await set(ref(db, `kpLinks/${code}`), { ...gostStanje(ev, null), key });
+    await update(evRef(`/${evId}`), { guestCode: code, guestKey: priv });
+    renderEventsList();
+  }catch(e){
+    console.error(e);
+    delete ev.guestCode; delete ev.guestKey;
+    setStatus('Link za goste nije sačuvan — pokušaj ponovo', 'err');
+  }
 }
 
 async function loadEvents(){
@@ -809,12 +918,13 @@ function renderEventsList(){
     const assignRes = assignResId && e.reservations && e.reservations[assignResId];
     const unseated = unseatedCount(e);
     const reqs = pendingRequests(e);
-    const reqBox = reqs.length ? `<div class="req-box"><div class="staff-panel-title">📩 Zahtjevi konobara (${reqs.length})</div>${
+    const reqBox = reqs.length ? `<div class="req-box"><div class="staff-panel-title">📩 Zahtjevi (${reqs.length})</div>${
       reqs.map(([qid, q]) => {
         const ids = Array.isArray(q.tableIds) ? q.tableIds : [];
         return `<div class="req-item">
           <b>${esc(q.guest)}</b> · ${esc(q.guests)}${ids.length ? ` · traži: ${esc(tablesText(ids).toLowerCase())}` : ''}
           <span class="meta">Prijavio/la: ${esc(q.by || 'konobar')}${q.createdAt ? ' · ' + esc(fmtShort(new Date(q.createdAt))) + ' ' + String(new Date(q.createdAt).getHours()).padStart(2,'0') + ':' + String(new Date(q.createdAt).getMinutes()).padStart(2,'0') : ''}</span>
+          ${q.phone ? `<span class="meta">📞 <a href="tel:${esc(q.phone.replace(/[^\d+]/g, ''))}" style="color:var(--gold-bright);">${esc(q.phone)}</a></span>` : ''}
           ${q.note ? `<span class="res-note">${esc(q.note)}</span>` : ''}
           <div class="acts">
             <button type="button" class="btn primary" data-req-ok="${esc(qid)}">✓ Prihvati</button>
@@ -832,6 +942,7 @@ function renderEventsList(){
               <span class="res-dot" style="background:${realTables(ids).length ? RES_COLORS[i % RES_COLORS.length] : ids.length ? '#c9a15a' : 'transparent'};border:1px solid ${ids.length ? 'transparent' : 'var(--line)'};"></span><b>${esc(r.name)}</b> · ${esc(r.guests)}${!ids.length && n > 1 ? ` · <b style="color:var(--gold);">${n} ${pl(n, 'sto', 'stola', 'stolova')}</b>` : ''}
               ${ids.length ? `<span class="res-table">🪑 ${esc(tablesText(ids))}</span>` : `<span class="res-notable">bez stola</span>`}
               ${r.table ? `<span class="res-table">${esc(r.table)}</span>` : ''}
+              ${r.phone ? `<span class="res-note" style="font-style:normal;">📞 <a href="tel:${esc(r.phone.replace(/[^\d+]/g, ''))}" style="color:var(--gold-bright);">${esc(r.phone)}</a></span>` : ''}
               ${r.note ? `<span class="res-note">${esc(r.note)}</span>` : ''}
             </div>
             <button type="button" class="res-btn" data-assign-res="${esc(rid)}" title="Stolovi na šemi">🪑</button>
@@ -875,6 +986,8 @@ function renderEventsList(){
         </div>
         <div class="ev-actions">
           <button type="button" class="btn" data-link-ev="${esc(id)}">🔗 Link za pregled</button>
+          <button type="button" class="btn" data-guest-ev="${esc(id)}">🍀 Link za goste</button>
+          ${e.guestCode ? `<button type="button" class="btn" data-guest-open="${esc(id)}">${e.guestOpen === false ? '▶ Otvori prijave gostiju' : '⏸ Zatvori prijave gostiju'}</button>` : ''}
           <button type="button" class="btn" data-share-ev="${esc(id)}">📲 Pošalji listu</button>
           <button type="button" class="btn" data-edit-ev="${esc(id)}">✏️ Uredi događaj</button>
           <button type="button" class="btn danger" data-del-ev="${esc(id)}">Obriši</button>
@@ -976,6 +1089,7 @@ function renderEventsList(){
     if(after > capacity(ev) && after > before &&
        !confirm(`Ovim bi bilo ${after} od ${capacity(ev)} stolova — prebukirano. Ipak upisati?`)) return;
     if(prev.table) data.table = prev.table; // stari opis stola ostaje
+    ['note', 'phone', 'gq'].forEach(k => { if(prev[k]) data[k] = prev[k]; });
     ev.reservations[rid] = data;
     const wasEdit = !!editingResId;
     editingResId = null;
@@ -989,6 +1103,14 @@ function renderEventsList(){
 
   el.querySelector('[data-share-ev]').addEventListener('click', () => shareEventList(ev));
   el.querySelector('[data-link-ev]').addEventListener('click', () => shareViewLink(evId));
+  el.querySelector('[data-guest-ev]').addEventListener('click', () => shareGuestLink(evId));
+  const go = el.querySelector('[data-guest-open]');
+  if(go) go.addEventListener('click', async () => {
+    const otvori = ev.guestOpen === false;
+    ev.guestOpen = otvori;
+    renderEventsList();
+    if(await evWrite(`/${evId}/guestOpen`, otvori)) setStatus(otvori ? 'Gosti opet mogu slati prijave ✓' : 'Prijave gostiju su zatvorene ✓');
+  });
 
   el.querySelectorAll('[data-req-ok]').forEach(b => b.addEventListener('click', async () => {
     const qid = b.dataset.reqOk;
@@ -1008,6 +1130,8 @@ function renderEventsList(){
     const data = { name: q.guest, guests: q.guests, tables: ids.length || 1, createdAt: Date.now() };
     if(ids.length) data.tableIds = ids;
     if(q.note) data.note = q.note;
+    if(q.phone) data.phone = q.phone;
+    if(q.src === 'gost') data.gq = qid; // veza sa zahtjevom gosta, da na svom linku vidi potvrdu
     if(!ev.reservations) ev.reservations = {};
     ev.reservations[rid] = data;
     delete ev.requests[qid];
@@ -1036,6 +1160,7 @@ function renderEventsList(){
     openEventId = null;
     refreshEventViews();
     if(ev.shortCode) set(ref(db, `kpLinks/${ev.shortCode}`), null).catch(e => console.error(e));
+    if(ev.guestCode) set(ref(db, `kpLinks/${ev.guestCode}`), null).catch(e => console.error(e));
     if(await evWrite(`/${evId}`, null)) setStatus('Događaj obrisan ✓');
   });
 }
@@ -1175,6 +1300,8 @@ document.getElementById('evSave').addEventListener('click', async () => {
   const data = {
     ...(prev.shareToken ? { shareToken: prev.shareToken } : {}),
     ...(prev.shortCode ? { shortCode: prev.shortCode } : {}),
+    ...(prev.guestCode ? { guestCode: prev.guestCode, guestKey: prev.guestKey } : {}),
+    ...(prev.guestOpen === false ? { guestOpen: false } : {}),
     ...(prev.requests ? { requests: prev.requests } : {}),
     title, date, time, note, layout,
     ...(maxTables ? { maxTables } : {}),

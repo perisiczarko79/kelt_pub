@@ -20,6 +20,7 @@
     { "source": "/og-rezervacije.png", "destination": "/og-rezervacije.png" },
     { "source": "/logo.png", "destination": "/logo.png" },
     { "source": "/p/:code", "destination": "/pregled.html" },
+    { "source": "/g/:code", "destination": "/gost.html" },
     { "source": "/", "destination": "/klikhub.html" },
     { "source": "/:cafeId", "destination": "/index.html?cafe=:cafeId" }
   ]
