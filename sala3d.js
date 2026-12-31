@@ -53,11 +53,13 @@ const naKifli=(x,y,m)=>KIFLE.some(k=>k.zid==='desni'?x>373.5-k.dub-m&&y>k.a-m&&y
 // Stolovi 10 i 11 nemaju stolicu sa gornje strane (te stolice su kod 3 i 4), a 12 sa strane šanka
 // Okrugli stolovi sa po dvije stolice jedna uz drugu; strane: 0 desno, 1 dolje, 2 lijevo, 3 gore
 const PAROVI={'1':[1,3],'2':[1,3],'13':[0,2]};
+// Stolica sa strane ulaza kod stola 19 stoji i pored toga što je tik uz zonu ulaza
+const UZ_ULAZ={'19':1};
 const BEZ={'10':[3],'11':[3],'12':[1]};
 function chairs(){const out=[];for(const t of tables()){const k=KIFLE.find(k=>k.uz.includes(t.id));for(const s of PAROVI[t.id]?PAROVI[t.id]:k?[k.st]:[0,1,2,3].filter(s=>!BEZ[t.id]?.includes(s)))for(const o of PAROVI[t.id]||k?.dvije.includes(t.id)?[-9,9]:[0]){
  const a=(t.rot+s*90)*Math.PI/180, d=(s%2?t.h:t.w)/2+(PAROVI[t.id]?2:5), x=t.x+Math.cos(a)*d-Math.sin(a)*o, y=t.y+Math.sin(a)*d+Math.cos(a)*o;
  if(!inPoly(x,y,L().outline)||edgeDist(x,y,L().outline)<8)continue;
- if(L().zones.some(z=>{const p=zpoly(z);return inPoly(x,y,p)||edgeDist(x,y,p)<8}))continue;
+ if(L().zones.some(z=>{if(z.label==='Ulaz'&&UZ_ULAZ[t.id]===s)return false;const p=zpoly(z);return inPoly(x,y,p)||edgeDist(x,y,p)<8}))continue;
  if(L().tables.some(q=>q!==t&&tblDist(x,y,q)<7)||out.some(o=>Math.hypot(o.x-x,o.y-y)<15))continue;
  out.push({x,y,a})}}return out}
 
