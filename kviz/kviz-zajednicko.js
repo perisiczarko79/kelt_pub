@@ -36,6 +36,8 @@ const spremiste = () => (SOLO ? sessionStorage : localStorage);
 export const P = {
   aktivna: () => `kvizAktivna/${CONFIG.kvizId}`,
   pitanja: () => `kvizPitanja/${CONFIG.kvizId}`, // uvezeni kvizovi: samo prijavljeni voditelj
+  nacrti: () => `kvizPitanja/${CONFIG.kvizId}_nacrt`,    // kvizovi koji čekaju pregled (još nisu u panelu)
+  pregledi: () => `kvizPitanja/${CONFIG.kvizId}_pregled`, // ocjene Dobro / Mijenjaj po pitanju
   igra: (g) => `kvizIgre/${g}`,
   stanje: (g) => `kvizIgre/${g}/stanje`,
   ekipe: (g) => `kvizIgre/${g}/ekipe`,
