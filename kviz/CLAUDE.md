@@ -12,7 +12,7 @@ Pročitaj `README.md` u ovom folderu za opis projekta, fajlove i model baze.
 Sve što jednom uđe u repo ostaje vidljivo u granama, istoriji i PR-ovima i kad se poslije obriše. Zato:
 1. **Kviz 4 i svi od 6 pa dalje nikad ne ulaze u repo**: ni kao fajl, ni na probnu granu, ni u demo set, ni u opis PR-a, poruku commita, komentar u kodu ili snimak ekrana. Isto važi za rezervna pitanja i veze za naredne kvizove.
 2. **Radna verzija je `kviz-N.json`** u fajlovima Claude projekta „Kelt Pub kviz“ (privatno). Tu se dopunjava poslije svake odobrene izmjene, a rezerva je u `rezerva.md`. Ako projekat nije dostupan, fajl se šalje Žarku u razgovoru. Format: README, „Novi kviz“.
-3. **Kviz stiže u panel samo uvozom:** Žarko ga sam uveze preko „Uvezi kviz“ kad je odobren i provjeren.
+3. **Kviz stiže u panel samo preko Žarka:** doda fajl u kartici „Pregled pitanja“, pregleda svako pitanje, pa „Ubaci u panel“ (ili, bez pregleda, „Uvezi kviz“). Primjedbe kopira u razgovor; popravljeni `kviz-N.json` doda ponovo.
 4. **Probe s novim kvizom rade se van foldera repoa.** Za sve što se objavljuje ili snima koristi se Kviz 1.
 5. **Prije svakog commita** pogledaj `git status` i `git diff --cached`: nijedno neodigrano pitanje ne smije biti unutra. `.gitignore` hvata uobičajena imena fajlova, ali ne i pitanja zalijepljena u drugi fajl.
 6. **Odigran kviz ostaje u bazi.** U repo ili solo kviz ide samo ako Žarko to izričito kaže.

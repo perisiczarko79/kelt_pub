@@ -32,6 +32,7 @@ Bilo koja stranica s `?demo` na kraju adrese radi bez Firebasea (podaci samo u t
 | `pitanja.js` … `pitanja-5.js` | Setovi pitanja (Kvizovi 1, 2, 3 i 5; Kviz 4 je u bazi): runde, odgovori i igre |
 | `natoci-pivo.html` | Igra „Natoči pivo za ekipu“ — telefon je otvara preko cijelog ekrana (`?kviz=1&seed=N`), rezultat šalje porukom |
 | `setovi.js` | Spisak setova — voditelj bira set u panelu (Podešavanja → Set pitanja) |
+| `pregled.js` | Pregled pitanja prije igranja, u panelu (kartica „Pregled pitanja“) |
 | `kviz.css` | Zajednički izgled (Green & Gold) |
 | `logo-kelt.png`, `logo-krigla.png`, `ikona.png` | Logo, krigla, ikona za tab i početni ekran |
 | `pravila-baze.json` | Pravila za Realtime Database (dio za kviz — spojiti s postojećim pravilima projekta) |
@@ -72,6 +73,9 @@ Džoker: svaka ekipa jednom bira rundu s duplim bodovima (dok je runda najavljen
 kvizAktivna/kelt            → id aktivne igre
 kvizIndeks/kelt/{igra}      → vrijeme početka (za čišćenje)
 kvizArhiva/kelt/{igra}      → sažetak: datum, broj ekipa, poredak (trajno)
+kvizPitanja/kelt/{broj}      → kvizovi u panelu — samo voditelj
+kvizPitanja/kelt_nacrt/{broj} → kvizovi koji čekaju pregled, ne mogu se pokrenuti — samo voditelj
+kvizPitanja/kelt_pregled/{broj}/{oznaka} → ocjena pitanja: v (da / ne), n (napomena) — samo voditelj
 kvizMemorija/kelt/pitanja    → pitanja koja niko nije znao (stanje: novo / iskoristeno / izbaceno) — samo voditelj
 kvizMemorija/kelt/igre/{igra} → uspješnost po pitanju (trajno) — samo voditelj
 kvizIgre/{igra}/
@@ -151,6 +155,17 @@ Ostaje: prijava (Firebase Auth) i nova pravila baze, zaštita pitanja na Vercelu
 - Panel svaki kviz sam provjeri (`provjeriSet` u `kviz-zajednicko.js`): prazna pitanja i odgovori, Moj broj (6 brojeva, da li se cilj zaista može dobiti, da li prikazano rješenje daje cilj), spojnice (parovi, ponavljanja), asocijacija (4×4, rješenja), sef (4 broja 0–5), ponovljena pitanja, odgovor koji se ne bi priznao sam sebi, greška u pisanju fajla. Kviz s greškom se vidi u izboru sa „⚠“ i spiskom grešaka i ne može se pokrenuti; napomene ne blokiraju.
 - Reklama: za nove snimke ekrana privremeno kopiraj `promo/pitanja-promo.js` kao sljedeći `pitanja-N.js`, pa ga obriši.
 
+
+## Pregled pitanja prije igranja (`pregled.js`, u panelu)
+Kartica „Pregled pitanja“ u panelu, ista prijava. Vide se svi neodigrani kvizovi: nacrti i uvezeni koji nisu u arhivi s bar `MEMORIJA_EKIPA` (3) ekipe.
+1. „Dodaj ili zamijeni kviz“: fajl `kviz-N.json` ili njegov tekst. Provjeri ga `provjeriSet` i upiše kao nacrt; nacrt se ne nudi za pokretanje.
+2. Uz svako pitanje „Dobro“ ili „Mijenjaj“ (razlog, napomena). Igre i pivo se ne prikazuju. Može i sa skrivenim odgovorima.
+3. Ima li „Mijenjaj“: „Kopiraj primjedbe“ daje tekst za Claudea. Popravljeni fajl se doda ponovo; ocjene ostaju na nepromijenjenim pitanjima.
+4. Sve „Dobro“: „Ubaci u panel“ upiše kviz u `kvizPitanja/kelt/{broj}` i ukloni nacrt.
+- Pitanje smije imati polje `t` (`L`, `S` ili `T` = težina). Vidi se samo u pregledu i izbaci se pri ubacivanju u panel.
+- Oznaka pitanja zavisi od teksta, odgovora, objašnjenja i ponuđenih odgovora. Promjena spiska `prihvati` ne traži novi pregled.
+- `pregled.js` se skida odvojeno od panela, pa greška u njemu ne zaustavlja kviz. Nova pravila baze nisu potrebna (sve je pod `kvizPitanja`).
+- „Uvezi kviz“ i dalje radi i preskače pregled.
 
 ## Solo kviz: solo.html
 - https://kelt-pub.vercel.app/kviz/solo.html — cijeli kviz za jednog igrača, bez voditelja (izbor između kvizova iz spiska `JAVNI`): 20 s po pitanju, igre traju 3/4 vremena, bez bonusa za brzinu, rezultat i poziv na kviz na kraju.
