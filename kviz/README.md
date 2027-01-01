@@ -166,6 +166,8 @@ Kartica „Pregled pitanja“ u panelu, ista prijava. Vide se svi neodigrani kvi
 - Oznaka pitanja zavisi od teksta, odgovora, objašnjenja i ponuđenih odgovora. Promjena spiska `prihvati` ne traži novi pregled.
 - `pregled.js` se skida odvojeno od panela, pa greška u njemu ne zaustavlja kviz. Nova pravila baze nisu potrebna (sve je pod `kvizPitanja`).
 - „Uvezi kviz“ i dalje radi i preskače pregled.
+- „Ubaci u panel“ je jedan upis (kviz u panel + brisanje nacrta), pa ne može ostati na pola. Prije upisa ponovo pročita nacrt i ocjene: ako ih je drugi uređaj promijenio ili se taj kviz upravo igra, ne upisuje ništa.
+- Ocjena koju baza odbije ostaje označena kao „Nije sačuvano“ i šalje se ponovo pri sljedećem dodiru iste ocjene ili pri zatvaranju.
 
 ## Solo kviz: solo.html
 - https://kelt-pub.vercel.app/kviz/solo.html — cijeli kviz za jednog igrača, bez voditelja (izbor između kvizova iz spiska `JAVNI`): 20 s po pitanju, igre traju 3/4 vremena, bez bonusa za brzinu, rezultat i poziv na kviz na kraju.

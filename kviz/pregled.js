@@ -53,18 +53,20 @@ function oznaka(q) {
 // igre i točenje piva se ne pregledaju (samo pitanja s odgovorom)
 const stavke = (RUNDE) => RUNDE.flatMap((R, r) => (R.pitanja || []).map((q, i) => ({ q, r, i })).filter((x) => x.q && !x.q.tip && x.q.p).map((x) => ({ ...x, id: oznaka(x.q), mjesto: `${R.naziv}, ${x.i + 1}` })));
 const bezTezine = (RUNDE) => RUNDE.map((R) => ({ ...R, pitanja: R.pitanja.map(({ t, ...q }) => q) }));
+const niz = (x) => (Array.isArray(x) ? x : x == null || x === '' ? [] : [x]); // fajl s „prihvati“ kao tekstom ne smije oboriti pregled
 const izbroj = (S, O) => { const da = S.filter((s) => O[s.id]?.v === 'da').length, ne = S.filter((s) => O[s.id]?.v === 'ne').length; return { n: S.length, da, ne, ostalo: S.length - da - ne }; };
 const opis = (b, nacrt) => (b.ostalo === b.n ? 'nije pregledan' : b.ostalo ? `${b.n - b.ostalo} od ${b.n}` : b.ne ? `za mijenjanje: ${b.ne}` : nacrt ? 'odobren, još nije u panelu' : 'odobren');
 
 // Svi kvizovi za pregled: nacrti i uvezeni koji još nisu igrani. Nacrt istog broja ima prednost (nova verzija).
 async function ucitaj(db, odigrani) {
-  const [u, n, o] = await Promise.all([db.procitaj(P.pitanja()), db.procitaj(P.nacrti()), db.procitaj(P.pregledi())]);
+  // bez veze Firebase čeka u nedogled: poslije 10 s odustani, da se pregled ne otvori sam kasnije, preko kviza koji traje
+  const [u, n, o] = await Promise.race([Promise.all([db.procitaj(P.pitanja()), db.procitaj(P.nacrti()), db.procitaj(P.pregledi())]), new Promise((_, ne) => setTimeout(() => ne(new Error('istek')), 10000))]);
   const brojevi = [...new Set([...Object.keys(u || {}), ...Object.keys(n || {})])].sort((a, b) => a - b);
   const lista = [];
   for (const broj of brojevi) {
     const nacrt = !!(n && n[broj]), v = nacrt ? n[broj] : u[broj];
     if (!v || (!nacrt && odigrani().has(v.naziv))) continue;
-    try { const RUNDE = JSON.parse(v.tekst); lista.push({ broj, naziv: v.naziv || `Kviz ${broj}`, nacrt, uPanelu: !!(u && u[broj]), RUNDE, S: stavke(RUNDE), O: { ...((o && o[broj]) || {}) } }); } catch (e) { /* oštećen kviz panel prijavi sam */ }
+    try { const RUNDE = JSON.parse(v.tekst); lista.push({ broj, naziv: v.naziv || `Kviz ${broj}`, nacrt, uPanelu: !!(u && u[broj]), tekst: v.tekst, RUNDE, S: stavke(RUNDE), O: { ...((o && o[broj]) || {}) } }); } catch (e) { /* oštećen kviz panel prijavi sam */ }
   }
   return lista;
 }
@@ -74,12 +76,12 @@ export async function stanjePregleda({ db, odigrani }) {
   return (await ucitaj(db, odigrani)).map((k) => ({ broj: k.broj, naziv: k.naziv, tekst: opis(izbroj(k.S, k.O), k.nacrt) }));
 }
 
-// db: baza · odigrani(): Set naziva već igranih kvizova · igraSe(broj) · zasticeno(): da li baza odbija čitanje bez prijave · zatvoreno(): panel osvježi karticu
+// db: baza · odigrani(): Set naziva već igranih kvizova · igraSe(broj): čita iz baze · zasticeno(): da li baza odbija čitanje bez prijave · zatvoreno(): panel osvježi karticu
 export async function otvoriPregled({ db, odigrani, igraSe, zasticeno, zatvoreno, broj }) {
   if (document.querySelector('.prg')) return;
   if (!document.getElementById('prg-stil')) { const s = document.createElement('style'); s.id = 'prg-stil'; s.textContent = STIL; document.head.append(s); }
-  let LISTA = await ucitaj(db, odigrani), K = null, ceka = 0, greska = false;
-  const red = {}, tajmer = {};
+  let LISTA = await ucitaj(db, odigrani), K = null, ceka = 0;
+  const red = {}, tajmer = {}, neuspjelo = new Map(); // ključ je kviz/pitanje, jer se isto pitanje može naći u dva kviza
   const el = document.createElement('div'); el.className = 'prg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pregled pitanja');
   el.innerHTML = `
   <div class="prg-vrh"><div class="prg-sir">
@@ -98,29 +100,31 @@ export async function otvoriPregled({ db, odigrani, igraSe, zasticeno, zatvoreno
       <button type="button" data-x="dodajB">Dodaj u pregled</button><div class="mali" data-x="poruka" aria-live="polite"></div></div></details>
       <button type="button" class="sporedno puno" data-x="ukloni" style="margin-top:12px">Ukloni nacrt</button></section>
   </div>`;
-  const X = (i) => el.querySelector(`[data-x="${i}"]`), karta = (id) => el.querySelector(`[data-id="${id}"]`);
+  const X = (i) => el.querySelector(`[data-x="${i}"]`), karte = (id) => el.querySelectorAll(`[data-id="${id}"]`), karta = (id) => karte(id)[0]; // ponovljeno pitanje ima dvije karte
 
   const pitanjeHtml = ({ q, i, id }) => {
-    const pr = (q.prihvati || []).filter((x) => String(x).toLowerCase() !== String(q.o).toLowerCase());
+    const pr = niz(q.prihvati).filter((x) => String(x).toLowerCase() !== String(q.o).toLowerCase());
     return `<article class="prg-k" data-id="${id}"><div class="gl"><span>${i + 1}</span><span>${TEZINE[q.t] || ''}</span></div>
     <p class="pi">${esc(q.p)}</p>${q.ponudjeni ? `<p class="na">${q.ponudjeni.map(esc).join(' · ')}</p>` : ''}
-    <div class="sad"><p class="od">${esc(q.o)}</p>${q.objasnjenje ? `<p class="ob">${esc(q.objasnjenje)}</p>` : ''}${pr.length ? `<p class="na">Priznaje se i: ${pr.map(esc).join(', ')}</p>` : ''}${q.pola ? `<p class="na">Pola boda: ${q.pola.map(esc).join(', ')}</p>` : ''}</div>
+    <div class="sad"><p class="od">${esc(q.o)}</p>${q.objasnjenje ? `<p class="ob">${esc(q.objasnjenje)}</p>` : ''}${pr.length ? `<p class="na">Priznaje se i: ${pr.map(esc).join(', ')}</p>` : ''}${q.pola ? `<p class="na">Pola boda: ${niz(q.pola).map(esc).join(', ')}</p>` : ''}</div>
     <button type="button" class="prg-pk">Pokaži odgovor</button>
     <div class="prg-b"><button type="button" class="da" data-b="da">Dobro</button><button type="button" class="ne" data-b="ne">Mijenjaj</button></div>
     <div class="prg-zamj"><div class="prg-z">${RAZLOZI.map((z) => `<button type="button" data-z="${z}">${z}</button>`).join('')}</div><textarea maxlength="400" aria-label="Šta da se promijeni" placeholder="Šta da se promijeni? (nije obavezno)"></textarea></div></article>`;
   };
   const boji = (id) => {
-    const e = karta(id); if (!e) return;
-    const x = K.O[id] || {}; e.dataset.v = x.v || '';
-    e.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.b === x.v));
-    const t = e.querySelector('textarea'); if (t !== document.activeElement && t.value !== (x.n || '')) t.value = x.n || '';
+    const x = K.O[id] || {};
+    for (const e of karte(id)) {
+      e.dataset.v = x.v || '';
+      e.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.b === x.v));
+      const t = e.querySelector('textarea'); if (t !== document.activeElement && t.value !== (x.n || '')) t.value = x.n || '';
+    }
   };
   const broji = () => {
     if (!K) return;
     const b = izbroj(K.S, K.O), [d, n] = el.querySelectorAll('.prg-traka i');
     d.style.width = `${b.da / b.n * 100}%`; n.style.width = `${b.ne / b.n * 100}%`;
     for (const o of X('kviz').options) { const k = LISTA.find((l) => l.broj === o.value); o.textContent = `${k.naziv}: ${opis(izbroj(k.S, k.O), k.nacrt)}`; }
-    X('stanje').innerHTML = greska ? '<span class="crveno">Nije sačuvano. Provjeri internet, pa dodirni ponovo.</span>' : `${b.n - b.ostalo} od ${b.n} · ${ceka ? 'čuvam…' : 'sačuvano'}`;
+    X('stanje').innerHTML = neuspjelo.size ? '<span class="crveno">Nije sačuvano. Provjeri internet, pa dodirni ponovo.</span>' : `${b.n - b.ostalo} od ${b.n} · ${ceka || Object.keys(tajmer).length ? 'čuvam…' : 'sačuvano'}`;
     el.querySelectorAll('[data-r]').forEach((s) => { const l = K.S.filter((x) => x.r === +s.dataset.r), g = l.filter((x) => K.O[x.id]?.v).length; s.querySelector('small').textContent = `${g} od ${l.length}`; s.querySelector('.prg-sve').hidden = g === l.length; });
     const a = b.ostalo ? 'dalje' : b.ne ? 'primjedbe' : K.nacrt ? 'panel' : 'gotovo';
     X('kn').textContent = { dalje: `Ostalo je još ${b.ostalo}`, primjedbe: `Sve pregledano, za mijenjanje: ${b.ne}`, panel: `${K.naziv} je odobren`, gotovo: `${K.naziv} je odobren` }[a];
@@ -130,7 +134,7 @@ export async function otvoriPregled({ db, odigrani, igraSe, zasticeno, zatvoreno
   };
   const filtriraj = (gore = true) => {
     const r = X('runda').value, f = X('filter').value; let n = 0;
-    for (const s of K.S) { const v = K.O[s.id]?.v, ok = (r === '' || s.r === +r) && (f === 'sve' || (f === 'nema' ? !v : v === f)); karta(s.id).hidden = !ok; n += ok; }
+    for (const s of K.S) { const v = K.O[s.id]?.v, ok = (r === '' || s.r === +r) && (f === 'sve' || (f === 'nema' ? !v : v === f)); karte(s.id).forEach((a) => { a.hidden = !ok; }); n += ok; }
     el.querySelectorAll('[data-r]').forEach((s) => { s.hidden = !s.querySelector('article:not([hidden])'); });
     X('prazno').hidden = n > 0; X('prazno').textContent = 'Ovdje nema pitanja.'; if (gore) el.scrollTop = 0;
   };
@@ -146,30 +150,38 @@ export async function otvoriPregled({ db, odigrani, igraSe, zasticeno, zatvoreno
     X('filter').value = 'sve'; K.S.forEach((s) => boji(s.id)); filtriraj(); broji();
   };
   // jedan upis po pitanju u isto vrijeme, uvijek zadnje stanje
+  const kljuc = (id, k = K) => `${k.broj}/${id}`;
   const cuvaj = (id, k = K) => {
-    clearTimeout(tajmer[id]); delete tajmer[id]; ceka++; broji();
-    red[id] = (red[id] || Promise.resolve()).then(() => { const x = k.O[id], put = `${P.pregledi()}/${k.broj}/${id}`; return x && x.v ? db.postavi(put, { v: x.v, n: x.v === 'ne' ? (x.n || '').slice(0, 400) : '' }) : db.obrisi(put); })
-      .then(() => { greska = false; }, () => { greska = true; }).finally(() => { ceka--; broji(); });
-    return red[id];
+    const kl = kljuc(id, k);
+    if (tajmer[kl]) clearTimeout(tajmer[kl].t); delete tajmer[kl]; ceka++; broji();
+    red[kl] = (red[kl] || Promise.resolve()).then(() => { const x = k.O[id], put = `${P.pregledi()}/${kl}`; return x && x.v ? db.postavi(put, { v: x.v, n: x.v === 'ne' ? (x.n || '').slice(0, 400) : '' }) : db.obrisi(put); })
+      .then(() => { neuspjelo.delete(kl); }, () => { neuspjelo.set(kl, [id, k]); }).finally(() => { ceka--; broji(); });
+    return red[kl];
   };
+  const ponovi = () => { for (const [id, k] of [...neuspjelo.values()]) cuvaj(id, k); };
+  const snimiKucanje = () => { for (const { id, k } of Object.values(tajmer)) cuvaj(id, k); };
   // bez interneta Firebase upis čeka vezu, pa se ne smije čekati beskonačno; vraća da li je sve sačuvano
-  const dovrsi = () => { for (const id of Object.keys(tajmer)) cuvaj(id); return Promise.race([Promise.all(Object.values(red)).then(() => !greska), new Promise((r) => setTimeout(() => r(false), 5000))]); };
+  const dovrsi = () => { snimiKucanje(); ponovi(); return Promise.race([Promise.all(Object.values(red)).then(() => !neuspjelo.size), new Promise((r) => setTimeout(() => r(false), 5000))]); };
+  // izlaz iz aplikacije, osvježavanje ili „nazad“ usred kucanja: napomena ne čeka
+  const kadOde = () => { if (document.hidden) snimiKucanje(); };
+  document.addEventListener('visibilitychange', kadOde); window.addEventListener('pagehide', snimiKucanje);
 
   X('lista').addEventListener('click', (e) => {
     const a = e.target.closest('article'), id = a && a.dataset.id, b = e.target.closest('[data-b]'), z = e.target.closest('[data-z]');
     if (e.target.closest('.prg-pk')) return a.classList.add('ot');
     if (e.target.closest('.prg-sve')) { const r = +e.target.closest('[data-r]').dataset.r; for (const s of K.S) if (s.r === r && !K.O[s.id]?.v) { K.O[s.id] = { v: 'da' }; boji(s.id); cuvaj(s.id); } return; }
-    if (b) { const x = K.O[id] || {}; if (x.v === b.dataset.b) delete K.O[id]; else K.O[id] = { n: x.n || '', v: b.dataset.b }; boji(id); cuvaj(id); }
-    if (z) { const n = (K.O[id].n || '').trim(); if (!n.includes(z.dataset.z)) K.O[id] = { v: 'ne', n: n ? `${n}, ${z.dataset.z}` : z.dataset.z }; boji(id); cuvaj(id); }
+    if (b) { const x = K.O[id] || {}; if (neuspjelo.has(kljuc(id)) && x.v === b.dataset.b) return ponovi(); if (x.v === b.dataset.b) delete K.O[id]; else K.O[id] = { n: x.n || '', v: b.dataset.b }; boji(id); cuvaj(id); }
+    if (z) { const n = (K.O[id].n || '').trim(); if (!n.includes(z.dataset.z)) K.O[id] = { v: 'ne', n: n ? `${n}, ${z.dataset.z}` : z.dataset.z }; a.querySelector('textarea').value = K.O[id].n; boji(id); cuvaj(id); }
   });
-  X('lista').addEventListener('input', (e) => { const a = e.target.closest('article'); if (!a || e.target.tagName !== 'TEXTAREA') return; const id = a.dataset.id, k = K; k.O[id] = { v: 'ne', n: e.target.value }; clearTimeout(tajmer[id]); tajmer[id] = setTimeout(() => cuvaj(id, k), 700); });
-  X('lista').addEventListener('focusout', (e) => { const a = e.target.closest('article'); if (a && tajmer[a.dataset.id]) cuvaj(a.dataset.id); });
+  X('lista').addEventListener('input', (e) => { const a = e.target.closest('article'); if (!a || e.target.tagName !== 'TEXTAREA') return; const id = a.dataset.id, k = K; k.O[id] = { v: 'ne', n: e.target.value }; const kl = kljuc(id, k); if (tajmer[kl]) clearTimeout(tajmer[kl].t); tajmer[kl] = { id, k, t: setTimeout(() => cuvaj(id, k), 700) }; broji(); });
+  X('lista').addEventListener('focusout', (e) => { const a = e.target.closest('article'); if (a) snimiKucanje(); });
   X('kviz').onchange = async () => { const b = X('kviz').value; await dovrsi(); crtaj(b); };
   X('runda').onchange = X('filter').onchange = () => filtriraj();
   X('skrij').onchange = () => { X('lista').classList.toggle('prg-skr', X('skrij').checked); el.querySelectorAll('.ot').forEach((a) => a.classList.remove('ot')); };
 
   const provjeri = (RUNDE) => { try { return provjeriSet(bezTezine(RUNDE)); } catch (e) { return { greske: ['Kviz nije u ispravnom obliku.'], upozorenja: [] }; } };
   const NEZASTICENO = 'Zaustavljeno: nova pravila baze nisu objavljena, pa bi pitanja svako mogao vidjeti. Objavi pravila u Firebase konzoli.';
+  const PROMIJENJENO = 'Kviz je u međuvremenu promijenjen na drugom uređaju. Učitano je novo stanje, pogledaj ga još jednom.';
   X('kd').onclick = async () => {
     const a = X('kd').dataset.a;
     if (a === 'dalje') { X('runda').value = ''; X('filter').value = 'sve'; filtriraj(false); const s = K.S.find((x) => !K.O[x.id]?.v); if (s) karta(s.id).scrollIntoView({ block: 'start' }); return; }
@@ -183,14 +195,18 @@ export async function otvoriPregled({ db, odigrani, igraSe, zasticeno, zatvoreno
     if (a !== 'panel') return;
     const pr = provjeri(K.RUNDE);
     if (pr.greske.length) return obavijest(`Kviz ima grešku i ne može u panel: ${pr.greske[0]}`);
-    if (igraSe(K.broj)) return obavijest('Ovaj kviz se upravo igra. Ubaci novu verziju kad završi.');
     if (!(await potvrdi(`${K.uPanelu ? 'Zamijeniti' : 'Ubaciti'} „${K.naziv}“ u panel${K.uPanelu ? 'u' : ''}?`))) return;
     X('kd').disabled = true;
     try {
-      await dovrsi();
+      if (!(await dovrsi())) return obavijest('Zadnje ocjene još nisu sačuvane. Provjeri internet, pa pokušaj ponovo.');
       if (!(await zasticeno())) return obavijest(NEZASTICENO);
-      await db.postavi(`${P.pitanja()}/${K.broj}`, { naziv: K.naziv, tekst: JSON.stringify(bezTezine(K.RUNDE)), vrijeme: db.sad() });
-      await db.obrisi(`${P.nacrti()}/${K.broj}`);
+      // drugi uređaj je u međuvremenu mogao dodati novu verziju ili promijeniti ocjenu: u panel ide samo ono što je zaista odobreno
+      const L = await ucitaj(db, odigrani), s = L.find((l) => l.broj === K.broj), b = s && izbroj(s.S, s.O);
+      if (!s || !s.nacrt || s.tekst !== K.tekst || b.ostalo || b.ne) { LISTA = L; crtaj(K.broj); return obavijest(PROMIJENJENO); }
+      if (await igraSe(K.broj)) return obavijest('Ovaj kviz se upravo igra. Ubaci novu verziju kad završi.');
+      // jedan upis za oba mjesta: ili je kviz u panelu i nacrta nema, ili se ništa nije promijenilo
+      const [gore] = P.pitanja().split('/'), put = (p) => `${p.slice(gore.length + 1)}/${K.broj}`;
+      await db.azuriraj(gore, { [put(P.pitanja())]: { naziv: K.naziv, tekst: JSON.stringify(bezTezine(K.RUNDE)), vrijeme: db.sad() }, [put(P.nacrti())]: null });
       await obavijest(`„${K.naziv}“ je u panelu.`); location.reload();
     } catch (e) { obavijest('Nije uspjelo. Provjeri internet, pa pokušaj ponovo.'); } finally { X('kd').disabled = false; }
   };
@@ -213,9 +229,13 @@ export async function otvoriPregled({ db, odigrani, igraSe, zasticeno, zatvoreno
   };
   X('ukloni').onclick = async () => {
     if (!(await potvrdi(`Ukloniti nacrt „${K.naziv}“?${K.uPanelu ? ' Verzija u panelu ostaje.' : ''}`))) return;
-    try { await db.obrisi(`${P.nacrti()}/${K.broj}`); LISTA = await ucitaj(db, odigrani); crtaj(); } catch (e) { obavijest('Nije uspjelo. Provjeri internet.'); }
+    try {
+      const L = await ucitaj(db, odigrani), s = L.find((l) => l.broj === K.broj);
+      if (s && s.nacrt && s.tekst !== K.tekst) { LISTA = L; crtaj(K.broj); return obavijest(PROMIJENJENO); }
+      await db.obrisi(`${P.nacrti()}/${K.broj}`); LISTA = await ucitaj(db, odigrani); crtaj();
+    } catch (e) { obavijest('Nije uspjelo. Provjeri internet.'); }
   };
-  X('zatvori').onclick = async () => { if (!(await dovrsi()) && !(await potvrdi('Zadnje ocjene još nisu sačuvane (slab internet). Ipak zatvoriti?'))) return; el.remove(); document.body.style.overflow = ''; if (zatvoreno) zatvoreno(); };
+  X('zatvori').onclick = async () => { if (!(await dovrsi()) && !(await potvrdi('Zadnje ocjene još nisu sačuvane (slab internet). Ipak zatvoriti?'))) return; document.removeEventListener('visibilitychange', kadOde); window.removeEventListener('pagehide', snimiKucanje); el.remove(); document.body.style.overflow = ''; if (zatvoreno) zatvoreno(); };
 
   document.body.append(el); document.body.style.overflow = 'hidden'; crtaj(broj);
 }

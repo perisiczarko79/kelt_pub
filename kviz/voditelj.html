@@ -342,7 +342,7 @@ async function start() {
   const db = await baza();
   kvizCuvar.ok();
 
-  let pregledUcitan = false;
+  let pregledZa = null; // spisak odigranih kvizova za koji je kartica „Pregled pitanja“ nacrtana
   let arhiva = {}, indeks = {}; // arhiva i indeks igara (lista u „Arhiva i čišćenje“)
   let igraId = null, stanje = null, ekipe = {}, odgovori = {}, ocjene = {}, dzokeri = {}, izlasci = {}, skrivene = {}, brzina = {}, pocetci = {};
   // poredak se računa i upisuje tek kad stignu svi početni podaci (inače TV na trenutak vidi nule ili pogrešnog pobjednika)
@@ -990,7 +990,7 @@ async function start() {
 
   // ---------- prikaz arhive ----------
   $('cuvajDana').textContent = CONFIG.cuvajDana;
-  db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); crtajMemoriju(); if (!pregledUcitan) { pregledUcitan = true; crtajStanjePregleda(); } });
+  db.slusaj(P.arhiva(), (v) => { arhiva = v || {}; crtajArhivu(); crtajMemoriju(); const o = [...odigraniKvizovi()].sort().join('|'); if (o !== pregledZa) { pregledZa = o; crtajStanjePregleda(); } });
   db.slusaj(P.indeks(), (v) => { indeks = v || {}; crtajArhivu(); crtajMemoriju(); });
   // 1 ekipa, 2–4 ekipe, 5+ ekipa (21 ekipa, 22 ekipe)
   function crtajArhivu() {
@@ -1164,18 +1164,27 @@ async function start() {
   }
   // ---------- pregled pitanja prije igranja (pregled.js se skida tek ovdje, da ne koči panel) ----------
   // odigran = u arhivi je s bar MEMORIJA_EKIPA ekipa; proba s jednom-dvije ekipe se ne računa
-  function pregledOpcije() { return { db, odigrani: () => new Set(Object.values(arhiva || {}).filter((a) => a && a.set && a.ekipa >= MEMORIJA_EKIPA).map((a) => a.set)), igraSe: (b) => igraSe(b), zasticeno: () => pitanjaZasticena(), zatvoreno: () => crtajStanjePregleda() }; }
+  function odigraniKvizovi() { return new Set(Object.values(arhiva || {}).filter((a) => a && a.set && a.ekipa >= MEMORIJA_EKIPA).map((a) => a.set)); }
+  // pita bazu, ne samo ovaj panel: igra je možda tek krenula s drugog telefona
+  async function igraSeSada(broj) {
+    if (igraSe(broj)) return true;
+    const g = await db.procitaj(P.aktivna()), s = g && (await db.procitaj(P.stanje(g)));
+    return !!s && s.faza !== 'kraj' && String(s.set) === String(broj);
+  }
+  function pregledOpcije() { return { db, odigrani: odigraniKvizovi, igraSe: igraSeSada, zasticeno: () => pitanjaZasticena(), zatvoreno: () => crtajStanjePregleda() }; }
+  // pregledač ponekad zapamti neuspjelo skidanje, pa drugi pokušaj ide s drugom adresom (kao u setovi.js)
+  function skiniPregled() { return import('./pregled.js').catch(() => import(`./pregled.js?p=${Date.now()}`)); }
   async function crtajStanjePregleda() {
     if (SOLO) return;
     try {
-      const l = await (await import('./pregled.js')).stanjePregleda(pregledOpcije());
+      const l = await (await skiniPregled()).stanjePregleda(pregledOpcije());
       $('pregledStanje').innerHTML = l.length ? l.map((k) => `<span><b>${esc(k.naziv)}</b>: ${esc(k.tekst)}</span>`).join('') : '<span class="sivo">Nema neodigranih kvizova.</span>';
     } catch (e) { $('pregledStanje').innerHTML = '<span class="sivo">Stanje se nije učitalo.</span>'; }
   }
   if (SOLO) $('pregledKartica').remove();
   else $('btnPregled').onclick = async () => {
     $('btnPregled').disabled = true;
-    try { await (await import('./pregled.js')).otvoriPregled(pregledOpcije()); } catch (e) { obavijest('Pregled se nije učitao. Provjeri internet, pa pokušaj ponovo.'); }
+    try { await (await skiniPregled()).otvoriPregled(pregledOpcije()); } catch (e) { obavijest('Pregled se nije učitao. Provjeri internet, pa pokušaj ponovo.'); }
     finally { $('btnPregled').disabled = false; }
   };
   // ---------- uvoz kviza u bazu ----------
